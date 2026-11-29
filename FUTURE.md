@@ -12,6 +12,38 @@ building it. When one is started, move it into `PLAN.md` as tasks and leave a po
 
 ---
 
+## Where each idea stands (29 Nov 2026)
+
+| § | Idea | Stands |
+|---|---|---|
+| 1 | Race-scoped plans | not built; waits for a second race in the calendar |
+| 2 | Moved and swapped runs | not built |
+| 3 | The plan against what the club did | not built |
+| 4, 4b | Weather analytics (T94); snap GPS to roads | not built; T94 needs the owner's go-ahead |
+| 5 | GitHub publishing | mostly done, see its status; the repo is public. Announcing and a container image are left |
+| 6 | Garmin export import as the front door | core exists (`import-zip`); the upload screen is not built |
+| 7 | Goals and race planning | not built |
+| 8 | Summaries that come to you | the weekly digest is built (T85); sending it to the owner is not |
+| 9 | Training insights | partly: the plan steer (T104) says ahead or behind and what is at risk |
+| 10 | Shareable pages and images | not built |
+| 11 | More sources (Strava and others) | not built |
+| 12 | The official Garmin API | after 500 stars; not started |
+| 13 | Rename | done (Odeda, 2026-11-17) |
+| 14 | Smaller leads | mixed; post-race review and digest are built, the rest are not |
+| 15 | A faster first run | ideas 1 and 2 built (T116); 3 to 5 wait for outside feedback |
+| 16 | Miles as well as kilometres | not built |
+| 17 | Gear components | not built |
+| 18 | Other languages | not built |
+| 19 | Deliberately not built | stays |
+| 20 | A live demo | built: odeda.run, with the read-only demo mode (T122 to T128) |
+| 21 | Writing edits back to a calendar | not built; decided to stay in the app (D32) |
+| 22 | Google Maps as a basemap | tried and removed; do not re-suggest |
+| 23 | Ask your data | not built; needs a go-ahead and a first step |
+| 24 | Bring your own plan, any sport | partly: calendar and `.ics`/CSV upload and named running plans work; other sports do not |
+| 25 | Weight against calories | shelved until there is a daily food intake |
+
+---
+
 ## 1. Race-scoped plans
 
 *Raised 2026-11-14, checked against the code 2026-11-15: still not built. Waiting on a second
@@ -148,7 +180,13 @@ person's data with them, which is also the reason people want a tool like this.
 
 ### 5. GitHub publishing: the work to do
 
-None of this is built. Do it in this order; a new branch from main for each step.
+**Status 2026-11-29.** The repository is public (no stars yet). Done: 1 (a gitleaks scan of the
+full history runs in CI, T124), 2 and 3 (T117 and T118), 4 (MIT), 5 (the disclaimer is in the
+README), 6 (the README and screenshots, T114 and T115), 8 (CI, T124), 10 (it binds to
+127.0.0.1; the password is chosen in Settings) and tags `v0.1.0` to `v0.3.0` (part of 11). Partly:
+9 (there is an issue template; a pull request template, `SECURITY.md` and a code of conduct are
+not written). Left: 7 (a timed cold start), publishing a container image (the rest of 11) and 12
+(announcing). Still in the order below, a new branch from main for each step.
 
 1. **Scan the history for secrets.** `.env` and `.env.bak.*` were never tracked, but check
    every commit, not just the tree: `gitleaks detect` or `trufflehog git file://.`. Look for
@@ -187,7 +225,7 @@ None of this is built. Do it in this order; a new branch from main for each step
 12. **Announce.** r/selfhosted, r/Garmin, r/running, Hacker News "Show HN", the Garmin
     forums. Post the video and screenshots, not a link alone.
 
-**Build when:** the owner says go. Steps 1 to 3 are the safe ones to do first.
+**Build when:** the owner says go. What is left is the community files, a cold-start check and the announcement.
 
 ---
 
@@ -473,7 +511,7 @@ wants two people, they run two containers.
 
 ## 20. A live demo, and the demo mode it needs
 
-*Raised 2026-11-17.*
+*Raised 2026-11-17. Built: read-only demo mode (T125), the hosted demo at odeda.run (T126), its polish and Mapbox without the token in the page (T127, T128). Left: a dedicated Mapbox token for the demo (the owner's), and the scheduled reset, which the read-only mode made unnecessary.*
 
 **Why.** People decide in a minute, and they would rather click through a working app than read
 about one. The seeded synthetic data (`GA_SEED_DEMO=1`: about three years, repeated GPS routes, a
