@@ -16,6 +16,7 @@ up everywhere at once.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import statistics
 import tempfile
@@ -47,6 +48,7 @@ from .. import backup as backup_mod
 from ..analytics import aggregate as agg_mod
 from ..analytics import body as body_mod
 from ..analytics import forecast as forecast_mod
+from ..analytics import race_review as review_mod
 from ..analytics import gaps as gaps_mod
 from ..analytics import load as load_mod
 from ..analytics import pacing as pacing_mod
@@ -143,6 +145,7 @@ from .schemas import (
     PlanUploadSummary,
     PlanWeekDetail,
     RaceForecast,
+    RaceReview,
     RacePacing,
     RacePanel,
     ReclusterRequest,
@@ -273,6 +276,8 @@ def warm_caches(settings: Settings) -> None:
     the unfiltered heatmap, which is the slowest thing any page waits for (~1 s)."""
     heatmap_cached(settings)
 
+
+log = logging.getLogger(__name__)
 
 #: POST routes that only read, and so stay open on a read-only demo.
 DEMO_ALLOWED_WRITES = frozenset({"/api/plan/upload/preview"})
@@ -748,7 +753,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/race/forecast", response_model=RaceForecast)
     def api_race_forecast() -> dict[str, Any]:
         with store() as st:
-            return forecast_mod.compute_forecast(st, ride_to_run=settings.ride_to_run)
+            forecast = forecast_mod.compute_forecast(st, ride_to_run=settings.ride_to_run)
+            # Keep today's range for the post-race review to judge the result against.
+            # A failure to write must not cost the owner the forecast they asked for.
+            try:
+                review_mod.snapshot_projection(st, forecast, date.today())
+            except Exception:  # noqa: BLE001
+                log.exception("could not keep the race projection")
+            return forecast
+
+    @app.get("/api/race/review", response_model=RaceReview)
+    def api_race_review() -> dict[str, Any]:
+        with store() as st:
+            return review_mod.compute_review(st)
 
     # -- training plan -------------------------------------------------------
 

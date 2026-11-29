@@ -76,7 +76,7 @@ On `main` and in the app (checkpoints P, S, V, W, X, Y and Z approved 2026-11-16
 - **Train** (17): one nav entry, four tabs: Plan, Race, Load (moved from Today) and Trends. The nav is Today, Train, Activities, Map, Health (D34).
 - **The Plan page** (26): it steers (verdict, this week, the road to race day), a session can be edited, and a plan can be uploaded.
 
-Not started: platform (21), the post-race page (T81). Open questions for the owner: D25 and D32. Direction beyond that
+Not started: platform (21). Open questions for the owner: D25 and D32. Direction beyond that
 is in [`FUTURE.md`](FUTURE.md): publish as a self-hosted open-source project first (D29).
 
 Nothing is in progress on a branch. `main` is `v0.3.0` once the release pull request is merged (cut 19 Nov 2026); the last tag is `v0.2.0` (16 Nov 2026).
@@ -93,7 +93,7 @@ nicer.
 
 1. **Phase 16**: tidy and ship what is built. *Done.*
 2. **Phase 19**: the data defects. Small, and each one makes a number wrong. *Five of six done (T88 dropped); T87 is left.*
-3. **Phase 20**: race prep. Has a deadline. *Three of four done.*
+3. **Phase 20**: race prep. Has a deadline. *All four done.*
 4. **Phases 17 and 18**: the nav and the page redesign. Big, no deadline. *Under way: see docs/history/REDESIGN.md.*
 5. **Phase 21**: platform. *Not started.*
 
@@ -110,7 +110,7 @@ nicer.
 | 17 The nav and the pages it points to | Q: `ready for review` | 6 / 6 |
 | 18 Page redesign | R: `open` | 2 / 6 |
 | 19 Data defects | S: `approved` | 5 / 6 (T88 dropped) |
-| 20 Race prep | T: `open` | 3 / 4 |
+| 20 Race prep | T: `open` | 4 / 4 |
 | 21 Platform | U: `open` | 3 / 4 |
 | 22 Weather and wind | V: `approved` | 5 / 6 |
 | 23 Plan rules | W: `approved` | 2 / 2 |
@@ -181,7 +181,7 @@ Seen on the real data on 2026-11-09. Each one shows a wrong or meaningless numbe
 | T78 | Race-day pacing plan at `/race`: per-km splits that add up to a target (the finish range's fast, likely or slow end, or typed), a gentle first km, 5 s per turn, even or negative. Turns come from a course GPX in `<data dir>/courses/<race date>.gpx`. Flat: no hills | done | — |
 | T79 | Taper check: the last weeks of planned running against the peak week, and where the plan as written leaves form on race morning. A popup on the race card | done | — |
 | T80 | A missed or short long run says so on Today, with what it costs on race day (a rule of thumb, usually seconds), and what the next one is | done | — |
-| T81 | A post-race page: the result against the projection, then a suggested recovery block | todo | — |
+| T81 | A post-race review on Today for three weeks after a race: the result against the finish range kept before the start (the last forecast made before race day is saved each time the forecast is served, since a fresh forecast would already know the result), how far from the likely time and whether inside, faster or slower than the range, then a rule-of-thumb recovery block (a day per 3 km raced, the first third with no running, then easy runs sized from the last four weeks). A race with no kept projection still gets the result and the block. `GET /api/race/review` | done (2026-11-29) | — |
 
 ### Phase 21 — Platform · Checkpoint U: `open`
 

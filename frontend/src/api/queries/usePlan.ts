@@ -16,6 +16,7 @@ export type SteerRisk = components["schemas"]["SteerRisk"];
 export type PlanVerdict = PlanSession["verdict"];
 export type RacePanelData = components["schemas"]["RacePanel"];
 export type Digest = components["schemas"]["Digest"];
+export type RaceReview = components["schemas"]["RaceReview"];
 export type RaceForecast = components["schemas"]["RaceForecast"];
 export type RacePacing = components["schemas"]["RacePacing"];
 
@@ -62,6 +63,14 @@ export function useDigest() {
   return useQuery({
     queryKey: queryKeys.digest,
     queryFn: async () => unwrap(await api.GET("/api/digest")),
+  });
+}
+
+/** The last race against the projection kept before it, and a recovery block. */
+export function useRaceReview() {
+  return useQuery({
+    queryKey: queryKeys.raceReview,
+    queryFn: async () => unwrap(await api.GET("/api/race/review")),
   });
 }
 

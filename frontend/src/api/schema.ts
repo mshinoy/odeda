@@ -523,6 +523,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/race/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Race Review */
+        get: operations["api_race_review"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plan": {
         parameters: {
             query?: never;
@@ -5508,6 +5525,65 @@ export interface components {
              */
             exponent: number;
         };
+        /**
+         * RaceReview
+         * @description `GET /api/race/review`: the last race against its projection, and what to do next.
+         *
+         *     `race` is null when there is no race in the last three weeks.
+         */
+        RaceReview: {
+            race: components["schemas"]["RaceInfo"] | null;
+            /** Days Since */
+            days_since: number | null;
+            result: components["schemas"]["RaceReviewResult"] | null;
+            projection: components["schemas"]["RaceReviewProjection"] | null;
+            /** Verdict */
+            verdict: ("faster" | "inside" | "slower") | null;
+            /**
+             * Delta S
+             * @description Seconds against the likely time; negative is faster.
+             */
+            delta_s: number | null;
+            /** Lines */
+            lines: string[];
+            recovery: components["schemas"]["RecoveryBlock"] | null;
+            /** Recovery Ends */
+            recovery_ends: string | null;
+        };
+        /**
+         * RaceReviewProjection
+         * @description The finish range as it stood before the start, not recomputed afterwards.
+         */
+        RaceReviewProjection: {
+            /**
+             * Taken
+             * @description The day it was kept; the last forecast before race day.
+             */
+            taken: string;
+            /** Distance M */
+            distance_m: number;
+            /** Fast */
+            fast: number;
+            /** Central */
+            central: number;
+            /** Slow */
+            slow: number;
+            /** Basis */
+            basis?: string | null;
+        };
+        /** RaceReviewResult */
+        RaceReviewResult: {
+            /** Activity Id */
+            activity_id: string;
+            /** Distance M */
+            distance_m: number;
+            /** Seconds */
+            seconds: number;
+            /** Pace S Per Km */
+            pace_s_per_km: number | null;
+            /** Avg Hr */
+            avg_hr: number | null;
+        };
         /** RaceWeekKm */
         RaceWeekKm: {
             /**
@@ -5712,6 +5788,34 @@ export interface components {
             best_efforts: components["schemas"]["AggregateBestEffort"][];
             /** Extremes */
             extremes: components["schemas"]["Extreme"][];
+        };
+        /** RecoveryBlock */
+        RecoveryBlock: {
+            /** Days */
+            days: number;
+            /** Rest Days */
+            rest_days: number;
+            /** Plan */
+            plan: components["schemas"]["RecoveryDay"][];
+            /** Note */
+            note: string;
+        };
+        /** RecoveryDay */
+        RecoveryDay: {
+            /**
+             * Offset
+             * @description Days after the race, 1 being the day after.
+             */
+            offset: number;
+            /**
+             * Kind
+             * @description `rest`, `easy` or `off`.
+             */
+            kind: string;
+            /** Km */
+            km: number | null;
+            /** Title */
+            title: string;
         };
         /** ReportTotals */
         ReportTotals: {
@@ -7788,6 +7892,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RaceForecast"];
+                };
+            };
+        };
+    };
+    api_race_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RaceReview"];
                 };
             };
         };

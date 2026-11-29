@@ -1,7 +1,14 @@
 import { useSetup } from "@/api/queries/useBasics";
 import { useDaily } from "@/api/queries/useHealth";
 import { useActivities } from "@/api/queries/useActivities";
-import { useDigest, usePlan, usePlanWeek, useRace, useRaceForecast } from "@/api/queries/usePlan";
+import {
+  useDigest,
+  usePlan,
+  usePlanWeek,
+  useRace,
+  useRaceForecast,
+  useRaceReview,
+} from "@/api/queries/usePlan";
 import {
   useGarminStatus,
   useStartSync,
@@ -21,6 +28,7 @@ import { StatTiles } from "@/features/today/StatTiles";
 import { TodayCard } from "@/features/today/TodayCard";
 import { TodayPageSkeleton } from "@/features/today/TodayPageSkeleton";
 import { DigestCard } from "@/features/today/DigestCard";
+import { ReviewCard } from "@/features/race/ReviewCard";
 import { ProgressCard } from "@/features/today/ProgressCard";
 import { WeekColumn } from "@/features/today/WeekColumn";
 import {
@@ -49,6 +57,7 @@ export function TodayPage() {
   const startSync = useStartSync();
   const setup = useSetup();
   const digest = useDigest();
+  const review = useRaceReview();
 
   const thisStart = plan.data?.this_week?.start ?? plan.data?.today ?? null;
   const thisWeek = usePlanWeek(thisStart);
@@ -79,6 +88,7 @@ export function TodayPage() {
     <div className="short:gap-3 flex flex-col gap-5">
       {setup.data && showFirstRun(setup.data) && <FirstRunCard setup={setup.data} />}
       {plan.data?.active_plan && <NamedPlanBadge plan={plan.data.active_plan} />}
+      {review.data?.race && <ReviewCard review={review.data} />}
       <div className="short:gap-3 grid gap-5 lg:min-h-[calc(100svh-13rem)] lg:grid-cols-[minmax(0,1fr)_26rem]">
         <div className="short:gap-3 flex min-w-0 flex-col gap-5">
           <div className="short:gap-3 grid gap-5 lg:grid-cols-[1.35fr_1fr]">

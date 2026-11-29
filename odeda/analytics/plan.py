@@ -1027,6 +1027,24 @@ def goal_race(store, today: date | None = None) -> dict[str, Any] | None:
     # word. Within the earliest day, prefer the one that says RACE outright, then one
     # that names a distance — taking the first by time picked the 05:00 club run and
     # reported the half as an unnamed, distanceless session.
+    return _race_from_rows(rows)
+
+
+def past_race(store, today: date | None = None) -> dict[str, Any] | None:
+    """The most recent race on or before `today`, for the post-race review."""
+    today = today or date.today()
+    rows = store.query(
+        "SELECT day, start_local, title, planned_min_m, planned_max_m "
+        "FROM plan_sessions "
+        "WHERE withdrawn_at IS NULL AND kind = 'race' AND day <= ? "
+        "ORDER BY day DESC, start_local",
+        (today.isoformat(),),
+    )
+    return _race_from_rows(rows) if rows else None
+
+
+def _race_from_rows(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Pick the race out of the sessions on the first listed day."""
     first_day = str(rows[0]["day"])
     same_day = [r for r in rows if str(r["day"]) == first_day]
     row = min(
