@@ -3104,3 +3104,60 @@ class PlanLinkResult(_Model):
     plan_session_id: int
     activity_id: str | None
     link_type: Literal["manual", "ignored", "cleared"]
+
+
+# ---------------------------------------------------------------------------
+# Weather analytics (T94)
+# ---------------------------------------------------------------------------
+
+
+class WeatherSlope(_Model):
+    """How one measure changes per degree of one weather driver, from the owner's runs."""
+
+    n: int
+    """Runs it was fitted on."""
+    slope: float | None
+    """Per °C: seconds per kilometre for pace, beats per minute for heart rate."""
+    se: float | None
+    """Standard error of the slope."""
+    t: float | None
+    usable: bool
+    """True only with enough runs, a wide enough spread of weather and a slope clearly away
+    from zero; otherwise `reason` says what is missing."""
+    reason: str | None
+
+
+class WeatherDriver(_Model):
+    temp: WeatherSlope
+    dew_point: WeatherSlope
+
+
+class WeatherBand(_Model):
+    label: str
+    n: int
+    median_pace_s_per_km: float | None
+    median_hr: float | None
+
+
+class WeatherAdjustedRun(_Model):
+    activity_id: str
+    day: str
+    temp_c: float
+    pace_s_per_km: float
+    adjusted_pace_s_per_km: float
+    """What the run would have been at the reference temperature; equal to the pace for a run
+    at or below it."""
+
+
+class WeatherEffect(_Model):
+    """`GET /api/weather/effect`: what heat does to the owner's pace and heart rate."""
+
+    runs_used: int
+    temp_range_c: list[float] | None
+    reference_c: float
+    pace: WeatherDriver
+    hr: WeatherDriver
+    bands: list[WeatherBand]
+    adjusted: list[WeatherAdjustedRun]
+    """Empty unless the pace slope against temperature is usable."""
+    caveats: list[str]

@@ -57,6 +57,7 @@ from ..analytics import plan as plan_mod
 from ..analytics import steer as steer_mod
 from ..analytics import readiness as ready_mod
 from ..analytics import digest as digest_mod
+from ..analytics import weather_effect as weather_effect_mod
 from ..analytics import reports as reports_mod
 from ..analytics import routes as routes_mod
 from ..analytics import trends as trends_mod
@@ -147,6 +148,7 @@ from .schemas import (
     PlanWeekDetail,
     RaceForecast,
     RaceReview,
+    WeatherEffect,
     RacePacing,
     RacePanel,
     ReclusterRequest,
@@ -958,6 +960,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def api_digest() -> dict[str, Any]:
         with store() as st:
             return digest_mod.compute_digest(st)
+
+    @app.get("/api/weather/effect", response_model=WeatherEffect)
+    def api_weather_effect() -> dict[str, Any]:
+        """What temperature and dew point do to pace and heart rate, from the owner's runs."""
+        with store() as st:
+            return cached(
+                settings, "weather_effect", lambda: weather_effect_mod.compute_effect(st)
+            )
 
     @app.get("/api/daily", response_model=DailyList)
     def api_daily(days: int = Query(400, ge=1, le=20000)) -> dict[str, Any]:

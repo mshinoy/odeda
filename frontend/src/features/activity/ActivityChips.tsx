@@ -18,10 +18,13 @@ export function ActivityChips({
   activity,
   newBests,
   weather = null,
+  adjustedPace = null,
 }: {
   activity: Activity;
   /** The weather it was done in, when it has been looked up. */
   weather?: WeatherReading | null;
+  /** What this run would have been on a cool day, when the effect of heat is shown. */
+  adjustedPace?: string | null;
   /** The records this activity holds, e.g. "10 k". */
   newBests: readonly string[];
 }) {
@@ -53,6 +56,12 @@ export function ActivityChips({
               </div>
             ))}
           </dl>
+          {adjustedPace && (
+            <p>
+              Weather-adjusted pace: {adjustedPace}. Worked out from how heat has slowed your own
+              runs; see Trends.
+            </p>
+          )}
           {share && (
             <p>
               Along the route you ran into the wind for {formatPercent(share.head * 100, 0)} of the

@@ -782,6 +782,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/weather/effect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Api Weather Effect
+         * @description What temperature and dew point do to pace and heart rate, from the owner's runs.
+         */
+        get: operations["api_weather_effect"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/daily": {
         parameters: {
             query?: never;
@@ -7052,6 +7072,93 @@ export interface components {
             /** Note */
             note: string | null;
         };
+        /** WeatherAdjustedRun */
+        WeatherAdjustedRun: {
+            /** Activity Id */
+            activity_id: string;
+            /** Day */
+            day: string;
+            /** Temp C */
+            temp_c: number;
+            /** Pace S Per Km */
+            pace_s_per_km: number;
+            /**
+             * Adjusted Pace S Per Km
+             * @description What the run would have been at the reference temperature; equal to the pace for a run
+             *     at or below it.
+             */
+            adjusted_pace_s_per_km: number;
+        };
+        /** WeatherBand */
+        WeatherBand: {
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
+            /** Median Pace S Per Km */
+            median_pace_s_per_km: number | null;
+            /** Median Hr */
+            median_hr: number | null;
+        };
+        /** WeatherDriver */
+        WeatherDriver: {
+            temp: components["schemas"]["WeatherSlope"];
+            dew_point: components["schemas"]["WeatherSlope"];
+        };
+        /**
+         * WeatherEffect
+         * @description `GET /api/weather/effect`: what heat does to the owner's pace and heart rate.
+         */
+        WeatherEffect: {
+            /** Runs Used */
+            runs_used: number;
+            /** Temp Range C */
+            temp_range_c: number[] | null;
+            /** Reference C */
+            reference_c: number;
+            pace: components["schemas"]["WeatherDriver"];
+            hr: components["schemas"]["WeatherDriver"];
+            /** Bands */
+            bands: components["schemas"]["WeatherBand"][];
+            /**
+             * Adjusted
+             * @description Empty unless the pace slope against temperature is usable.
+             */
+            adjusted: components["schemas"]["WeatherAdjustedRun"][];
+            /** Caveats */
+            caveats: string[];
+        };
+        /**
+         * WeatherSlope
+         * @description How one measure changes per degree of one weather driver, from the owner's runs.
+         */
+        WeatherSlope: {
+            /**
+             * N
+             * @description Runs it was fitted on.
+             */
+            n: number;
+            /**
+             * Slope
+             * @description Per °C: seconds per kilometre for pace, beats per minute for heart rate.
+             */
+            slope: number | null;
+            /**
+             * Se
+             * @description Standard error of the slope.
+             */
+            se: number | null;
+            /** T */
+            t: number | null;
+            /**
+             * Usable
+             * @description True only with enough runs, a wide enough spread of weather and a slope clearly away
+             *     from zero; otherwise `reason` says what is missing.
+             */
+            usable: boolean;
+            /** Reason */
+            reason: string | null;
+        };
         /** WeekdayBucket */
         WeekdayBucket: {
             /**
@@ -8511,6 +8618,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Digest"];
+                };
+            };
+        };
+    };
+    api_weather_effect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeatherEffect"];
                 };
             };
         };
