@@ -93,7 +93,7 @@ export function MapPage() {
             Show everywhere I have been
           </Button>
         ) : (
-          <div className="[&_input]:h-8 [&_input]:min-w-0 [&_input]:flex-1 [&_input]:px-2 [&_input]:text-xs [&_select]:w-full">
+          <div className="[&_input]:h-8 [&_input]:min-w-0 [&_input]:flex-1 [&_input]:px-2 [&_input]:text-xs">
             <MapFilters state={state} types={types.data ?? []} onChange={updateFilters} />
           </div>
         )}
@@ -117,7 +117,9 @@ export function MapPage() {
                   onSelect={() => patch({ route: selected === row.id ? null : String(row.id) })}
                 />
               ))
-            : SKELETONS.map((key) => <Skeleton key={key} className="h-[72px] shrink-0 rounded-xl" />)}
+            : SKELETONS.map((key) => (
+                <Skeleton key={key} className="h-[72px] shrink-0 rounded-xl" />
+              ))}
           {rows?.length === 0 && (
             <li className="text-muted-foreground py-6 text-center text-sm">
               No routes yet. They appear once two activities follow the same track.
