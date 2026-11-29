@@ -54,6 +54,7 @@ from ..analytics import performance as perf
 from ..analytics import plan as plan_mod
 from ..analytics import steer as steer_mod
 from ..analytics import readiness as ready_mod
+from ..analytics import digest as digest_mod
 from ..analytics import reports as reports_mod
 from ..analytics import routes as routes_mod
 from ..analytics import trends as trends_mod
@@ -145,6 +146,7 @@ from .schemas import (
     RacePacing,
     RacePanel,
     ReclusterRequest,
+    Digest,
     Reports,
     ReclusterResult,
     Readiness,
@@ -878,6 +880,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def api_reports() -> dict[str, Any]:
         with store() as st:
             return cached(settings, "reports", lambda: reports_mod.compute_reports(st))
+
+    @app.get("/api/digest", response_model=Digest)
+    def api_digest() -> dict[str, Any]:
+        with store() as st:
+            return digest_mod.compute_digest(st)
 
     @app.get("/api/daily", response_model=DailyList)
     def api_daily(days: int = Query(400, ge=1, le=20000)) -> dict[str, Any]:

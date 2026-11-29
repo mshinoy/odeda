@@ -549,6 +549,20 @@ def cmd_backup(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_digest(args: argparse.Namespace) -> int:
+    from .analytics.digest import compute_digest
+
+    with _store() as st:
+        digest = compute_digest(st)
+    if args.json:
+        _emit(digest, True)
+    else:
+        print(f"Week {digest['week']} ({digest['start']} to {digest['end']})")
+        for line in digest["lines"]:
+            print(f"  {line}")
+    return 0
+
+
 def cmd_doctor(args: argparse.Namespace) -> int:
     from .diagnostics import run_doctor
 
@@ -746,6 +760,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--reload", action="store_true")
     sp.add_argument("--log-level", default="info")
 
+    add("digest", cmd_digest, "print last week against the plan, in a few lines")
     sp = add("backup", cmd_backup, "write one zip with the database and course files")
     sp.add_argument("path", nargs="?", help="file or folder to write to (default: here)")
     add("doctor", cmd_doctor, "report environment and data status")

@@ -15,6 +15,7 @@ export type PlanSteer = components["schemas"]["PlanSteer"];
 export type SteerRisk = components["schemas"]["SteerRisk"];
 export type PlanVerdict = PlanSession["verdict"];
 export type RacePanelData = components["schemas"]["RacePanel"];
+export type Digest = components["schemas"]["Digest"];
 export type RaceForecast = components["schemas"]["RaceForecast"];
 export type RacePacing = components["schemas"]["RacePacing"];
 
@@ -53,6 +54,14 @@ export function usePlanWeek(start: string | null) {
     queryFn: async () =>
       unwrap(await api.GET("/api/plan/week", { params: { query: { start: start ?? "" } } })),
     enabled: start !== null,
+  });
+}
+
+/** Last finished week against the plan, as a few lines. */
+export function useDigest() {
+  return useQuery({
+    queryKey: queryKeys.digest,
+    queryFn: async () => unwrap(await api.GET("/api/digest")),
   });
 }
 

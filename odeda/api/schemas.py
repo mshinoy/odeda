@@ -1907,6 +1907,28 @@ class WeeklyReportRow(_Model):
     trimp_delta_pct: float | None
 
 
+class DigestWeight(_Model):
+    avg_kg: float
+    """Average of the week's weigh-ins."""
+    change_kg: float
+    """Against the average of the week before."""
+    weigh_ins: int
+
+
+class Digest(_Model):
+    """`GET /api/digest`: the last finished week against the plan, as a few lines."""
+
+    week: str
+    """ISO week, `2026-W47`."""
+    start: str
+    end: str
+    lines: list[str]
+    run_km: float
+    planned_km: float | None
+    sessions: int
+    weight: DigestWeight | None
+
+
 class ReportTotals(_Model):
     activities: int
     active_days: int
