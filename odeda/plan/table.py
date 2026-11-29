@@ -323,6 +323,8 @@ ROLE_RUN_OR_CROSS = "run-or-cross"
 ROLE_CROSS = "cross"
 ROLE_RACE = "race"
 ROLE_GYM = "gym"
+#: A column that only ever holds optional runs ("Rest or easy run"): nothing is owed on it.
+ROLE_OPTIONAL = "optional-run"
 
 
 def cell_role(cell: Cell) -> str:
@@ -363,6 +365,10 @@ def column_roles(grid: Grid) -> dict[int, str]:
             continue
         if wd == long_col:
             out[wd] = ROLE_LONG
+            continue
+        cells_here = [c for (w, d), c in grid.cells.items() if d == wd]
+        if all(c.optional and c.kind != "race" for c in cells_here):
+            out[wd] = ROLE_OPTIONAL
             continue
         mode = max(set(held), key=held.count)
         # A column that is mostly the race is the long column of a plan with no long run.
@@ -441,8 +447,9 @@ def fit_layout(roles: Mapping[int, str], baseline: Mapping[int, str]) -> tuple[d
             pool = sorted(range(7), key=lambda w: abs(w - col))
         layout[col] = pool[0]
         free.discard(pool[0])
+        what = "optional run" if roles[col] == ROLE_OPTIONAL else f"{roles[col]} day"
         notes[col] = (
-            f"no {roles[col]} day in your week for the plan's "
+            f"no {what} in your week for the plan's "
             f"{WEEKDAY_NAMES[col]}; put on {WEEKDAY_NAMES[pool[0]]}"
         )
     return layout, notes

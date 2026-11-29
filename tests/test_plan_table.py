@@ -137,6 +137,29 @@ class TestRoles:
         assert T.column_roles(T.read_grid(plan_text(3)))[6] == "long"
 
 
+class TestOptionalColumn:
+    def text(self):
+        """Every week's Friday is "Rest or easy run": nothing is ever owed on that column."""
+        out = []
+        for i, line in enumerate(plan_text(6).splitlines()):
+            cells = line.split("\t")
+            if i > 0:
+                cells[5] = "Rest or easy run"  # Week, Mon, Tue, Wed, Thu, Fri, ...
+            out.append("\t".join(cells))
+        return "\n".join(out)
+
+    def test_a_column_of_optional_runs_has_its_own_role(self):
+        roles = T.column_roles(T.read_grid(self.text()))
+        assert roles[4] == "optional-run" and roles[6] == "long"
+
+    def test_it_is_placed_last_and_says_so_in_words(self):
+        roles = T.column_roles(T.read_grid(self.text()))
+        layout, notes = T.fit_layout(roles, OWNER)
+        assert layout[6] == 4  # the long run still gets the long-run day
+        assert 4 in notes and "optional run" in notes[4]
+        assert len(set(layout.values())) == len(layout)
+
+
 class TestFit:
     def roles(self):
         return T.column_roles(T.read_grid(plan_text()))

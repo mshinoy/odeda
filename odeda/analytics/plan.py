@@ -429,6 +429,9 @@ def weekly(judged: Sequence[Judged]) -> list[dict[str, Any]]:
             _target(i.planned) or 0
             for i in items
             if i.planned.sport == P.SPORT_RUN
+            # An optional session (a tune-up race on offer) is owed nothing, so its
+            # distance is not kilometres the week asks for.
+            and not i.planned.optional
             and not (i.planned.alt_cross and i.actual_sport in CROSS_SPORTS)
         )
         actual_m = sum(

@@ -79,6 +79,7 @@ const ROLE_WORDS: Record<string, string> = {
   "run-or-cross": "run or cross",
   cross: "cross",
   gym: "gym",
+  "optional-run": "optional run",
 };
 
 /** "Sunday, the long run". */

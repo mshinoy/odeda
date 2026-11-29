@@ -305,6 +305,13 @@ class TestWeeklyKilometres:
         activity(store, "ride", "2026-12-09", "cycling", 20000.0, 3000)
         assert self.week(store, date(2026, 12, 14))["planned_km"] == 16.5
 
+    def test_an_optional_tune_up_is_not_kilometres_the_week_asks_for(self, store):
+        calendar(store)
+        text = plan_text(6).replace("7.5 km run", "5-K Race", 1)  # week 1's long day
+        follow(store, text)
+        # Week 1 asks 4.5 + 4.5 + 3 = 12 km; the optional 5K is on offer, not owed.
+        assert self.week(store, date(2026, 12, 14))["planned_km"] == 12.0
+
     def test_done_on_foot_it_still_counts(self, store):
         calendar(store)
         follow(store)
