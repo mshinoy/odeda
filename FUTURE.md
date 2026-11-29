@@ -693,6 +693,21 @@ sport; `Rest or easy run` as optional; `5-K Race` and `10-K Race` as races of 5 
 today the nearest race in the calendar is the goal, which would make a tune-up 5K or 10K the goal.
 The importer stops at the first line that is not a week, since a pasted page carries its menu.
 
+**Found from a half-Ironman PDF (a published 12-week plan, shared for reference, not kept in the
+repository).** Cells are structured workouts, not one number: several sessions in a cell (a run
+and an open-water swim; a bike-then-run brick; three short sessions in race week), swims in
+metres and runs and rides in minutes, intensity as an effort percentage and paces named relative
+to the athlete (goal pace, half-Ironman pace). The parts of a workout add up to its headline (a
+1200 m swim; a 35-minute run; a 2 h 15' brick whose title includes the run off the bike), which is
+a strong check for a mis-read cell or a typo in the plan. The text layer also glues cells together
+("Off" ran into the next cell) and has typos (`2 hs`, `Hills-`, `15min`). So: the app's plan format
+is one row per session (week, weekday, order in the day, sport, a measure with its unit, a role,
+notes), a Higdon-style grid is a shortcut into it, a brick is two linked sessions, and a PDF is
+**converted to that format first** (the app stays standard-library-only and never reads a PDF),
+then imported with the same preview. Judging stays a total per session (metres for a swim, minutes
+for a bike or run, the existing 95% tolerance), not set by set; the main set stays a note. Not
+built yet; slices 2 and 3 come after slice 1.
+
 **Still open.** Measures beyond distance and minutes (swim metres, zone time, load), more than one
 plan at once and how the week shows both, what "main focus" looks like on Today and Train, and
 the first slice to build.
