@@ -85,14 +85,12 @@ last tag is `v0.3.0` (19 Nov 2026). Nothing is in progress on a branch. The repo
 - **Weather and wind** (22): stored per activity, shown on the activity page and map. Analytics (T94) not built.
 - **Plan rules** (23), **flyover and video export** (24), **activity page additions** (25).
 - **Page redesign** (18, partly): Map and Routes as one page, Health and Trends as cards, Settings as
-  cards, every page in the card style (T73). The Map filters still use native selects and date
-  pickers (T69, T72).
+  cards, every page in the card style (T73). The Map, Activities and Trends filters are chips (T69, T72).
 - **Publishing** (27): README and docs, screenshots, the rename to Odeda, CI, demo mode, the demo at
   odeda.run, laptop sizing, and the Today polish.
 
 **Left to build** (all small, none blocks using the app): T82 (re-cluster in the background), T87
-(draw a missing path yourself), T94 (weather analytics, ask first), T69 and T72 (one control style on
-the Map filters), T68 (the activity page, in review), and T70 (superseded, see its row).
+(draw a missing path yourself), T94 (weather analytics) and T68 (the activity page, in review).
 
 **Shelved until there is data:** weight against calories (`FUTURE.md` section 25: needs a daily food intake).
 
@@ -117,7 +115,7 @@ the app nicer.
 1. **Phase 16**: tidy and ship what is built. *Done.*
 2. **Phase 19**: the data defects. Small, and each one makes a number wrong. *Five of six done (T88 dropped); T87 is left.*
 3. **Phase 20**: race prep. Has a deadline. *All four done.*
-4. **Phases 17 and 18**: the nav and the page redesign. *Nav done; the redesign is nearly there, T69 and T72 are left (see docs/history/REDESIGN.md).*
+4. **Phases 17 and 18**: the nav and the page redesign. *Nav done; the redesign is done bar T68's review (see docs/history/REDESIGN.md).*
 5. **Phase 21**: platform. *Three of four done; T82 is left.*
 6. **Phase 27**: ready to publish. *All 24 rows done; the checkpoint is waiting for the owner.*
 7. **Next**: nothing is scheduled. Candidates, in no order: bringing a plan in for any sport (`FUTURE.md` 24), an assistant over your data (23), weather analytics (T94), and sending the digest to the owner instead of waiting for them to open the app (8).
@@ -133,7 +131,7 @@ the app nicer.
 |---|---|---|
 | 16 Tidy and ship | P: `approved` | 3 / 3 |
 | 17 The nav and the pages it points to | Q: `ready for review` | 6 / 6 |
-| 18 Page redesign | R: `open` | 2 / 5 (T70 dropped) |
+| 18 Page redesign | R: `open` | 4 / 5 (T70 dropped) |
 | 19 Data defects | S: `approved` | 5 / 6 (T88 dropped) |
 | 20 Race prep | T: `open` | 4 / 4 |
 | 21 Platform | U: `open` | 3 / 4 |
@@ -177,10 +175,10 @@ merged on 2026-11-15; Settings and the Plan page followed in Phase 26.
 | ID | Task | Status | Depends on |
 |---|---|---|---|
 | T68 | Activity page: answers first (plan, route, effort / volume), then the map beside the kilometres, one chart, the rest one click away. Run, cycle and strength sessions (each exercise against last time) | in review | — |
-| T69 | Map: filters as chips, no empty native date pickers, Routes as a real control | in progress (the Map page is merged; its filters still use native selects and date pickers) | T65 |
+| T69 | Map: filters as chips, no empty native date pickers, Routes as a real control. Done with T72: type and dates are chips on the Map | done (2026-11-29) | T65 |
 | T70 | Plan: the sticky weekday header covers the top of the week above it; read the week as a column like Today. Superseded by T105 and T107, which replace the grid | dropped: superseded by T105 and T107 | — |
 | T71 | Health: one big number per metric with a sparkline, detail on click. Built as three cards (Recovery, Body, Activity level) with the last reading when today's has not synced | done (merged 2026-11-15) | T66 |
-| T72 | One control style: the native selects and date inputs match the rest | todo | — |
+| T72 | One control style: the type and date filters are chips on Map, Activities and Trends (type chips; All time, 30 days, 90 days, This year, Last year, and a Custom range that opens already holding dates, so no empty pickers). The short native selects in dialogs and the sort and gear selects stay native on purpose: the browser's own picker is the most usable for a short flat list | done (2026-11-29) | — |
 | T73 | Card depth, the page and card contrast, and the text sizes on every page, not only Today. Done so far: Today, Activities, Map, Health, Trends (five cards), Plan and Settings. Race, Compare and Gear restyled and merged 2026-11-16 | done | — |
 
 ### Phase 19 — Data defects · Checkpoint S: `approved`

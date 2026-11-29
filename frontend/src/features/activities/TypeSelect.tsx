@@ -1,4 +1,4 @@
-import { NativeSelect } from "@/components/NativeSelect";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { activityTypeLabel } from "@/lib/activityKind";
 
 interface TypeSelectProps {
@@ -8,24 +8,33 @@ interface TypeSelectProps {
   onChange: (type: string | null) => void;
 }
 
-const ALL = "";
+const ALL = "__all__";
 
+/** What you did, as chips: all types, or one. Most common first, wrapping on a narrow panel. */
 export function TypeSelect({ types, value, onChange }: TypeSelectProps) {
-  // A type from the URL stays selectable even before the list of types has loaded.
+  // A type from the URL stays visible even before the list of types has loaded.
   const options = value && !types.includes(value) ? [value, ...types] : types;
 
   return (
-    <NativeSelect
-      aria-label="Type"
+    <ToggleGroup
+      type="single"
+      size="sm"
+      className="flex-wrap justify-start"
       value={value ?? ALL}
-      onChange={(event) => onChange(event.target.value || null)}
+      aria-label="Type"
+      onValueChange={(next) => {
+        // Radix sends "" when the lit chip is pressed again; that is "all types".
+        onChange(next === "" || next === ALL ? null : next);
+      }}
     >
-      <option value={ALL}>All types</option>
+      <ToggleGroupItem value={ALL} className="px-3 text-xs">
+        All types
+      </ToggleGroupItem>
       {options.map((type) => (
-        <option key={type} value={type}>
+        <ToggleGroupItem key={type} value={type} className="px-3 text-xs">
           {activityTypeLabel(type)}
-        </option>
+        </ToggleGroupItem>
       ))}
-    </NativeSelect>
+    </ToggleGroup>
   );
 }
