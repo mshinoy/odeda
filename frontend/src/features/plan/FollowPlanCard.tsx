@@ -43,15 +43,18 @@ export function FollowPlanCard() {
     layout,
   });
 
-  const runPreview = (layout: Record<string, number> | null = null) => {
+  const runPreview = (layout: Record<string, number> | null = null, effectiveDay = day) => {
     setProblem(null);
-    previewing.mutate(args(layout), {
-      onSuccess: setPreview,
-      onError: (e) => {
-        setPreview(null);
-        setProblem(e.message);
+    previewing.mutate(
+      { ...args(layout), effectiveDay },
+      {
+        onSuccess: setPreview,
+        onError: (e) => {
+          setPreview(null);
+          setProblem(e.message);
+        },
       },
-    });
+    );
   };
 
   const confirm = () => {
@@ -180,6 +183,32 @@ export function FollowPlanCard() {
               </li>
             ))}
           </ul>
+
+          {preview.skipped_before > 0 && (
+            <div className="bg-muted/50 flex flex-col gap-2 rounded-xl border p-3 text-sm">
+              <span>
+                Want the plan's own numbers for the earlier weeks too? Take over from its first week
+                instead. Those weeks are then judged again against the plan, so their planned
+                kilometres and adherence change.
+              </span>
+              <Button
+                size="sm"
+                variant="outline"
+                className="self-start"
+                onClick={() => {
+                  setDay(preview.week1_monday);
+                  runPreview(
+                    Object.fromEntries(
+                      preview.layout.map((r) => [String(r.plan_weekday), r.my_weekday]),
+                    ),
+                    preview.week1_monday,
+                  );
+                }}
+              >
+                Take over from {formatDate(preview.week1_monday)}
+              </Button>
+            </div>
+          )}
 
           <div className="flex flex-col gap-2">
             <span className="text-sm font-medium">Where each day of the plan lands</span>

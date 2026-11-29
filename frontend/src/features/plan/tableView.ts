@@ -50,7 +50,9 @@ export function previewLines(p: PlanTableSummary): TableLine[] {
   });
   if (p.skipped_before > 0) {
     lines.push({
-      text: `${plural(p.skipped_before, "earlier session", "earlier sessions")} left out: earlier weeks keep what they were judged against.`,
+      text:
+        `${plural(p.skipped_before, "earlier session", "earlier sessions")} left out: weeks before ` +
+        `${formatDate(p.effective_day)} keep the calendar's numbers and how they were judged.`,
     });
   }
   if (p.goal) {

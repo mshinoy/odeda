@@ -53,6 +53,7 @@ describe("previewLines", () => {
     const text = previewLines(summary()).map((l) => l.text);
     expect(text[0]).toContain("34 sessions");
     expect(text.some((t) => t.includes("25 earlier sessions left out"))).toBe(true);
+    expect(text.some((t) => t.includes("keep the calendar's numbers"))).toBe(true);
     expect(text.some((t) => t.includes("Goal race: Half Marathon"))).toBe(true);
   });
 
