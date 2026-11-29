@@ -8,6 +8,7 @@ version, tagged `vMAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+- **Plans brought up to date:** `PLAN.md` says where things stand on 29 Nov and what is left (T82, T87, T94, T69 and T72, and T68's review); `FUTURE.md` opens with a table of where every idea stands; the roadmap marks the demo and the post-race review as in.
 - **Roadmap:** weight against calories is parked until a daily food intake can come in (typed or imported), with the reasoning kept in the future plans. The weekly digest and the post-race review are marked as built.
 - **The digest folds into the Last week column:** no extra card on Today, so the page keeps its height. Under last week's days it adds what they cannot show: your weight against the week before, and resting heart rate and HRV. `odeda digest` still prints the full set. Session names in its missed line no longer carry a stray space.
 - **Fix:** the weekly digest and post-race review changes were merged with a stray conflict marker that stopped the app starting. Removed.

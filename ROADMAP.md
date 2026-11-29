@@ -15,12 +15,13 @@ It does not write plans or coach.
   first run needs no Garmin login at all. The import command exists; the aim is to make
   it a first-class way in, from the Settings page.
 - **A faster first run.** Less hand-editing of `.env`. A first-run checklist and a
-  Settings page for time zone, heart rate and password are already in.
-- **A live demo.** A hosted copy with synthetic data you can click through, running in a
-  read-only demo mode.
+  Settings page for time zone, heart rate and password are already in; a backup button too.
+- **A live demo.** *In: odeda.run is a hosted copy with synthetic data, read-only.*
 
 ## Smarter about your plan and your races
 
+- **After a race.** *In: the result against the forecast made before the start, then a
+  recovery block.*
 - **One plan per race.** When you have more than one race in the calendar, each gets its
   own block, forecast and taper, with the history carried over.
 - **Moved and swapped runs.** Judge a session fairly when you moved it a few days or

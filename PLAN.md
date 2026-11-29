@@ -46,7 +46,7 @@ once per clone with `git config core.hooksPath .githooks`; `SKIP_PLAN_CHECK=1` f
 changes no behaviour). Pure documentation commits need nothing extra.
 
 If the owner asks for something directly, add its row first, in the same commit as the work.
-A task has one home: T81, T85 and T94 are tasks here, and FUTURE.md only points to them.
+A task has one home: T94 is a task here, and FUTURE.md only points to them.
 Verify the snapshot at the top of this file whenever a phase changes.
 
 
@@ -61,42 +61,66 @@ the app, and the order is the owner's to change.
 steps under Versions in `CONTRIBUTING.md`, and each phase that ships adds a changelog entry.
 
 **One branch per task or phase**, named for the work, from `main`, merged and deleted
-when approved. Work one thing at a time: the box has two CPUs.
+when approved. Work one thing at a time: the box has four CPUs and 7.6 GB, shared with the running app.
 
-## Where things stand (16 Nov 2026)
+## Where things stand (29 Nov 2026)
 
-On `main` and in the app (checkpoints P, S, V, W, X, Y and Z approved 2026-11-16):
-- **MVP** (`v0.1.0`, phases 0 to 15), the tidy-up (16), and the data defects (19; T87 is left).
-- **Race prep** (20): the pacing plan, taper check, missed-long-run warning and the post-race review.
-- **A weekly digest** (21, T85): last week against the plan on Today and in `odeda digest`.
-- **Weather and wind** (22): stored, shown on the activity page and map. The analytics (T94) are not built.
-- **Plan rules** (23): Higdon's number is the day's target; a ride pays off part of a missed long run.
-- **Activity page** (18's T68, 25): run, cycle and muscles pages, laps, workout steps, blue-to-red routes.
-- **Flyover and video export** (24): a 3D flyover of an activity and an MP4 export of it.
-- **Page redesign** (18, partly): Map and Routes as one page, Health and Trends as cards, Settings as cards. Race, Compare and Gear are restyled too (T73), and the Map filters still use native selects and date pickers (T69).
-- **Train** (17): one nav entry, four tabs: Plan, Race, Load (moved from Today) and Trends. The nav is Today, Train, Activities, Map, Health (D34).
-- **The Plan page** (26): it steers (verdict, this week, the road to race day), a session can be edited, and a plan can be uploaded.
+`main` is `v0.3.0` plus everything merged since (see the Unreleased list in `CHANGELOG.md`); the
+last tag is `v0.3.0` (19 Nov 2026). Nothing is in progress on a branch. The repository is public
+(github.com/mshinoy/odeda, no stars yet) and the demo is live at odeda.run.
 
-Not started: platform (21). Shelved until there is data: weight against calories (FUTURE §25, needs a daily food intake). Open questions for the owner: D25 and D32. Direction beyond that
-is in [`FUTURE.md`](FUTURE.md): publish as a self-hosted open-source project first (D29).
+**Built and in the app:**
+- **MVP** (`v0.1.0`, phases 0 to 15), the tidy-up (16) and the data defects (19; T87 is left).
+- **Today** (17, 21): the day's session and what became of it, readiness and sleep, the race countdown with a
+  finish range, this week and last week by day (last week also says how weight, resting HR and HRV went),
+  the weeks of kilometres against the plan, a banner when a sync source keeps failing or the Garmin
+  login lapses (T83), and the named plan driving the numbers (T130).
+- **Train** (17, 26): one nav entry with Plan, Race, Load and Trends. The plan steers (verdict, this week,
+  the road to race day), a session can be edited, and a plan can be uploaded.
+- **Race prep** (20): the pacing plan, the taper check, the missed-long-run warning, and a review
+  for three weeks after a race: the result against the finish range kept before the start, then a
+  recovery block (T81). It has never shown on real data, since no race has happened yet.
+- **Weekly digest** (21, T85): last week against the plan, on Today and in `odeda digest`.
+- **Backup** (21, T84): a button in Settings and `odeda backup`.
+- **Weather and wind** (22): stored per activity, shown on the activity page and map. Analytics (T94) not built.
+- **Plan rules** (23), **flyover and video export** (24), **activity page additions** (25).
+- **Page redesign** (18, partly): Map and Routes as one page, Health and Trends as cards, Settings as
+  cards, every page in the card style (T73). The Map filters still use native selects and date
+  pickers (T69, T72).
+- **Publishing** (27): README and docs, screenshots, the rename to Odeda, CI, demo mode, the demo at
+  odeda.run, laptop sizing, and the Today polish.
 
-Nothing is in progress on a branch. `main` is `v0.3.0` once the release pull request is merged (cut 19 Nov 2026); the last tag is `v0.2.0` (16 Nov 2026).
+**Left to build** (all small, none blocks using the app): T82 (re-cluster in the background), T87
+(draw a missing path yourself), T94 (weather analytics, ask first), T69 and T72 (one control style on
+the Map filters), T68 (the activity page, in review), and T70 (superseded, see its row).
+
+**Shelved until there is data:** weight against calories (`FUTURE.md` section 25: needs a daily food intake).
+
+**Waiting on the owner:** nothing is open in Open decisions. Two chores are the owner's: a dedicated, URL-restricted Mapbox token for `deploy/demo/.env` so the demo's map keys are its own,
+and renewing the Fitbit (Google Health) sign-in, which lapses every 7 days while the Google app is
+in Testing (next on 6 Dec 2026).
+
+**Direction beyond that** is in [`FUTURE.md`](FUTURE.md): grow the open-source project first (D29), and
+the next large pieces are bringing a plan in for any sport (section 24), and an assistant over your data
+(section 23). Both need the owner's go-ahead and a first step chosen.
 
 ## The date that matters
 
-**Doha Half Marathon, Friday 15 January 2027, 07:35.** On 15 Nov 2026 that is 61 days away.
-As of 9 Nov the race card projects **3:25 to 3:33** and warns that fitness falls from 30 to 18 at the
-current pace: only about a quarter of the plan's kilometres were run in the last four
-weeks. Anything that helps the training happen comes before anything that makes the app
-nicer.
+**Doha Half Marathon, Friday 15 January 2027, 07:35.** On 29 Nov 2026 that is 47 days away. The race
+card gives a finish range of **3:15 to 3:23**, most likely 3:19:38 (9:28 /km), and warns that fitness
+falls from 36 to 28 by race morning at the current pace: about half of the plan's kilometres were run
+in the last four weeks (52%). Anything that helps the training happen comes before anything that makes
+the app nicer.
 
 ## Suggested order
 
 1. **Phase 16**: tidy and ship what is built. *Done.*
 2. **Phase 19**: the data defects. Small, and each one makes a number wrong. *Five of six done (T88 dropped); T87 is left.*
 3. **Phase 20**: race prep. Has a deadline. *All four done.*
-4. **Phases 17 and 18**: the nav and the page redesign. Big, no deadline. *Under way: see docs/history/REDESIGN.md.*
-5. **Phase 21**: platform. *Not started.*
+4. **Phases 17 and 18**: the nav and the page redesign. *Nav done; the redesign is nearly there, T69 and T72 are left (see docs/history/REDESIGN.md).*
+5. **Phase 21**: platform. *Three of four done; T82 is left.*
+6. **Phase 27**: ready to publish. *All 24 rows done; the checkpoint is waiting for the owner.*
+7. **Next**: nothing is scheduled. Candidates, in no order: bringing a plan in for any sport (`FUTURE.md` 24), an assistant over your data (23), weather analytics (T94), and sending the digest to the owner instead of waiting for them to open the app (8).
 
 ## Status
 
@@ -109,7 +133,7 @@ nicer.
 |---|---|---|
 | 16 Tidy and ship | P: `approved` | 3 / 3 |
 | 17 The nav and the pages it points to | Q: `ready for review` | 6 / 6 |
-| 18 Page redesign | R: `open` | 2 / 6 |
+| 18 Page redesign | R: `open` | 2 / 5 (T70 dropped) |
 | 19 Data defects | S: `approved` | 5 / 6 (T88 dropped) |
 | 20 Race prep | T: `open` | 4 / 4 |
 | 21 Platform | U: `open` | 3 / 4 |
@@ -118,7 +142,7 @@ nicer.
 | 24 Flyover and video export | X: `approved` | 3 / 3 |
 | 25 Activity page additions and dev setup | Y: `approved` | 4 / 4 |
 | 26 The Plan page: steer, and change the plan | Z: `approved` | 8 / 8 |
-| 27 Ready to publish: the README and docs | AA: `open` | 24 / 25 |
+| 27 Ready to publish: the README and docs | AA: `ready for review` | 25 / 25 |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
 
@@ -154,7 +178,7 @@ merged on 2026-11-15; Settings and the Plan page followed in Phase 26.
 |---|---|---|---|
 | T68 | Activity page: answers first (plan, route, effort / volume), then the map beside the kilometres, one chart, the rest one click away. Run, cycle and strength sessions (each exercise against last time) | in review | — |
 | T69 | Map: filters as chips, no empty native date pickers, Routes as a real control | in progress (the Map page is merged; its filters still use native selects and date pickers) | T65 |
-| T70 | Plan: the sticky weekday header covers the top of the week above it; read the week as a column like Today. Superseded by T105 and T107, which replace the grid | todo | — |
+| T70 | Plan: the sticky weekday header covers the top of the week above it; read the week as a column like Today. Superseded by T105 and T107, which replace the grid | dropped: superseded by T105 and T107 | — |
 | T71 | Health: one big number per metric with a sparkline, detail on click. Built as three cards (Recovery, Body, Activity level) with the last reading when today's has not synced | done (merged 2026-11-15) | T66 |
 | T72 | One control style: the native selects and date inputs match the rest | todo | — |
 | T73 | Card depth, the page and card contrast, and the text sizes on every page, not only Today. Done so far: Today, Activities, Map, Health, Trends (five cards), Plan and Settings. Race, Compare and Gear restyled and merged 2026-11-16 | done | — |
@@ -271,7 +295,7 @@ change area (T108 to T110), then verification (T111). One branch per task, from 
 | T110 | A **Change the plan** area on the Plan page: Upload, Edit a week, and which source is live. Settings keeps the calendar address and the plan start date | done | T108, T109 |
 | T111 | Verify on the real data (the plan, the race countdown, an uploaded test plan removed afterwards), tests for each rule, then rebuild prod | done (on prod 2026-11-15; an upload was previewed on the real data, not applied) | T104 to T110 |
 
-### Phase 27 — Ready to publish: the README and docs · Checkpoint AA: `open`
+### Phase 27 — Ready to publish: the README and docs · Checkpoint AA: `ready for review`
 
 The README was written for someone who already knew the project and was out of date (old nav, no
 Train page, no screenshots). It is now a short front page; the detail moved to `docs/`. First-run
@@ -303,6 +327,7 @@ ideas are in `FUTURE.md` section 15.
 | T135 | The app starts again: merging T81 over T85 left a conflict marker in `odeda/api/schemas.py`, so both containers crashed on import. Markers removed; every file is now checked for leftover markers after a rebase | done (2026-11-29) | — |
 | T136 | The weekly digest stops being a card of its own: Today's Last week column already shows the days, so only what it cannot show (weight against the week before, resting HR and HRV) goes under it, as `notes` on `GET /api/digest`. Session titles are trimmed in the digest's missed line | done (2026-11-29) | — |
 | T137 | Plans brought up to date: the weight-against-calories idea is shelved as FUTURE §25 and a ROADMAP line (it needs a daily food intake, which Odeda does not have), and the status text, FUTURE and ROADMAP now say the digest and the post-race review are built | done (2026-11-29) | — |
+| T138 | All the plan documents brought up to date: `PLAN.md` status (29 Nov), race countdown, suggested order, what is left; T70 marked dropped; `FUTURE.md` gets a table of where every idea stands and the publishing, demo and first-run sections say what is done; `ROADMAP.md` marks the demo and the post-race review as in | done (2026-11-29) | T137 |
 
 ### Open decisions
 
