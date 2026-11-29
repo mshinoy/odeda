@@ -3161,3 +3161,120 @@ class WeatherEffect(_Model):
     adjusted: list[WeatherAdjustedRun]
     """Empty unless the pace slope against temperature is usable."""
     caveats: list[str]
+
+
+# ---------------------------------------------------------------------------
+# A plan followed from a pasted table (T141)
+# ---------------------------------------------------------------------------
+
+
+class PlanTableRequest(_Model):
+    """`POST /api/plan/table` and `/preview`: a plan as a pasted table, weeks down the side."""
+
+    text: str
+    """The table: a row per week, the week number then Monday to Sunday. Anything after the
+    last week (a pasted page's menu) is ignored."""
+    name: str = ""
+    race_date: str | None = None
+    """The plan's last race, `2027-01-15`: the weeks are counted back from it. Defaults to
+    the calendar's race."""
+    week1_monday: str | None = None
+    """Instead of a race date: any day in the plan's first week."""
+    effective_day: str | None = None
+    """The day it takes over from; the next Monday when not given. Earlier days keep what
+    they were judged against."""
+    layout: dict[str, int] | None = None
+    """Where each of the plan's weekdays lands, 0 = Monday. Fitted to the owner's week when
+    not given."""
+
+
+class PlanTableLayoutRow(_Model):
+    plan_weekday: int
+    plan_day: str
+    role: str
+    """`long`, `run`, `run-or-cross`, `cross` or `gym`."""
+    my_weekday: int
+    my_day: str
+    note: str | None
+    """Set when no day of the owner's matched and this one was a guess."""
+
+
+class PlanTableWeek(_Model):
+    week: int
+    start: str
+    run_km: float
+    cross_min: float
+    sessions: int
+
+
+class PlanTableSessionLine(_Model):
+    day: str
+    weekday: str
+    text: str
+    role: str
+    placed: Literal["mapped", "nearest", "race-date"]
+
+
+class PlanTableSampleWeek(_Model):
+    week: int
+    sessions: list[PlanTableSessionLine]
+
+
+class PlanTableUnreadable(_Model):
+    week: int
+    weekday: str
+    text: str
+    why: str
+
+
+class PlanTableGoal(_Model):
+    name: str
+    date: str
+    distance_m: float | None
+
+
+class PlanTableSummary(_Model):
+    status: str = "preview"
+    name: str
+    weeks: int
+    week1_monday: str
+    effective_day: str
+    first_day: str
+    last_day: str
+    sessions: int
+    skipped_before: int
+    """Sessions before the takeover day, which are left out."""
+    sports: list[str]
+    goal: PlanTableGoal | None
+    layout: list[PlanTableLayoutRow]
+    weekly: list[PlanTableWeek]
+    sample_week: PlanTableSampleWeek
+    unreadable: list[PlanTableUnreadable]
+    warnings: list[str]
+    refused: str | None
+    """Set when too much could not be read to trust the rest; the plan cannot be followed."""
+    calendar_set_aside: int
+    """Calendar sessions of the plan's sports that stop being judged while it is followed."""
+    replaces: list[str]
+    """Plans already being followed, which would stop where this one takes over."""
+    peak_run_km: float
+    plan_id: int | None = None
+
+
+class PlanTableCurrent(_Model):
+    id: int
+    name: str
+    weeks: int
+    week: int
+    start_day: str
+    end_day: str
+    goal_day: str | None
+    goal_name: str | None
+    sports: list[str]
+    layout: dict[str, str]
+    """The plan's weekday to the owner's weekday."""
+
+
+class PlanTableStopped(_Model):
+    status: str
+    plan_id: int

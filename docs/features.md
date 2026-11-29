@@ -79,6 +79,36 @@ metric.
 Average pace is **distance-weighted** (total distance over total time), not the mean
 of per-activity paces — otherwise a 400 m stride counts as much as a 30 km long run.
 
+## Following a plan
+
+Your calendar is your routine: the runs, rides and gym you do when you are not following
+anything. When you follow a published plan (Hal Higdon's, say), you set it in the app, and
+for as long as it is on, **the plan is the main focus**.
+
+On **Train → Plan**, paste the plan's table: a row per week, the week number and then
+Monday to Sunday, with a distance and a unit in each cell (`4.8 km run`, `3 mi run`),
+`30 min cross`, `3.2 km run or cross` or `Rest`. Anything after the last week (a copied web
+page carries its menu) is ignored. Odeda then:
+
+* **Fits the plan to your week.** The long run goes on the day your calendar puts your
+  long run, the other runs on your other run days, a cross session on a ride or swim day.
+  You see where every day landed and can change any of them; what it could not place
+  neatly is marked "placed by me, check it".
+* **Says what it could not read.** A cell it cannot read is listed with the reason and
+  left out, never guessed, and a plan with too many of them is refused.
+* **Counts weeks back from your race.** The plan's last week is the week of your race
+  (your calendar's, or the date you give), and the race lands on its real day.
+* **Takes over from the next Monday**, or a day you choose. Earlier weeks keep what they
+  were judged against, and nothing is deleted.
+
+While the plan is on, the runs it asks for replace the calendar's runs and rest days in
+its weeks, and a calendar ride or swim on a day the plan asks for cross-training is that
+cross session. **Everything else is still judged from your calendar**: the gym, and a ride
+on another day. A plan's tune-up races are optional, so skipping one is not a miss, and
+its goal race is the last one. After the plan's last day, or if you stop it, the calendar is
+judged again for every sport. Published plans are other people's work, so none are
+bundled: you bring the table.
+
 ## And the rest
 
 Training load (TRIMP → CTL/ATL/TSB with ramp-rate warnings), recovery trends against

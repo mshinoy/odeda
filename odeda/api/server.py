@@ -69,6 +69,7 @@ from ..edits import gear as gear_mod
 from ..edits import overrides as ov_mod
 from ..ingest import auto_sync as auto_mod
 from ..ingest import plan_ics as plan_ics_mod
+from ..ingest import plan_table as plan_table_mod
 from ..ingest import plan_upload as plan_upload_mod
 from ..ingest import backfill as backfill_mod
 from ..ingest import weather as weather_mod
@@ -143,6 +144,10 @@ from .schemas import (
     PlanEditRequest,
     PlanEditResult,
     PlanSteer,
+    PlanTableCurrent,
+    PlanTableRequest,
+    PlanTableStopped,
+    PlanTableSummary,
     PlanUploadRequest,
     PlanUploadSummary,
     PlanWeekDetail,
@@ -292,6 +297,17 @@ class ReclusterJob:
         self.thread.start()
 
 
+def _table_args(payload: PlanTableRequest) -> dict[str, Any]:
+    return {
+        "text": payload.text,
+        "name": payload.name,
+        "race_date": payload.race_date,
+        "week1_monday": payload.week1_monday,
+        "effective_day": payload.effective_day,
+        "layout": payload.layout,
+    }
+
+
 def _fitbit_page(message: str) -> str:
     """The one HTML page this API serves that is not the SPA.
 
@@ -335,7 +351,7 @@ def warm_caches(settings: Settings) -> None:
 log = logging.getLogger(__name__)
 
 #: POST routes that only read, and so stay open on a read-only demo.
-DEMO_ALLOWED_WRITES = frozenset({"/api/plan/upload/preview"})
+DEMO_ALLOWED_WRITES = frozenset({"/api/plan/upload/preview", "/api/plan/table/preview"})
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -902,6 +918,38 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 )
             except plan_upload_mod.PlanUploadError as exc:
                 raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/plan/table/preview", response_model=PlanTableSummary)
+    def api_plan_table_preview(payload: PlanTableRequest = Body(...)) -> dict[str, Any]:
+        """What following this pasted table would do. Writes nothing."""
+        with store() as st:
+            try:
+                return plan_table_mod.preview(st, **_table_args(payload))
+            except plan_table_mod.T.PlanTableError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/plan/table", response_model=PlanTableSummary)
+    def api_plan_table(payload: PlanTableRequest = Body(...)) -> dict[str, Any]:
+        """Follow the pasted table from the day it takes over; earlier weeks are untouched."""
+        with store() as st:
+            try:
+                return plan_table_mod.apply(st, **_table_args(payload))
+            except plan_table_mod.T.PlanTableError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.get("/api/plan/table", response_model=PlanTableCurrent | None)
+    def api_plan_table_current() -> dict[str, Any] | None:
+        with store() as st:
+            return plan_table_mod.current(st)
+
+    @app.delete("/api/plan/table/{plan_id}", response_model=PlanTableStopped)
+    def api_plan_table_stop(plan_id: int) -> dict[str, Any]:
+        """Stop following a plan from today; the calendar is judged again for every sport."""
+        with store() as st:
+            try:
+                return plan_table_mod.stop(st, plan_id)
+            except plan_table_mod.T.PlanTableError as exc:
+                raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     @app.put("/api/plan/sessions/{session_id}/edit", response_model=PlanEditResult)
     def api_plan_edit(session_id: int, payload: PlanEditRequest = Body(...)) -> dict[str, Any]:

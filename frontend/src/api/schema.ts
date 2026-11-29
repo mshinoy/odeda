@@ -695,6 +695,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/plan/table/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Api Plan Table Preview
+         * @description What following this pasted table would do. Writes nothing.
+         */
+        post: operations["api_plan_table_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plan/table": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Plan Table Current */
+        get: operations["api_plan_table_current"];
+        put?: never;
+        /**
+         * Api Plan Table
+         * @description Follow the pasted table from the day it takes over; earlier weeks are untouched.
+         */
+        post: operations["api_plan_table"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plan/table/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Api Plan Table Stop
+         * @description Stop following a plan from today; the calendar is judged again for every sport.
+         */
+        delete: operations["api_plan_table_stop"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plan/sessions/{session_id}/edit": {
         parameters: {
             query?: never;
@@ -5211,6 +5272,218 @@ export interface components {
              */
             parsed_unparsed: number;
         };
+        /** PlanTableCurrent */
+        PlanTableCurrent: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Weeks */
+            weeks: number;
+            /** Week */
+            week: number;
+            /** Start Day */
+            start_day: string;
+            /** End Day */
+            end_day: string;
+            /** Goal Day */
+            goal_day: string | null;
+            /** Goal Name */
+            goal_name: string | null;
+            /** Sports */
+            sports: string[];
+            /**
+             * Layout
+             * @description The plan's weekday to the owner's weekday.
+             */
+            layout: {
+                [key: string]: string;
+            };
+        };
+        /** PlanTableGoal */
+        PlanTableGoal: {
+            /** Name */
+            name: string;
+            /** Date */
+            date: string;
+            /** Distance M */
+            distance_m: number | null;
+        };
+        /** PlanTableLayoutRow */
+        PlanTableLayoutRow: {
+            /** Plan Weekday */
+            plan_weekday: number;
+            /** Plan Day */
+            plan_day: string;
+            /**
+             * Role
+             * @description `long`, `run`, `run-or-cross`, `cross` or `gym`.
+             */
+            role: string;
+            /** My Weekday */
+            my_weekday: number;
+            /** My Day */
+            my_day: string;
+            /**
+             * Note
+             * @description Set when no day of the owner's matched and this one was a guess.
+             */
+            note: string | null;
+        };
+        /**
+         * PlanTableRequest
+         * @description `POST /api/plan/table` and `/preview`: a plan as a pasted table, weeks down the side.
+         */
+        PlanTableRequest: {
+            /**
+             * Text
+             * @description The table: a row per week, the week number then Monday to Sunday. Anything after the
+             *     last week (a pasted page's menu) is ignored.
+             */
+            text: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Race Date
+             * @description The plan's last race, `2027-01-15`: the weeks are counted back from it. Defaults to
+             *     the calendar's race.
+             */
+            race_date?: string | null;
+            /**
+             * Week1 Monday
+             * @description Instead of a race date: any day in the plan's first week.
+             */
+            week1_monday?: string | null;
+            /**
+             * Effective Day
+             * @description The day it takes over from; the next Monday when not given. Earlier days keep what
+             *     they were judged against.
+             */
+            effective_day?: string | null;
+            /**
+             * Layout
+             * @description Where each of the plan's weekdays lands, 0 = Monday. Fitted to the owner's week when
+             *     not given.
+             */
+            layout?: {
+                [key: string]: number;
+            } | null;
+        };
+        /** PlanTableSampleWeek */
+        PlanTableSampleWeek: {
+            /** Week */
+            week: number;
+            /** Sessions */
+            sessions: components["schemas"]["PlanTableSessionLine"][];
+        };
+        /** PlanTableSessionLine */
+        PlanTableSessionLine: {
+            /** Day */
+            day: string;
+            /** Weekday */
+            weekday: string;
+            /** Text */
+            text: string;
+            /** Role */
+            role: string;
+            /**
+             * Placed
+             * @enum {string}
+             */
+            placed: "mapped" | "nearest" | "race-date";
+        };
+        /** PlanTableStopped */
+        PlanTableStopped: {
+            /** Status */
+            status: string;
+            /** Plan Id */
+            plan_id: number;
+        };
+        /** PlanTableSummary */
+        PlanTableSummary: {
+            /**
+             * Status
+             * @default preview
+             */
+            status: string;
+            /** Name */
+            name: string;
+            /** Weeks */
+            weeks: number;
+            /** Week1 Monday */
+            week1_monday: string;
+            /** Effective Day */
+            effective_day: string;
+            /** First Day */
+            first_day: string;
+            /** Last Day */
+            last_day: string;
+            /** Sessions */
+            sessions: number;
+            /**
+             * Skipped Before
+             * @description Sessions before the takeover day, which are left out.
+             */
+            skipped_before: number;
+            /** Sports */
+            sports: string[];
+            goal: components["schemas"]["PlanTableGoal"] | null;
+            /** Layout */
+            layout: components["schemas"]["PlanTableLayoutRow"][];
+            /** Weekly */
+            weekly: components["schemas"]["PlanTableWeek"][];
+            sample_week: components["schemas"]["PlanTableSampleWeek"];
+            /** Unreadable */
+            unreadable: components["schemas"]["PlanTableUnreadable"][];
+            /** Warnings */
+            warnings: string[];
+            /**
+             * Refused
+             * @description Set when too much could not be read to trust the rest; the plan cannot be followed.
+             */
+            refused: string | null;
+            /**
+             * Calendar Set Aside
+             * @description Calendar sessions of the plan's sports that stop being judged while it is followed.
+             */
+            calendar_set_aside: number;
+            /**
+             * Replaces
+             * @description Plans already being followed, which would stop where this one takes over.
+             */
+            replaces: string[];
+            /** Peak Run Km */
+            peak_run_km: number;
+            /** Plan Id */
+            plan_id?: number | null;
+        };
+        /** PlanTableUnreadable */
+        PlanTableUnreadable: {
+            /** Week */
+            week: number;
+            /** Weekday */
+            weekday: string;
+            /** Text */
+            text: string;
+            /** Why */
+            why: string;
+        };
+        /** PlanTableWeek */
+        PlanTableWeek: {
+            /** Week */
+            week: number;
+            /** Start */
+            start: string;
+            /** Run Km */
+            run_km: number;
+            /** Cross Min */
+            cross_min: number;
+            /** Sessions */
+            sessions: number;
+        };
         /**
          * PlanTargets
          * @description Derived from the plan, replacing the constants that were invented (D12).
@@ -8406,6 +8679,123 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanUploadSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_plan_table_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanTableRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanTableSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_plan_table_current: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanTableCurrent"] | null;
+                };
+            };
+        };
+    };
+    api_plan_table: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanTableRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanTableSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_plan_table_stop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanTableStopped"];
                 };
             };
             /** @description Validation Error */

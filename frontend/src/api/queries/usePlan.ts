@@ -291,3 +291,64 @@ export function useUploadPlan() {
     onSuccess: () => client.invalidateQueries(),
   });
 }
+
+export type PlanTableSummary = components["schemas"]["PlanTableSummary"];
+export type PlanTableCurrent = components["schemas"]["PlanTableCurrent"];
+
+export interface PlanTableArgs {
+  text: string;
+  name: string;
+  /** The plan's last race; blank to use the calendar's. */
+  raceDate: string;
+  /** Blank for the next Monday. */
+  effectiveDay: string;
+  /** Where each plan weekday lands (0 = Monday); null lets the app fit it to your week. */
+  layout: Record<string, number> | null;
+}
+
+function tableBody(a: PlanTableArgs) {
+  return {
+    text: a.text,
+    name: a.name,
+    race_date: a.raceDate || null,
+    effective_day: a.effectiveDay || null,
+    layout: a.layout,
+  };
+}
+
+/** The plan being followed from a table, or null. */
+export function usePlanTableCurrent() {
+  return useQuery({
+    queryKey: queryKeys.planTable,
+    queryFn: async () => unwrap(await api.GET("/api/plan/table")),
+  });
+}
+
+/** What following a pasted table would do. Writes nothing. */
+export function usePreviewPlanTable() {
+  return useMutation({
+    mutationFn: async (args: PlanTableArgs) =>
+      unwrap(await api.POST("/api/plan/table/preview", { body: tableBody(args) })),
+  });
+}
+
+/** Follow the pasted table from the day it takes over. Every figure that reads the plan
+ *  moves, so the whole cache is refreshed. */
+export function useFollowPlanTable() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (args: PlanTableArgs) =>
+      unwrap(await api.POST("/api/plan/table", { body: tableBody(args) })),
+    onSuccess: () => client.invalidateQueries(),
+  });
+}
+
+/** Stop following a plan from today; the calendar is judged again for every sport. */
+export function useStopPlanTable() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: number) =>
+      unwrap(await api.DELETE("/api/plan/table/{plan_id}", { params: { path: { plan_id: id } } })),
+    onSuccess: () => client.invalidateQueries(),
+  });
+}

@@ -447,6 +447,30 @@ CREATE TABLE IF NOT EXISTS plan_sources (
 -- so a table that mirrored the feed would quietly rewrite finished weeks and move an
 -- adherence number that was already earned. A row that leaves the feed is stamped and
 -- kept; a past week is always judged against what was prescribed at the time.
+-- A plan the owner follows, brought in as a pasted table (T141). While it is active it is
+-- the main focus: for the sports it covers, its sessions are what is judged between
+-- `start_day` and `end_day`, and the calendar's sessions of those sports in that window
+-- are set aside. Every other sport is still judged from the calendar. Its sessions are
+-- ordinary `plan_sessions` rows with `plan_id` set. Stopping it, or reaching `end_day`,
+-- hands the calendar back. Nothing is ever deleted: stopped plans keep their rows.
+CREATE TABLE IF NOT EXISTS plans (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    name             TEXT NOT NULL,
+    sports           TEXT NOT NULL,          -- JSON list of the plan's sports, e.g. ["running","cross"]
+    weeks            INTEGER NOT NULL,       -- how long the plan is
+    week1_monday     TEXT NOT NULL,          -- the Monday week 1 falls on, so "week 5 of 12" is a sum
+    start_day        TEXT NOT NULL,          -- takes over from this day (D31)
+    end_day          TEXT NOT NULL,          -- the plan's last session; the calendar returns after it
+    goal_day         TEXT,                   -- its goal race, normally the last race in the plan
+    goal_name        TEXT,
+    goal_distance_m  REAL,
+    layout           TEXT NOT NULL,          -- JSON: the plan's weekday -> the owner's weekday
+    status           TEXT NOT NULL DEFAULT 'active',   -- active | stopped
+    created_at       TEXT NOT NULL,
+    stopped_at       TEXT,
+    raw_id           INTEGER REFERENCES raw_documents (id)
+);
+
 CREATE TABLE IF NOT EXISTS plan_sessions (
     id                  INTEGER PRIMARY KEY AUTOINCREMENT,
     -- Nullable, and SET NULL rather than CASCADE: unsubscribing from a calendar must
@@ -467,6 +491,8 @@ CREATE TABLE IF NOT EXISTS plan_sessions (
     title               TEXT,
     description         TEXT,
     optional            INTEGER NOT NULL DEFAULT 0,  -- `(optional)`; owed nothing, scored nothing
+    plan_id             INTEGER,            -- the plan (a pasted table) it belongs to; NULL for the calendar's
+    alt_cross           INTEGER NOT NULL DEFAULT 0,  -- a cross session may stand in ("run or cross")
     recurring           INTEGER NOT NULL DEFAULT 0,  -- an instance of an RRULE series
     parse_source        TEXT,               -- hint | week-note | title: which layer decided
     parse_status        TEXT NOT NULL,      -- pending | ok | unparsed | unsupported_rrule
