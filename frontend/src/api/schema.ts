@@ -1462,9 +1462,30 @@ export interface paths {
         put?: never;
         /**
          * Api Recluster
-         * @description Re-run clustering. Routes the user has pinned are left alone.
+         * @description Start a re-run of the clustering in the background and answer at once.
+         *
+         *     Routes the user has pinned are left alone. Poll `GET /api/routes/recluster/status` for
+         *     the counts. Refused while a sync or another re-clustering is running, since both
+         *     write the same tables.
          */
         post: operations["api_recluster"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/routes/recluster/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Recluster Status */
+        get: operations["api_recluster_status"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5784,6 +5805,28 @@ export interface components {
              */
             already_filed: number;
         };
+        /**
+         * ReclusterStatus
+         * @description The background re-run and where it is.
+         *
+         *     `POST /api/routes/recluster` answers at once with `running`; poll
+         *     `GET /api/routes/recluster/status` until `done` (`result` holds the counts) or
+         *     `error`. The last finished run stays until the next one starts.
+         */
+        ReclusterStatus: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "idle" | "running" | "done" | "error";
+            /** Started At */
+            started_at?: string | null;
+            /** Finished At */
+            finished_at?: string | null;
+            result?: components["schemas"]["ReclusterResult"] | null;
+            /** Error */
+            error?: string | null;
+        };
         /** Records */
         Records: {
             /**
@@ -9781,12 +9824,12 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            200: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReclusterResult"];
+                    "application/json": components["schemas"]["ReclusterStatus"];
                 };
             };
             /** @description Validation Error */
@@ -9796,6 +9839,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_recluster_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReclusterStatus"];
                 };
             };
         };

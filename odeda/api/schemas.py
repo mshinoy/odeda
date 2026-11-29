@@ -1055,6 +1055,20 @@ class CompareTracks(_Model):
     attempts: list[CompareAttempt]
 
 
+class ReclusterStatus(_Model):
+    """The background re-run and where it is.
+
+    `POST /api/routes/recluster` answers at once with `running`; poll
+    `GET /api/routes/recluster/status` until `done` (`result` holds the counts) or
+    `error`. The last finished run stays until the next one starts."""
+
+    state: Literal["idle", "running", "done", "error"]
+    started_at: str | None = None
+    finished_at: str | None = None
+    result: "ReclusterResult | None" = None
+    error: str | None = None
+
+
 class ReclusterResult(_Model):
     """What a re-run of the clustering did, counted by what happened to each activity."""
 
