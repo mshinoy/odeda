@@ -19,7 +19,7 @@ building it. When one is started, move it into `PLAN.md` as tasks and leave a po
 | 1 | Race-scoped plans | not built; waits for a second race in the calendar |
 | 2 | Moved and swapped runs | not built |
 | 3 | The plan against what the club did | not built |
-| 4, 4b | Weather analytics (T94); snap GPS to roads | not built; T94 needs the owner's go-ahead |
+| 4, 4b | Weather analytics (T94); snap GPS to roads | T94 built (heat and pace, weather-adjusted pace); snapping to roads is not |
 | 5 | GitHub publishing | mostly done, see its status; the repo is public. Announcing and a container image are left |
 | 6 | Garmin export import as the front door | core exists (`import-zip`); the upload screen is not built |
 | 7 | Goals and race planning | not built |
@@ -112,14 +112,15 @@ activity page's plan card.
 
 ## 4. Weather analytics (T94 in `PLAN.md`)
 
-*Ask the owner before starting. Tracked as T94; this entry holds the direction.*
+*Built 2026-11-29 as T94: the first two directions below. What is left is the race-day forecast.*
 
 Done already (T89 to T93): weather stored per activity from Open-Meteo, the weather chip, wind
-against the route and "Headwind" as a colour-by. Not built: the analytics on top. Directions,
-in order of payoff:
-- Pace and heart rate against heat and dew point, the owner's own curve rather than a rule
-  of thumb.
-- A weather-adjusted pace, so a hot week is not read as a fitness drop.
+against the route and "Headwind" as a colour-by. T94 added the analytics on top (a Trends card,
+and a weather-adjusted pace in the weather chip). Directions, in order of payoff:
+- ~~Pace and heart rate against heat and dew point, the owner's own curve rather than a rule
+  of thumb.~~ Built.
+- ~~A weather-adjusted pace, so a hot week is not read as a fitness drop.~~ Built. Using it in
+  the fitness and load numbers is not.
 - Race-day weather forecast for the Doha half, and what it costs on the finish range.
 
 ---

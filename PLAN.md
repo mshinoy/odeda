@@ -82,14 +82,14 @@ last tag is `v0.3.0` (19 Nov 2026). Nothing is in progress on a branch. The repo
   recovery block (T81). It has never shown on real data, since no race has happened yet.
 - **Weekly digest** (21, T85): last week against the plan, on Today and in `odeda digest`.
 - **Backup** (21, T84): a button in Settings and `odeda backup`.
-- **Weather and wind** (22): stored per activity, shown on the activity page and map. Analytics (T94) not built.
+- **Weather and wind** (22): stored per activity, shown on the activity page and map. Analytics (T94): heat and pace, and a weather-adjusted pace.
 - **Plan rules** (23), **flyover and video export** (24), **activity page additions** (25).
 - **Page redesign** (18, partly): Map and Routes as one page, Health and Trends as cards, Settings as
   cards, every page in the card style (T73). The Map, Activities and Trends filters are chips (T69, T72).
 - **Publishing** (27): README and docs, screenshots, the rename to Odeda, CI, demo mode, the demo at
   odeda.run, laptop sizing, and the Today polish.
 
-**Left to build** (none blocks using the app): T94 (weather analytics) and T68 (the activity page, in review).
+**Left to build** (none blocks using the app): T68 (the activity page, in review).
 
 **Shelved until there is data:** weight against calories (`FUTURE.md` section 25: needs a daily food intake).
 
@@ -117,7 +117,7 @@ the app nicer.
 4. **Phases 17 and 18**: the nav and the page redesign. *Nav done; the redesign is done bar T68's review (see docs/history/REDESIGN.md).*
 5. **Phase 21**: platform. *All four done.*
 6. **Phase 27**: ready to publish. *All 24 rows done; the checkpoint is waiting for the owner.*
-7. **Next**: nothing is scheduled. Candidates, in no order: bringing a plan in for any sport (`FUTURE.md` 24), an assistant over your data (23), weather analytics (T94), and sending the digest to the owner instead of waiting for them to open the app (8).
+7. **Next**: nothing is scheduled. Candidates, in no order: bringing a plan in for any sport (`FUTURE.md` 24), an assistant over your data (23), what heat does to a race-day finish range (`FUTURE.md` 4), and sending the digest to the owner instead of waiting for them to open the app (8).
 
 ## Status
 
@@ -134,7 +134,7 @@ the app nicer.
 | 19 Data defects | S: `approved` | 6 / 6 (T88 dropped) |
 | 20 Race prep | T: `open` | 4 / 4 |
 | 21 Platform | U: `open` | 4 / 4 |
-| 22 Weather and wind | V: `approved` | 5 / 6 |
+| 22 Weather and wind | V: `approved` | 6 / 6 |
 | 23 Plan rules | W: `approved` | 2 / 2 |
 | 24 Flyover and video export | X: `approved` | 3 / 3 |
 | 25 Activity page additions and dev setup | Y: `approved` | 4 / 4 |
@@ -216,7 +216,7 @@ Seen on the real data on 2026-11-09. Each one shows a wrong or meaningless numbe
 
 ### Phase 22 — Weather and wind · Checkpoint V: `approved`
 
-Approved 2026-11-16 for what is done. T94 stays open and waits for the owner.
+Approved 2026-11-16 for what is done. T94 was built afterwards, with the owner's go-ahead.
 
 Source: **Open-Meteo** (D26), no key, hourly, free for personal use. Fetched once per
 activity, stored, never re-asked. Steps run in order, one branch (`weather`).
@@ -228,7 +228,7 @@ activity, stored, never re-asked. Steps run in order, one branch (`weather`).
 | T91 | Wind against the route: the headwind or tailwind share of each segment (heading against the wind), and an activity total | done | T89 |
 | T92 | The activity page: a weather chip (31 °C, humid, 14 km/h from the NW) with the working in a popup | done | T90 |
 | T93 | On the map: a wind arrow and weather readout, and "Headwind" as a fifth colour-by with its own legend | done | T91, T92 |
-| T94 | Analytics: pace and heart rate against heat and dew point, then a weather-adjusted pace for comparing runs. Later; ask the owner first | todo | T90 |
+| T94 | Weather analytics: a card on Trends, **Heat and your pace**, from your own runs of 3 km or more with weather looked up. A regression of pace and of heart rate on temperature and on dew point, controlling for how long the run was and when it was (fitness drifts over months), with the standard error; nothing is claimed without 20 runs, an 8 °C spread of weather and a slope 2 standard errors from zero. It says the cost per degree above 15 °C, the median pace and heart rate by temperature band, and each warm run gets a **weather-adjusted pace** (what it would have been at 15 °C, only ever faster, never for a run at or below 15 °C) shown in the weather chip's popup. `GET /api/weather/effect`. On the real data: about 2.8 s/km per °C (t 8.8), heart rate barely moving | done (2026-11-29) | T90 |
 
 ### Phase 23 — Plan rules · Checkpoint W: `approved`
 

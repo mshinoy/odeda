@@ -3,6 +3,7 @@ import type { Activity, ActivityGap } from "@/api/adapters";
 import { useActivityGaps, useClearGapPath, useSaveGapPath } from "@/api/queries/useGaps";
 import { usePerformance } from "@/api/queries/usePerformance";
 import { useConfig } from "@/api/queries/useSettings";
+import { useWeatherEffect } from "@/api/queries/useWeatherEffect";
 import { EmptyState } from "@/components/EmptyState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ActivityChips } from "@/features/activity/ActivityChips";
@@ -10,6 +11,7 @@ import { ActivityStats } from "@/features/activity/ActivityStats";
 import { AlongTheRun } from "@/features/activity/AlongTheRun";
 import { AnswerRow } from "@/features/activity/AnswerRow";
 import { newBests } from "@/features/activity/answers";
+import { adjustedFor, adjustedLine } from "@/features/trends/heatView";
 import { GapNotes } from "@/features/activity/GapNote";
 import { blocks, intervals, zone2Ceiling } from "@/features/activity/intervals";
 import { IntervalsPanel } from "@/features/activity/IntervalsPanel";
@@ -87,6 +89,8 @@ export function EnduranceActivity({ activity: recorded }: { activity: Activity }
     return readoutSeries(activity.streams, crossings);
   }, [activity, gaps]);
   const performance = usePerformance();
+  const heatEffect = useWeatherEffect();
+  const adjusted = adjustedFor(heatEffect.data, activity.summary.id);
   const bests = useMemo(
     () => newBests(performance.data, activity.summary.id),
     [performance.data, activity.summary.id],
@@ -248,7 +252,12 @@ export function EnduranceActivity({ activity: recorded }: { activity: Activity }
       {!activity.track && workoutPanel()}
 
       <AlongTheRun activity={activity} colorBy={colorBy} onColorBy={setColorBy} />
-      <ActivityChips activity={activity} newBests={bests} weather={weather} />
+      <ActivityChips
+        activity={activity}
+        newBests={bests}
+        weather={weather}
+        adjustedPace={adjusted ? adjustedLine(adjusted) : null}
+      />
     </>
   );
 }

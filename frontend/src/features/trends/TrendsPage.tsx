@@ -1,11 +1,13 @@
 import { useAggregate, useAggregateFilters } from "@/api/queries/useAggregate";
 import { useBody } from "@/api/queries/useBody";
+import { useWeatherEffect } from "@/api/queries/useWeatherEffect";
 import { usePerformance } from "@/api/queries/usePerformance";
 import { SectionCard } from "@/components/SectionCard";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { AggregatePanel } from "@/features/trends/AggregatePanel";
 import { BodyPerformancePanel } from "@/features/trends/BodyPerformancePanel";
+import { HeatPanel } from "@/features/trends/HeatPanel";
 import { DistributionsPanel } from "@/features/trends/DistributionsPanel";
 import { PerformancePanel } from "@/features/trends/PerformancePanel";
 import { RecordsPanel } from "@/features/trends/RecordsPanel";
@@ -29,6 +31,7 @@ export function TrendsPage() {
   const options = useAggregateFilters();
   const performance = usePerformance();
   const body = useBody(BODY_WINDOW_DAYS);
+  const heat = useWeatherEffect();
 
   if (aggregate.isPending || performance.isPending || body.isPending) return <TrendsPageSkeleton />;
   if (aggregate.error) return <EmptyState message={aggregate.error.message} />;
@@ -86,6 +89,16 @@ export function TrendsPage() {
       >
         <PerformancePanel performance={performance.data} />
       </SectionCard>
+
+      {heat.data && heat.data.runs_used > 0 && (
+        <SectionCard
+          title="Heat and your pace"
+          question="How much does the heat slow me down?"
+          note={filtered ? "all running, not filtered" : undefined}
+        >
+          <HeatPanel effect={heat.data} />
+        </SectionCard>
+      )}
 
       {body.data.has_data && (
         <SectionCard
