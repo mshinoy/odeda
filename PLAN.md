@@ -139,7 +139,7 @@ the app nicer.
 | 24 Flyover and video export | X: `approved` | 3 / 3 |
 | 25 Activity page additions and dev setup | Y: `approved` | 4 / 4 |
 | 26 The Plan page: steer, and change the plan | Z: `approved` | 8 / 8 |
-| 27 Ready to publish: the README and docs | AA: `ready for review` | 25 / 25 |
+| 27 Ready to publish: the README and docs | AA: `ready for review` | 26 / 26 |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
 
@@ -325,6 +325,7 @@ ideas are in `FUTURE.md` section 15.
 | T136 | The weekly digest stops being a card of its own: Today's Last week column already shows the days, so only what it cannot show (weight against the week before, resting HR and HRV) goes under it, as `notes` on `GET /api/digest`. Session titles are trimmed in the digest's missed line | done (2026-11-29) | — |
 | T137 | Plans brought up to date: the weight-against-calories idea is shelved as FUTURE §25 and a ROADMAP line (it needs a daily food intake, which Odeda does not have), and the status text, FUTURE and ROADMAP now say the digest and the post-race review are built | done (2026-11-29) | — |
 | T138 | All the plan documents brought up to date: `PLAN.md` status (29 Nov), race countdown, suggested order, what is left; T70 marked dropped; `FUTURE.md` gets a table of where every idea stands and the publishing, demo and first-run sections say what is done; `ROADMAP.md` marks the demo and the post-race review as in | done (2026-11-29) | T137 |
+| T139 | Fewer chip rows in the Map panel: the type chips show All types and the four most common, the rest sit behind a **More (n)** popover, and a chosen rare type is always shown so the filter in force is never hidden. Same on Activities and Trends | done (2026-11-29) | T72 |
 
 ### Open decisions
 
