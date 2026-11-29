@@ -1017,6 +1017,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/activities/{activity_id}/gaps/path": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Api Set Gap Path
+         * @description Keep the owner's own path across a recording gap, in place of the estimate. It is a
+         *     drawing, never counted in the activity's totals.
+         */
+        put: operations["api_set_gap_path"];
+        post?: never;
+        /**
+         * Api Clear Gap Path
+         * @description Remove the owner's drawn path; the estimate from other activities, if any, returns.
+         */
+        delete: operations["api_clear_gap_path"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/activities/{activity_id}/exercises": {
         parameters: {
             query?: never;
@@ -3592,6 +3617,32 @@ export interface components {
             source_day: string | null;
             /** Source Name */
             source_name: string | null;
+            /**
+             * Drawn
+             * @description True when the path is the owner's own drawing, not an estimate from other activities;
+             *     the source fields then name this activity and nothing else.
+             * @default false
+             */
+            drawn: boolean;
+        };
+        /**
+         * GapPathBody
+         * @description `PUT /api/activities/{id}/gaps/path`: the owner's path across one gap.
+         */
+        GapPathBody: {
+            /**
+             * Before Elapsed S
+             * @description The elapsed second of the gap's last recorded sample (`before.elapsed_s`).
+             */
+            before_elapsed_s: number;
+            /**
+             * Points
+             * @description Waypoints as [lat, lon], in the order ridden, between the gap's two recorded ends.
+             */
+            points: [
+                number,
+                number
+            ][];
         };
         /** GapPoint */
         GapPoint: {
@@ -8853,6 +8904,74 @@ export interface operations {
     api_activity_gaps: {
         parameters: {
             query?: never;
+            header?: never;
+            path: {
+                activity_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityGaps"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_set_gap_path: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GapPathBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityGaps"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_clear_gap_path: {
+        parameters: {
+            query: {
+                before_elapsed_s: number;
+            };
             header?: never;
             path: {
                 activity_id: string;

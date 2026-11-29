@@ -967,10 +967,18 @@ export interface GapEstimate {
   /** Length over the time the gap took: an average, and nothing about the pace inside it. */
   avgSpeedMps: number;
   source: { activityId: string; day: string | null; name: string | null };
+  /** The owner's own drawing, not an estimate; the source then names this activity. */
+  drawn: boolean;
 }
 
 /** A stretch where the watch paused and resumed somewhere else. */
 export interface ActivityGap {
+  /** The elapsed second of the last recorded sample: what tells one gap from another. */
+  beforeElapsedS: number;
+  /** `[lon, lat]` of the last recorded point before the gap. */
+  from: [number, number];
+  /** `[lon, lat]` of the first recorded point after it. */
+  to: [number, number];
   seconds: number;
   straightM: number;
   estimate: GapEstimate | null;
@@ -980,6 +988,9 @@ export function toActivityGaps(raw: Schemas["ActivityGaps"]): ActivityGap[] {
   return raw.gaps.map((gap) => {
     const estimate = gap.estimate;
     return {
+      beforeElapsedS: gap.before.elapsed_s,
+      from: [gap.before.lon, gap.before.lat],
+      to: [gap.after.lon, gap.after.lat],
       seconds: gap.seconds,
       straightM: gap.straight_m,
       estimate:
@@ -994,6 +1005,7 @@ export function toActivityGaps(raw: Schemas["ActivityGaps"]): ActivityGap[] {
                 day: estimate.source_day,
                 name: estimate.source_name,
               },
+              drawn: estimate.drawn,
             },
     };
   });

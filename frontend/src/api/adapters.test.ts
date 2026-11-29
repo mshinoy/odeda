@@ -249,11 +249,16 @@ describe("toActivityGaps", () => {
             source_activity_id: "x",
             source_day: "2026-10-24",
             source_name: "Doha Cycling",
+            drawn: false,
           },
         },
       ],
     });
     expect(gap?.seconds).toBe(1707);
+    expect(gap?.beforeElapsedS).toBe(764);
+    expect(gap?.from).toEqual([51.4965, 25.3173]);
+    expect(gap?.to).toEqual([51.559, 25.2837]);
+    expect(gap?.estimate?.drawn).toBe(false);
     expect(gap?.estimate?.path).toEqual([
       [51.4965, 25.3173],
       [51.53, 25.3],

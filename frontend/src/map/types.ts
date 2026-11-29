@@ -28,6 +28,8 @@ export interface BaseMapProps {
   fitBounds?: MapBounds | null;
   /** Called on every pointer move over the map, with what deck.gl picked (maybe nothing). */
   onHover?: (info: PickingInfo) => void;
+  /** Called with `[lon, lat]` when the map is clicked (not dragged), for a view that draws. */
+  onMapClick?: (lngLat: [number, number]) => void;
   /** Called when the pointer leaves the map. */
   onLeave?: () => void;
   /** CSS cursor over the map; the library's default (grab) when unset. */

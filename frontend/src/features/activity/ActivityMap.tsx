@@ -22,6 +22,7 @@ import {
   pickedStreamIndex,
   routeBounds,
 } from "@/map/layers/makeRouteLayer";
+import { makeDrawLayers, type Drawing } from "@/map/layers/makeDrawLayer";
 import { makeGapLayer } from "@/map/layers/makeGapLayer";
 import { activityTrips, makeTripsLayer, tripPositionAt } from "@/map/layers/makeTripsLayer";
 import { MetricLegend } from "@/map/MetricLegend";
@@ -33,6 +34,9 @@ interface ActivityMapProps {
   playback: Playback;
   /** Stretches the watch did not record, drawn dashed where a path is known. */
   gaps?: readonly ActivityGap[];
+  /** A path being drawn across a gap; clicks on the map are handed to `onDrawPoint`. */
+  drawing?: Drawing | null;
+  onDrawPoint?: (lngLat: [number, number]) => void;
   /** `map` leaves the camera to the user; the others fly it along the playback clock. */
   cameraMode?: CameraMode;
   satellite?: boolean;
@@ -55,6 +59,8 @@ export function ActivityMap({
   colorBy,
   playback,
   gaps = NO_GAPS,
+  drawing = null,
+  onDrawPoint,
   cameraMode = "map",
   satellite = false,
   capture = false,
@@ -142,9 +148,13 @@ export function ActivityMap({
     [replaying, trips, playback.currentS, activity, hover, tokens],
   );
   const gapLayer = useMemo(() => makeGapLayer(gaps, tokens), [gaps, tokens]);
+  const drawLayers = useMemo(
+    () => (drawing ? makeDrawLayers(drawing, tokens) : []),
+    [drawing, tokens],
+  );
   const layers: LayersList = useMemo(
-    () => [gapLayer, routeLayer, tripsLayer, cursorLayer],
-    [gapLayer, routeLayer, tripsLayer, cursorLayer],
+    () => [gapLayer, routeLayer, tripsLayer, cursorLayer, ...drawLayers],
+    [gapLayer, routeLayer, tripsLayer, cursorLayer, drawLayers],
   );
 
   // The charts' crosshair follows the replay, because both read the same hover.
@@ -180,7 +190,8 @@ export function ActivityMap({
         initialBounds={initialBounds}
         onHover={handleHover}
         onLeave={handleLeave}
-        cursor={pointerOnRoute ? "pointer" : undefined}
+        onMapClick={drawing ? onDrawPoint : undefined}
+        cursor={drawing ? "crosshair" : pointerOnRoute ? "pointer" : undefined}
         camera={camera}
         satellite={satellite}
         capture={capture}

@@ -86,6 +86,7 @@ from .schemas import (
     ActivityEditResult,
     ActivityExercises,
     ActivityGaps,
+    GapPathBody,
     ActivityPlan,
     ActivityWeather,
     ExerciseHistory,
@@ -1245,6 +1246,34 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 }
             out.append({**{k: v for k, v in gap.items() if k != "estimate"}, "estimate": estimate})
         return {"activity_id": activity_id, "gaps": out}
+
+    @app.put("/api/activities/{activity_id}/gaps/path", response_model=ActivityGaps)
+    def api_set_gap_path(activity_id: str, payload: GapPathBody) -> dict[str, Any]:
+        """Keep the owner's own path across a recording gap, in place of the estimate. It is a
+        drawing, never counted in the activity's totals."""
+        with store() as st:
+            if not ov_mod.activity_exists(st, activity_id):
+                raise HTTPException(404, f"no activity {activity_id!r}")
+            try:
+                found = gaps_mod.set_drawn_path(
+                    st, activity_id, payload.before_elapsed_s, payload.points
+                )
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from exc
+            if not found:
+                raise HTTPException(404, "that activity has no recording gap there")
+        return api_activity_gaps(activity_id)
+
+    @app.delete("/api/activities/{activity_id}/gaps/path", response_model=ActivityGaps)
+    def api_clear_gap_path(
+        activity_id: str, before_elapsed_s: float = Query(...)
+    ) -> dict[str, Any]:
+        """Remove the owner's drawn path; the estimate from other activities, if any, returns."""
+        with store() as st:
+            if not ov_mod.activity_exists(st, activity_id):
+                raise HTTPException(404, f"no activity {activity_id!r}")
+            gaps_mod.clear_drawn_path(st, activity_id, before_elapsed_s)
+        return api_activity_gaps(activity_id)
 
     @app.get("/api/activities/{activity_id}/exercises", response_model=ActivityExercises)
     def api_activity_exercises(activity_id: str) -> dict[str, Any]:

@@ -506,6 +506,20 @@ CREATE TABLE IF NOT EXISTS plan_edits (
     edited_at        TEXT NOT NULL
 );
 
+-- A path the owner drew across a recording gap (T87), when no other ride covers it or the
+-- guess from the others is wrong. A gap is told apart by the elapsed second its last
+-- recorded sample is at, which a sync does not change. `points` is a JSON list of
+-- [lat, lon] waypoints between the gap's two recorded ends; the ends are not stored, they
+-- come from the track. Like the estimate it is never counted in the activity's totals,
+-- and deleting the row is the undo.
+CREATE TABLE IF NOT EXISTS gap_paths (
+    activity_id       TEXT NOT NULL REFERENCES activities (activity_id) ON DELETE CASCADE,
+    before_elapsed_s  REAL NOT NULL,
+    points            TEXT NOT NULL,
+    drawn_at          TEXT NOT NULL,
+    PRIMARY KEY (activity_id, before_elapsed_s)
+);
+
 -- The weather an outdoor activity was done in, one row per activity, taken once from
 -- Open-Meteo and never asked for again. Every figure is the average over the hours the
 -- activity ran (weighted by how much of each hour it covered) at its first GPS fix;
