@@ -8,6 +8,7 @@ version, tagged `vMAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+- **Roadmap:** weight against calories is parked until a daily food intake can come in (typed or imported), with the reasoning kept in the future plans. The weekly digest and the post-race review are marked as built.
 - **The digest folds into the Last week column:** no extra card on Today, so the page keeps its height. Under last week's days it adds what they cannot show: your weight against the week before, and resting heart rate and HRV. `odeda digest` still prints the full set. Session names in its missed line no longer carry a stray space.
 - **Fix:** the weekly digest and post-race review changes were merged with a stray conflict marker that stopped the app starting. Removed.
 - **A weekly digest:** Today has a Last week card, and `odeda digest` prints the same, a few plain lines on the last finished Monday-to-Sunday week: km run of what the plan asked, sessions done, the long run, anything missed, your weight (a weekly average against the week before, so one wet morning says nothing) and resting heart rate and HRV.
