@@ -91,27 +91,31 @@ def compute_digest(store, today: date | None = None) -> dict[str, Any]:
         if s.verdict == "missed" and s.counts and s is not long_run
     ]
     if other_missed:
-        names = ", ".join(s.planned.title for s in other_missed[:3])
+        names = ", ".join(s.planned.title.strip() for s in other_missed[:3])
         lines.append(f"Missed: {names}.")
 
+    # What the day-by-day list on Today cannot say: the body, not the sessions.
+    notes: list[str] = []
     if weight is not None:
         delta = weight["change_kg"]
         if abs(delta) < WEIGHT_NOISE_KG:
-            lines.append(f"Weight steady at {weight['avg_kg']} kg (weekly average).")
+            notes.append(f"Weight steady at {weight['avg_kg']} kg (weekly average).")
         else:
             word = "down" if delta < 0 else "up"
-            lines.append(
+            notes.append(
                 f"Weight {word} {abs(delta)} kg to {weight['avg_kg']} kg (weekly average)."
             )
 
     if report and report.get("hrv") is not None and report.get("rhr") is not None:
-        lines.append(f"Resting HR {report['rhr']:.0f}, HRV {report['hrv']:.0f}.")
+        notes.append(f"Resting HR {report['rhr']:.0f}, HRV {report['hrv']:.0f}.")
+    lines.extend(notes)
 
     return {
         "week": week,
         "start": monday,
         "end": sunday,
         "lines": lines,
+        "notes": notes,
         "run_km": round(run_km, 1),
         "planned_km": plan_week["planned_km"] if plan_week else None,
         "sessions": n_sessions,

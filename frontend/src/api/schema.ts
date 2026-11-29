@@ -2978,6 +2978,11 @@ export interface components {
             end: string;
             /** Lines */
             lines: string[];
+            /**
+             * Notes
+             * @description The part of `lines` the day-by-day week list cannot show: weight, resting HR, HRV.
+             */
+            notes: string[];
             /** Run Km */
             run_km: number;
             /** Planned Km */

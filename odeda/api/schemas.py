@@ -1923,6 +1923,8 @@ class Digest(_Model):
     start: str
     end: str
     lines: list[str]
+    notes: list[str]
+    """The part of `lines` the day-by-day week list cannot show: weight, resting HR, HRV."""
     run_km: float
     planned_km: float | None
     sessions: int
