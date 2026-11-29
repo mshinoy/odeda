@@ -8,6 +8,7 @@ version, tagged `vMAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+- **Fix:** the weekly digest and post-race review changes were merged with a stray conflict marker that stopped the app starting. Removed.
 - **A weekly digest:** Today has a Last week card, and `odeda digest` prints the same, a few plain lines on the last finished Monday-to-Sunday week: km run of what the plan asked, sessions done, the long run, anything missed, your weight (a weekly average against the week before, so one wet morning says nothing) and resting heart rate and HRV.
 - **A post-race review:** for three weeks after a race, Today shows the result against the finish range the app had before the start (how far from the likely time, and whether inside, faster or slower than the range), then a recovery block: about a day per 3 km raced, the first third with no running, then easy runs sized from your last four weeks. The range is saved each time the forecast is served, so the comparison is against what the app really said, not a forecast that already knows the result.
 - **Today says what became of the session:** once today's run or ride has an outcome, the headline reads "Done · 10.2 km" (or "Short · 5.0 km of 9.7 km", "Missed") with the session's name above it, in place of "Today's sessions are done".

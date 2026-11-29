@@ -1907,7 +1907,6 @@ class WeeklyReportRow(_Model):
     trimp_delta_pct: float | None
 
 
-<<<<<<< HEAD
 class DigestWeight(_Model):
     avg_kg: float
     """Average of the week's weigh-ins."""
@@ -1928,7 +1927,8 @@ class Digest(_Model):
     planned_km: float | None
     sessions: int
     weight: DigestWeight | None
-=======
+
+
 class RaceReviewResult(_Model):
     activity_id: str
     distance_m: float
@@ -1980,7 +1980,6 @@ class RaceReview(_Model):
     lines: list[str]
     recovery: RecoveryBlock | None
     recovery_ends: str | None
->>>>>>> 4c36fcf (A post-race review: the result against the kept projection, then a recovery block (T81))
 
 
 class ReportTotals(_Model):
