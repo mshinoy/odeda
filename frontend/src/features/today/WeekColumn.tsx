@@ -8,6 +8,8 @@ interface WeekColumnProps {
   plan: Plan;
   thisWeek: PlanWeekDetail | undefined;
   lastWeek: PlanWeekDetail | undefined;
+  /** What the day list cannot show about last week: weight, resting HR, HRV. */
+  notes?: readonly string[];
 }
 
 /**
@@ -15,7 +17,7 @@ interface WeekColumnProps {
  * week below it in one line a day. Vertical, so both weeks sit beside the headline and
  * the page needs no scrolling.
  */
-export function WeekColumn({ plan, thisWeek, lastWeek }: WeekColumnProps) {
+export function WeekColumn({ plan, thisWeek, lastWeek, notes = [] }: WeekColumnProps) {
   const summary = plan.this_week;
   const previous = plan.weeks.find((w) => w.start === lastWeek?.start);
   const days = thisWeek ? weekDays(thisWeek.start, thisWeek.sessions, plan.today) : [];
@@ -63,6 +65,13 @@ export function WeekColumn({ plan, thisWeek, lastWeek }: WeekColumnProps) {
               <DayLine key={d.day} day={d} />
             ))}
           </div>
+          {notes.length > 0 && (
+            <ul className="text-ink-secondary short:hidden px-2 pt-1 text-xs">
+              {notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </section>

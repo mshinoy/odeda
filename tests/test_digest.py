@@ -44,7 +44,7 @@ class TestDigest:
     def test_no_data_says_so(self, store):
         d = D.compute_digest(store, date(2026, 11, 25))
         assert d["week"] == "2026-W47"
-        assert d["lines"] == ["No training logged."]
+        assert d["lines"] == ["No training logged."] and d["notes"] == []
 
     def test_without_a_plan_it_sums_the_week(self, store):
         # 8 + 12 = 20 km in 16-22 Nov; the run on the 23rd is next week's.
@@ -64,6 +64,7 @@ class TestDigest:
         d = D.compute_digest(store, date(2026, 11, 25))
         assert d["weight"] == {"avg_kg": 95.7, "change_kg": -0.5, "weigh_ins": 2}
         assert "Weight down 0.5 kg to 95.7 kg (weekly average)." in d["lines"]
+        assert d["notes"] == ["Weight down 0.5 kg to 95.7 kg (weekly average)."]
 
     def test_a_small_change_is_called_steady(self, store):
         _run(store, "a", "2026-11-17", 8)

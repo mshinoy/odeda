@@ -27,7 +27,6 @@ import { RaceCard } from "@/features/today/RaceCard";
 import { StatTiles } from "@/features/today/StatTiles";
 import { TodayCard } from "@/features/today/TodayCard";
 import { TodayPageSkeleton } from "@/features/today/TodayPageSkeleton";
-import { DigestCard } from "@/features/today/DigestCard";
 import { ReviewCard } from "@/features/race/ReviewCard";
 import { ProgressCard } from "@/features/today/ProgressCard";
 import { WeekColumn } from "@/features/today/WeekColumn";
@@ -107,14 +106,18 @@ export function TodayPage() {
             latest={latest.data?.rows[0]}
             kmDonePct={forecast.data?.form?.km_done_pct ?? null}
           />
-          {digest.data && <DigestCard digest={digest.data} />}
           {plan.data?.subscribed && (
             <ProgressCard weeklyKm={weeklyKm} thisStart={thisStart ?? today} />
           )}
         </div>
 
         {plan.data?.subscribed ? (
-          <WeekColumn plan={plan.data} thisWeek={thisWeek.data} lastWeek={lastWeek.data} />
+          <WeekColumn
+            plan={plan.data}
+            thisWeek={thisWeek.data}
+            lastWeek={lastWeek.data}
+            notes={digest.data?.notes}
+          />
         ) : (
           plan.data && <NoPlanNotice />
         )}
