@@ -25,7 +25,7 @@ import time
 import urllib.parse
 from collections.abc import Sequence
 from contextlib import asynccontextmanager
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Literal
 
@@ -152,6 +152,7 @@ from .schemas import (
     Digest,
     Reports,
     ReclusterResult,
+    ReclusterStatus,
     Readiness,
     ReadinessHistory,
     RevertAllResult,
@@ -237,6 +238,57 @@ class BackgroundJob:
         return True
 
 
+class ReclusterJob:
+    """The route re-clustering, run in a worker thread so the request returns at once.
+
+    About thirteen seconds for five hundred tracks, growing faster than linearly, which
+    is long enough for a browser or a proxy to give up on a request. Like the backfill
+    it is one thread: single-tenant means one of these at a time. The result is kept in
+    memory only, since a lost one costs nothing: the routes themselves are in the
+    database, and the next run says what it did.
+    """
+
+    def __init__(self) -> None:
+        self.thread: threading.Thread | None = None
+        self.state = "idle"
+        self.started_at: str | None = None
+        self.finished_at: str | None = None
+        self.result: dict[str, Any] | None = None
+        self.error: str | None = None
+
+    @property
+    def running(self) -> bool:
+        return self.thread is not None and self.thread.is_alive()
+
+    def status(self) -> dict[str, Any]:
+        return {
+            "state": self.state,
+            "started_at": self.started_at,
+            "finished_at": self.finished_at,
+            "result": self.result,
+            "error": self.error,
+        }
+
+    def start(self, run: Callable[[], dict[str, Any]]) -> None:
+        if self.running:
+            raise RuntimeError("a re-clustering is already running")
+        self.state, self.result, self.error = "running", None, None
+        self.started_at, self.finished_at = datetime.now(timezone.utc).isoformat(), None
+
+        def runner() -> None:
+            try:
+                self.result = run()
+                self.state = "done"
+            except Exception as exc:  # recorded for the poll, not raised into a dead thread
+                self.error = f"{type(exc).__name__}: {exc}"
+                self.state = "error"
+            finally:
+                self.finished_at = datetime.now(timezone.utc).isoformat()
+
+        self.thread = threading.Thread(target=runner, name="ga-recluster", daemon=True)
+        self.thread.start()
+
+
 def _fitbit_page(message: str) -> str:
     """The one HTML page this API serves that is not the SPA.
 
@@ -288,9 +340,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings.ensure_dirs()
 
     job = BackgroundJob()
+    recluster = ReclusterJob()
     # Waits for a manual backfill rather than running alongside it; the manual routes
     # below return 409 while this runs, for the same reason.
-    auto = auto_mod.AutoSync(settings, settings.auto_sync_hours, is_busy=lambda: job.running)
+    auto = auto_mod.AutoSync(
+        settings, settings.auto_sync_hours, is_busy=lambda: job.running or recluster.running
+    )
     warmer = CacheWarmer(
         settings,
         warm=lambda: warm_caches(settings),
@@ -1570,14 +1625,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """Every GPS point ever recorded, snapped to a grid and counted."""
         return heatmap_cached(settings, type, start, end, precision)
 
-    @app.post("/api/routes/recluster", response_model=ReclusterResult)
+    @app.post("/api/routes/recluster", response_model=ReclusterStatus, status_code=202)
     def api_recluster(
         payload: ReclusterRequest = Body(default_factory=ReclusterRequest),
     ) -> dict[str, Any]:
-        """Re-run clustering. Routes the user has pinned are left alone."""
+        """Start a re-run of the clustering in the background and answer at once.
+
+        Routes the user has pinned are left alone. Poll `GET /api/routes/recluster/status` for
+        the counts. Refused while a sync or another re-clustering is running, since both
+        write the same tables."""
+        if recluster.running or job.running or auto.running:
+            raise HTTPException(409, "A sync or a re-clustering is already running.")
         threshold = routes_mod.MATCH_THRESHOLD if payload.threshold is None else payload.threshold
-        with store() as st:
-            return routes_mod.cluster_all(st, threshold=threshold, fresh=payload.fresh)
+
+        def run() -> dict[str, Any]:
+            with store() as st:
+                return routes_mod.cluster_all(st, threshold=threshold, fresh=payload.fresh)
+
+        recluster.start(run)
+        return recluster.status()
+
+    @app.get("/api/routes/recluster/status", response_model=ReclusterStatus)
+    def api_recluster_status() -> dict[str, Any]:
+        return recluster.status()
 
     # -- sync ----------------------------------------------------------------
 

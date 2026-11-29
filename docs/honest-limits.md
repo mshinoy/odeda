@@ -36,9 +36,11 @@ Read this part before you rely on the app. The short list is in the [README](../
 * **Set `TZ`.** The container is UTC unless you say otherwise, and the race
   countdown, the current streak and the 28-day rolling volume are all computed for
   "today" in local time.
-* **Re-clustering is synchronous.** `POST /api/routes/recluster` compares every GPS
-  activity against every candidate route in the request thread — about thirteen
-  seconds for five hundred tracks, and it grows faster than linearly.
+* **Re-clustering takes a while.** `POST /api/routes/recluster` starts it in the
+  background and answers at once; `GET /api/routes/recluster/status` says where it is. It
+  compares every GPS activity against every candidate route — about thirteen seconds for
+  five hundred tracks, and it grows faster than linearly, so a long history takes minutes.
+  Only one runs at a time, and not while a sync is running.
 * **It is young.** Ingestion has run against one real account: on 2026-09-23 it
   pulled 487 activities back to December 2022, with the activity, sleep and GPS-stream
   parsers checked against the real payloads. It has not been run for months on end,

@@ -623,8 +623,27 @@ class TestRoutes:
         assert rw_client.delete(f"/api/routes/{rid}").json() == {"deleted": False}
         assert rw_client.get(f"/api/activities/{aid}").json()["route"] is None
 
+    @staticmethod
+    def _recluster(client, **body):
+        """Start a re-run and wait for it: the POST answers at once, the counts come
+        from polling."""
+        import time
+
+        started = client.post("/api/routes/recluster", json=body)
+        assert started.status_code == 202
+        assert started.json()["state"] == "running"
+        for _ in range(200):
+            status = client.get("/api/routes/recluster/status").json()
+            if status["state"] != "running":
+                return status
+            time.sleep(0.05)
+        raise AssertionError("the re-clustering did not finish")
+
     def test_recluster_counts_what_it_did(self, rw_client):
-        body = rw_client.post("/api/routes/recluster", json={}).json()
+        status = self._recluster(rw_client)
+        assert status["state"] == "done" and status["error"] is None
+        assert status["started_at"] and status["finished_at"]
+        body = status["result"]
         assert set(body) == {"activities", "routes", "created", "joined", "no_gps",
                              "too_short", "kept_manual", "already_filed"}
         assert body["activities"] == sum(
@@ -633,13 +652,60 @@ class TestRoutes:
         # The seed is already clustered, so a plain re-run files nothing new; a fresh
         # one files everything again.
         assert body["already_filed"] > 0
-        fresh = rw_client.post("/api/routes/recluster", json={"fresh": True}).json()
+        fresh = self._recluster(rw_client, fresh=True)["result"]
         assert fresh["already_filed"] == 0
         assert fresh["created"] + fresh["joined"] > 0
         # An empty body is allowed and means the clusterer's own threshold.
-        assert rw_client.post("/api/routes/recluster").status_code == 200
+        assert rw_client.post("/api/routes/recluster").status_code == 202
+        assert self._wait_done(rw_client)["state"] == "done"
         assert rw_client.post("/api/routes/recluster",
                               json={"threshold": "tight"}).status_code == 422
+
+    def test_status_is_idle_before_any_run(self, rw_client):
+        assert rw_client.get("/api/routes/recluster/status").json() == {
+            "state": "idle", "started_at": None, "finished_at": None,
+            "result": None, "error": None}
+
+    def test_a_second_run_is_refused_while_one_is_going(self, rw_client, monkeypatch):
+        import threading
+
+        from odeda.analytics import routes as routes_mod
+
+        release = threading.Event()
+
+        def slow(store, **_kw):
+            release.wait(5)
+            return {"activities": 0, "routes": 0, "created": 0, "joined": 0, "no_gps": 0,
+                    "too_short": 0, "kept_manual": 0, "already_filed": 0}
+
+        monkeypatch.setattr(routes_mod, "cluster_all", slow)
+        assert rw_client.post("/api/routes/recluster").status_code == 202
+        assert rw_client.post("/api/routes/recluster").status_code == 409
+        assert rw_client.get("/api/routes/recluster/status").json()["state"] == "running"
+        release.set()
+        assert self._wait_done(rw_client)["state"] == "done"
+
+    def test_a_failure_is_reported_not_raised(self, rw_client, monkeypatch):
+        from odeda.analytics import routes as routes_mod
+
+        def boom(store, **_kw):
+            raise ValueError("bad track")
+
+        monkeypatch.setattr(routes_mod, "cluster_all", boom)
+        status = self._recluster(rw_client)
+        assert status["state"] == "error" and status["error"] == "ValueError: bad track"
+        assert status["result"] is None
+
+    @staticmethod
+    def _wait_done(client):
+        import time
+
+        for _ in range(200):
+            status = client.get("/api/routes/recluster/status").json()
+            if status["state"] != "running":
+                return status
+            time.sleep(0.05)
+        raise AssertionError("the re-clustering did not finish")
 
     def test_the_track_endpoint_is_gone(self, rw_client, rw_store):
         aid = _pick(rw_store, "SELECT activity_id FROM activities LIMIT 1")
@@ -659,7 +725,7 @@ class TestRoutes:
         assert ref("/api/routes/{route_id}/merge", "post") == "RouteMergeResult"
         assert ref("/api/routes/{route_id}/split", "post") == "RouteSplitResult"
         assert ref("/api/routes/{route_id}", "delete") == "RouteDeleteResult"
-        assert ref("/api/routes/recluster", "post") == "ReclusterResult"
+        assert ref("/api/routes/recluster/status", "get") == "ReclusterStatus"
         assert "/api/activities/{activity_id}/track" not in spec["paths"]
 
 

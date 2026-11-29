@@ -89,8 +89,7 @@ last tag is `v0.3.0` (19 Nov 2026). Nothing is in progress on a branch. The repo
 - **Publishing** (27): README and docs, screenshots, the rename to Odeda, CI, demo mode, the demo at
   odeda.run, laptop sizing, and the Today polish.
 
-**Left to build** (all small, none blocks using the app): T82 (re-cluster in the background), T87
-(draw a missing path yourself), T94 (weather analytics) and T68 (the activity page, in review).
+**Left to build** (none blocks using the app): T87 (draw a missing path yourself), T94 (weather analytics) and T68 (the activity page, in review).
 
 **Shelved until there is data:** weight against calories (`FUTURE.md` section 25: needs a daily food intake).
 
@@ -116,7 +115,7 @@ the app nicer.
 2. **Phase 19**: the data defects. Small, and each one makes a number wrong. *Five of six done (T88 dropped); T87 is left.*
 3. **Phase 20**: race prep. Has a deadline. *All four done.*
 4. **Phases 17 and 18**: the nav and the page redesign. *Nav done; the redesign is done bar T68's review (see docs/history/REDESIGN.md).*
-5. **Phase 21**: platform. *Three of four done; T82 is left.*
+5. **Phase 21**: platform. *All four done.*
 6. **Phase 27**: ready to publish. *All 24 rows done; the checkpoint is waiting for the owner.*
 7. **Next**: nothing is scheduled. Candidates, in no order: bringing a plan in for any sport (`FUTURE.md` 24), an assistant over your data (23), weather analytics (T94), and sending the digest to the owner instead of waiting for them to open the app (8).
 
@@ -134,7 +133,7 @@ the app nicer.
 | 18 Page redesign | R: `open` | 4 / 5 (T70 dropped) |
 | 19 Data defects | S: `approved` | 5 / 6 (T88 dropped) |
 | 20 Race prep | T: `open` | 4 / 4 |
-| 21 Platform | U: `open` | 3 / 4 |
+| 21 Platform | U: `open` | 4 / 4 |
 | 22 Weather and wind | V: `approved` | 5 / 6 |
 | 23 Plan rules | W: `approved` | 2 / 2 |
 | 24 Flyover and video export | X: `approved` | 3 / 3 |
@@ -210,7 +209,7 @@ Seen on the real data on 2026-11-09. Each one shows a wrong or meaningless numbe
 
 | ID | Task | Status | Depends on |
 |---|---|---|---|
-| T82 | Re-clustering in the background, not in the request: about 13 s for 500 tracks and it grows faster than linearly | todo | — |
+| T82 | Re-clustering in the background, not in the request: `POST /api/routes/recluster` starts it and answers 202 at once, `GET /api/routes/recluster/status` gives `idle`, `running`, `done` (with the counts) or `error`; one at a time, refused with 409 while a sync runs, and the automatic sync waits for it. About 13 s for 500 tracks and it grows faster than linearly | done (2026-11-29) | — |
 | T83 | Say when a sync source keeps failing or the Garmin login lapses: the automatic run counts how many runs in a row each source has failed (`failures`, `failing_since`) and flags a lapsed Garmin session (`needs_signin`); a banner above every page says so, at once for a lapsed login and after two failed runs in a row for any other source, with what to do and a link to Settings | done (2026-11-26) | — |
 | T84 | A backup button in Settings: one zip with the database (which holds the raw archive and every edit), the course files and a manifest, made with SQLite's online backup so a sync running at that moment cannot tear it. Sign-in tokens are left out on purpose. `GET /api/backup`, `odeda backup [path]`, restore steps in `docs/configuration.md`; refused on the demo | done (2026-11-26) | — |
 | T85 | A weekly digest: the last finished Monday-to-Sunday week against the plan in a few lines (run km of planned, sessions done, long run, what was missed, weight average against the week before, resting HR and HRV). `GET /api/digest`, `odeda digest`, and a Last week card on Today. Built on demand from the synced data, so it is always current after a sync; pushing it (email, notification) is not part of this | done (2026-11-29) | — |
