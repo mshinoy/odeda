@@ -139,7 +139,7 @@ the app nicer.
 | 24 Flyover and video export | X: `approved` | 3 / 3 |
 | 25 Activity page additions and dev setup | Y: `approved` | 4 / 4 |
 | 26 The Plan page: steer, and change the plan | Z: `approved` | 8 / 8 |
-| 27 Ready to publish: the README and docs | AA: `ready for review` | 26 / 26 |
+| 27 Ready to publish: the README and docs | AA: `ready for review` | 27 / 27 |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
 
@@ -326,6 +326,7 @@ ideas are in `FUTURE.md` section 15.
 | T137 | Plans brought up to date: the weight-against-calories idea is shelved as FUTURE §25 and a ROADMAP line (it needs a daily food intake, which Odeda does not have), and the status text, FUTURE and ROADMAP now say the digest and the post-race review are built | done (2026-11-29) | — |
 | T138 | All the plan documents brought up to date: `PLAN.md` status (29 Nov), race countdown, suggested order, what is left; T70 marked dropped; `FUTURE.md` gets a table of where every idea stands and the publishing, demo and first-run sections say what is done; `ROADMAP.md` marks the demo and the post-race review as in | done (2026-11-29) | T137 |
 | T139 | Fewer chip rows in the Map panel: the type chips show All types and the four most common, the rest sit behind a **More (n)** popover, and a chosen rare type is always shown so the filter in force is never hidden. Same on Activities and Trends | done (2026-11-29) | T72 |
+| T140 | The decisions from the bring-your-own-plan discussion written into `FUTURE.md` section 24 (the calendar as baseline, the plan as the main focus, sports the plan does not cover still judged from the calendar, bring your own table, safe import, fit the plan to the owner's week, take over from next Monday), with what a real Higdon table showed the parser lacks. No code | done (2026-11-29) | T139 |
 
 ### Open decisions
 
