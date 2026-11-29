@@ -84,6 +84,8 @@ export const queryKeys = {
   planSteer: ["plan", "steer"] as const,
   /** Last week against the plan; under the plan prefix so a re-link refreshes it. */
   digest: ["plan", "digest"] as const,
+  /** The last race against its kept projection, and the recovery block after it. */
+  raceReview: ["race", "review"] as const,
   /** Under the plan prefix, so re-linking a session or syncing the calendar refreshes it. */
   raceForecast: ["plan", "forecast"] as const,
   /** The race panel's own payload: countdown, 26 weeks of km, and the plan's targets. */

@@ -1907,6 +1907,7 @@ class WeeklyReportRow(_Model):
     trimp_delta_pct: float | None
 
 
+<<<<<<< HEAD
 class DigestWeight(_Model):
     avg_kg: float
     """Average of the week's weigh-ins."""
@@ -1927,6 +1928,59 @@ class Digest(_Model):
     planned_km: float | None
     sessions: int
     weight: DigestWeight | None
+=======
+class RaceReviewResult(_Model):
+    activity_id: str
+    distance_m: float
+    seconds: float
+    pace_s_per_km: float | None
+    avg_hr: float | None
+
+
+class RaceReviewProjection(_Model):
+    """The finish range as it stood before the start, not recomputed afterwards."""
+
+    taken: str
+    """The day it was kept; the last forecast before race day."""
+    distance_m: float
+    fast: float
+    central: float
+    slow: float
+    basis: str | None = None
+
+
+class RecoveryDay(_Model):
+    offset: int
+    """Days after the race, 1 being the day after."""
+    kind: str
+    """`rest`, `easy` or `off`."""
+    km: float | None
+    title: str
+
+
+class RecoveryBlock(_Model):
+    days: int
+    rest_days: int
+    plan: list[RecoveryDay]
+    note: str
+
+
+class RaceReview(_Model):
+    """`GET /api/race/review`: the last race against its projection, and what to do next.
+
+    `race` is null when there is no race in the last three weeks."""
+
+    race: RaceInfo | None
+    days_since: int | None
+    result: RaceReviewResult | None
+    projection: RaceReviewProjection | None
+    verdict: Literal["faster", "inside", "slower"] | None
+    delta_s: float | None
+    """Seconds against the likely time; negative is faster."""
+    lines: list[str]
+    recovery: RecoveryBlock | None
+    recovery_ends: str | None
+>>>>>>> 4c36fcf (A post-race review: the result against the kept projection, then a recovery block (T81))
 
 
 class ReportTotals(_Model):
