@@ -3,6 +3,8 @@ and a guess at the path ridden in between, from the rider's own history."""
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -158,3 +160,109 @@ class TestEndpoint:
 
     def test_an_unknown_activity_is_a_404(self, client):
         assert client.get("/api/activities/nope/gaps").status_code == 404
+
+
+class TestDrawnPath:
+    """The owner's own path across a gap (T87), in place of the estimate."""
+
+    WAYPOINTS = [[25.3100, 51.5100], [25.3000, 51.5300]]
+
+    def test_a_drawn_path_replaces_the_estimate_and_is_marked(self, store):
+        _gappy_ride(store)
+        _past_ride(store)
+        [gap] = G.activity_gaps(store, "gappy")
+        assert gap["estimate"]["source_activity_id"] == "past"
+        assert G.set_drawn_path(store, "gappy", gap["before"]["elapsed_s"], self.WAYPOINTS)
+        [drawn] = G.activity_gaps(store, "gappy")
+        est = drawn["estimate"]
+        assert est["drawn"] is True and est["source_activity_id"] == "gappy"
+        # The two recorded ends bracket the owner's waypoints, in order.
+        assert est["path"][0] == A and est["path"][-1] == B
+        assert est["path"][1:3] == [tuple(p) for p in self.WAYPOINTS]
+
+    def test_the_length_and_speed_come_from_the_drawing(self, store):
+        _gappy_ride(store)
+        G.set_drawn_path(store, "gappy", 764.0, self.WAYPOINTS)
+        [gap] = G.activity_gaps(store, "gappy")
+        path = gap["estimate"]["path"]
+        length = sum(G.metres_between(p, q) for p, q in zip(path, path[1:]))
+        assert gap["estimate"]["length_m"] == pytest.approx(length)
+        # The gap took 2471 - 764 = 1707 s.
+        assert gap["estimate"]["avg_speed_mps"] == pytest.approx(length / 1707.0)
+
+    def test_a_gap_nothing_else_covers_can_still_be_drawn(self, store):
+        _gappy_ride(store)  # no other ride: no estimate
+        assert G.activity_gaps(store, "gappy")[0]["estimate"] is None
+        G.set_drawn_path(store, "gappy", 764.0, self.WAYPOINTS)
+        assert G.activity_gaps(store, "gappy")[0]["estimate"]["drawn"] is True
+
+    def test_clearing_brings_back_the_estimate(self, store):
+        _gappy_ride(store)
+        _past_ride(store)
+        G.set_drawn_path(store, "gappy", 764.0, self.WAYPOINTS)
+        assert G.clear_drawn_path(store, "gappy", 764.0) is True
+        assert G.activity_gaps(store, "gappy")[0]["estimate"]["source_activity_id"] == "past"
+        assert G.clear_drawn_path(store, "gappy", 764.0) is False
+
+    def test_a_gap_that_is_not_there_is_refused(self, store):
+        _gappy_ride(store)
+        assert G.set_drawn_path(store, "gappy", 50.0, self.WAYPOINTS) is False
+
+    @pytest.mark.parametrize("points", [[], [[91.0, 51.0]], [[25.0, 181.0]]])
+    def test_bad_waypoints_are_refused(self, store, points):
+        _gappy_ride(store)
+        with pytest.raises(ValueError):
+            G.set_drawn_path(store, "gappy", 764.0, points)
+
+    def test_too_many_points_are_refused(self, store):
+        _gappy_ride(store)
+        with pytest.raises(ValueError):
+            G.set_drawn_path(store, "gappy", 764.0, [[25.3, 51.5]] * (G.MAX_DRAWN_POINTS + 1))
+
+    def test_the_drawing_is_not_in_the_totals(self, store):
+        _gappy_ride(store)
+        before = store.conn.execute(
+            "SELECT distance_m FROM activities WHERE activity_id = 'gappy'"
+        ).fetchone()
+        G.set_drawn_path(store, "gappy", 764.0, self.WAYPOINTS)
+        after = store.conn.execute(
+            "SELECT distance_m FROM activities WHERE activity_id = 'gappy'"
+        ).fetchone()
+        assert tuple(before) == tuple(after)
+
+
+class TestDrawnEndpoint:
+    @pytest.fixture
+    def client(self, settings):
+        return TestClient(create_app(settings))
+
+    BODY = {"before_elapsed_s": 764.0, "points": [[25.31, 51.51], [25.30, 51.53]]}
+
+    def test_put_then_delete(self, client, store):
+        _gappy_ride(store)
+        got = client.put("/api/activities/gappy/gaps/path", json=self.BODY)
+        assert got.status_code == 200
+        est = got.json()["gaps"][0]["estimate"]
+        assert est["drawn"] is True and est["lat"][0] == A[0] and est["lon"][-1] == B[1]
+        cleared = client.delete(
+            "/api/activities/gappy/gaps/path", params={"before_elapsed_s": 764.0}
+        )
+        assert cleared.status_code == 200 and cleared.json()["gaps"][0]["estimate"] is None
+
+    def test_a_missing_gap_or_activity_is_a_404(self, client, store):
+        _gappy_ride(store)
+        bad = {**self.BODY, "before_elapsed_s": 5.0}
+        assert client.put("/api/activities/gappy/gaps/path", json=bad).status_code == 404
+        assert client.put("/api/activities/nope/gaps/path", json=self.BODY).status_code == 404
+
+    def test_bad_points_are_a_422(self, client, store):
+        _gappy_ride(store)
+        bad = {**self.BODY, "points": []}
+        assert client.put("/api/activities/gappy/gaps/path", json=bad).status_code == 422
+        bad = {**self.BODY, "points": [[95.0, 51.5]]}
+        assert client.put("/api/activities/gappy/gaps/path", json=bad).status_code == 422
+
+    def test_the_demo_refuses_to_draw(self, settings, store):
+        _gappy_ride(store)
+        demo = TestClient(create_app(replace(settings, demo=True)))
+        assert demo.put("/api/activities/gappy/gaps/path", json=self.BODY).status_code == 403

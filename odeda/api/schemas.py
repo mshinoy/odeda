@@ -356,6 +356,9 @@ class GapEstimate(_Model):
     source_activity_id: str
     source_day: str | None
     source_name: str | None
+    drawn: bool = False
+    """True when the path is the owner's own drawing, not an estimate from other activities;
+    the source fields then name this activity and nothing else."""
 
 
 class ActivityGap(_Model):
@@ -369,6 +372,15 @@ class ActivityGap(_Model):
     """Straight-line distance between the two ends."""
     estimate: GapEstimate | None
     """Null when nothing else in the rider's history passed both ends."""
+
+
+class GapPathBody(_Model):
+    """`PUT /api/activities/{id}/gaps/path`: the owner's path across one gap."""
+
+    before_elapsed_s: float
+    """The elapsed second of the gap's last recorded sample (`before.elapsed_s`)."""
+    points: list[tuple[float, float]]
+    """Waypoints as [lat, lon], in the order ridden, between the gap's two recorded ends."""
 
 
 class ActivityGaps(_Model):

@@ -21,9 +21,12 @@ estimate and the gap stays a gap.
 
 from __future__ import annotations
 
+import json
 import math
 from collections.abc import Sequence
 from typing import Any
+
+from ..db.store import utcnow
 
 #: At least this long between two GPS samples...
 GAP_MIN_SECONDS = 60.0
@@ -203,9 +206,110 @@ def estimate_fill(
 _gap_cache: dict[tuple[str, str], tuple[int, list[dict[str, Any]]]] = {}
 
 
+#: The most waypoints a drawn path may have: a hand-drawn line, not a track.
+MAX_DRAWN_POINTS = 200
+#: Two gaps are the same when their last recorded samples are this close in time.
+_SAME_GAP_S = 0.5
+
+
+def _drawn_rows(store, activity_id: str) -> dict[float, list[LatLon]]:
+    out: dict[float, list[LatLon]] = {}
+    for before_s, points in store.conn.execute(
+        "SELECT before_elapsed_s, points FROM gap_paths WHERE activity_id = ?", (activity_id,)
+    ):
+        out[float(before_s)] = [(float(p[0]), float(p[1])) for p in json.loads(points)]
+    return out
+
+
+def _drawn_estimate(gap: dict[str, Any], waypoints: Sequence[LatLon], activity_id: str) -> dict[str, Any]:
+    """The owner's drawing in the shape of an estimate, so everything that draws or notes an
+    estimate treats it the same. `drawn` says whose it is."""
+    a = (gap["before"]["lat"], gap["before"]["lon"])
+    b = (gap["after"]["lat"], gap["after"]["lon"])
+    path = [a, *waypoints, b]
+    length = sum(metres_between(p, q) for p, q in zip(path, path[1:]))
+    return {
+        "path": path,
+        "length_m": length,
+        "avg_speed_mps": length / float(gap["seconds"]),
+        "source_activity_id": activity_id,
+        "source_day": None,
+        "source_name": None,
+        "drawn": True,
+    }
+
+
+def _find_gap(gaps: Sequence[dict[str, Any]], before_elapsed_s: float) -> dict[str, Any] | None:
+    for gap in gaps:
+        if abs(float(gap["before"]["elapsed_s"]) - before_elapsed_s) <= _SAME_GAP_S:
+            return gap
+    return None
+
+
+def validate_waypoints(points: Sequence[Sequence[float]]) -> list[LatLon]:
+    """A drawn path's waypoints, checked: at least one, not absurdly many, real coordinates."""
+    if not 1 <= len(points) <= MAX_DRAWN_POINTS:
+        raise ValueError(f"draw between 1 and {MAX_DRAWN_POINTS} points")
+    out: list[LatLon] = []
+    for p in points:
+        lat, lon = float(p[0]), float(p[1])
+        if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+            raise ValueError("a point is not a real latitude and longitude")
+        out.append((lat, lon))
+    return out
+
+
+def set_drawn_path(
+    store, activity_id: str, before_elapsed_s: float, points: Sequence[Sequence[float]]
+) -> bool:
+    """Keep the owner's path across one gap. False when the activity has no such gap."""
+    waypoints = validate_waypoints(points)
+    gap = _find_gap(activity_gaps(store, activity_id), before_elapsed_s)
+    if gap is None:
+        return False
+    store.upsert(
+        "gap_paths",
+        ["activity_id", "before_elapsed_s"],
+        {
+            "activity_id": activity_id,
+            "before_elapsed_s": float(gap["before"]["elapsed_s"]),
+            "points": json.dumps(waypoints),
+            "drawn_at": utcnow(),
+        },
+    )
+    store.conn.commit()
+    return True
+
+
+def clear_drawn_path(store, activity_id: str, before_elapsed_s: float) -> bool:
+    """Remove the owner's path across one gap; the estimate, if any, shows again."""
+    cur = store.conn.execute(
+        "DELETE FROM gap_paths WHERE activity_id = ? AND ABS(before_elapsed_s - ?) <= ?",
+        (activity_id, before_elapsed_s, _SAME_GAP_S),
+    )
+    store.conn.commit()
+    return cur.rowcount > 0
+
+
 def activity_gaps(store, activity_id: str) -> list[dict[str, Any]]:
-    """Every recording gap in an activity, each with an estimate of the path if the rest
-    of the rider's history has one."""
+    """Every recording gap in an activity. Each has the owner's drawn path if they made
+    one, otherwise an estimate from the rest of the rider's history if that has one."""
+    gaps = _computed_gaps(store, activity_id)
+    drawn = _drawn_rows(store, activity_id)
+    if not drawn:
+        return gaps
+    out = []
+    for gap in gaps:
+        match = next(
+            (w for s, w in drawn.items() if abs(s - float(gap["before"]["elapsed_s"])) <= _SAME_GAP_S),
+            None,
+        )
+        out.append(gap if match is None else {**gap, "estimate": _drawn_estimate(gap, match, activity_id)})
+    return out
+
+
+def _computed_gaps(store, activity_id: str) -> list[dict[str, Any]]:
+    """The gaps and their estimates from other activities, cached by sample count."""
     row = store.conn.execute(
         "SELECT activity_type FROM v_activities WHERE activity_id = ?", (activity_id,)
     ).fetchone()

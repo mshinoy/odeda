@@ -8,7 +8,14 @@ const path: [number, number][] = [
 ];
 
 function gap(estimate: ActivityGap["estimate"]): ActivityGap {
-  return { seconds: 1707, straightM: 7305, estimate };
+  return {
+    beforeElapsedS: 764,
+    from: [51.5, 25.0],
+    to: [51.5, 25.01],
+    seconds: 1707,
+    straightM: 7305,
+    estimate,
+  };
 }
 
 describe("gapDashes", () => {
@@ -19,6 +26,7 @@ describe("gapDashes", () => {
         lengthM: 1113,
         avgSpeedMps: 5,
         source: { activityId: "a", day: null, name: null },
+        drawn: false,
       }),
     ]);
     expect(dashes.length).toBeGreaterThanOrEqual(4);

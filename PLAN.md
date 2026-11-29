@@ -70,7 +70,7 @@ last tag is `v0.3.0` (19 Nov 2026). Nothing is in progress on a branch. The repo
 (github.com/mshinoy/odeda, no stars yet) and the demo is live at odeda.run.
 
 **Built and in the app:**
-- **MVP** (`v0.1.0`, phases 0 to 15), the tidy-up (16) and the data defects (19; T87 is left).
+- **MVP** (`v0.1.0`, phases 0 to 15), the tidy-up (16) and the data defects (19).
 - **Today** (17, 21): the day's session and what became of it, readiness and sleep, the race countdown with a
   finish range, this week and last week by day (last week also says how weight, resting HR and HRV went),
   the weeks of kilometres against the plan, a banner when a sync source keeps failing or the Garmin
@@ -89,7 +89,7 @@ last tag is `v0.3.0` (19 Nov 2026). Nothing is in progress on a branch. The repo
 - **Publishing** (27): README and docs, screenshots, the rename to Odeda, CI, demo mode, the demo at
   odeda.run, laptop sizing, and the Today polish.
 
-**Left to build** (none blocks using the app): T87 (draw a missing path yourself), T94 (weather analytics) and T68 (the activity page, in review).
+**Left to build** (none blocks using the app): T94 (weather analytics) and T68 (the activity page, in review).
 
 **Shelved until there is data:** weight against calories (`FUTURE.md` section 25: needs a daily food intake).
 
@@ -112,7 +112,7 @@ the app nicer.
 ## Suggested order
 
 1. **Phase 16**: tidy and ship what is built. *Done.*
-2. **Phase 19**: the data defects. Small, and each one makes a number wrong. *Five of six done (T88 dropped); T87 is left.*
+2. **Phase 19**: the data defects. Small, and each one makes a number wrong. *All done (T88 dropped).*
 3. **Phase 20**: race prep. Has a deadline. *All four done.*
 4. **Phases 17 and 18**: the nav and the page redesign. *Nav done; the redesign is done bar T68's review (see docs/history/REDESIGN.md).*
 5. **Phase 21**: platform. *All four done.*
@@ -131,7 +131,7 @@ the app nicer.
 | 16 Tidy and ship | P: `approved` | 3 / 3 |
 | 17 The nav and the pages it points to | Q: `ready for review` | 6 / 6 |
 | 18 Page redesign | R: `open` | 4 / 5 (T70 dropped) |
-| 19 Data defects | S: `approved` | 5 / 6 (T88 dropped) |
+| 19 Data defects | S: `approved` | 6 / 6 (T88 dropped) |
 | 20 Race prep | T: `open` | 4 / 4 |
 | 21 Platform | U: `open` | 4 / 4 |
 | 22 Weather and wind | V: `approved` | 5 / 6 |
@@ -182,7 +182,7 @@ merged on 2026-11-15; Settings and the Plan page followed in Phase 26.
 
 ### Phase 19 — Data defects · Checkpoint S: `approved`
 
-Approved 2026-11-16 for what is done. T87 stays open and is picked up on its own; T88 is dropped (D33).
+Approved 2026-11-16 for what is done. T87 was picked up afterwards and is done; T88 is dropped (D33).
 
 Seen on the real data on 2026-11-09. Each one shows a wrong or meaningless number.
 
@@ -192,7 +192,7 @@ Seen on the real data on 2026-11-09. Each one shows a wrong or meaningless numbe
 | T75 | Trends shows "Average pace 15:08 /km, mixed sports". Pace only means something for one sport; it is a dash until a sport is chosen | done | — |
 | T76 | Year over year shows "+14,153%" and "+16,767%" against a near-empty first year. No change is shown against a year with fewer than 12 activities | done | — |
 | T86 | A gap on a ride is drawn dashed along the path your other rides took between its two ends, with the speed it implies and a note saying it is a guess and not in the totals. Step 1 of 3 | done | T74 |
-| T87 | Mark the missing path yourself on the map when no other ride covers it, or the guess is wrong. Step 2 of 3 | todo | T86 |
+| T87 | Draw the missing path yourself: on a ride with a recording gap, **Draw the path** under the map lets you click the way you went; the path is kept (`gap_paths`, one row per gap, told apart by the gap's last recorded second) and replaces the estimate, solid in the map's own style and labelled as yours. **Remove my drawing** brings the estimate back. Never counted in distance, heart rate, load or best efforts (D33). `PUT` and `DELETE /api/activities/{id}/gaps/path`; refused on the demo. Step 2 of 3 | done (2026-11-29) | T86 |
 | T88 | Optionally count an estimated stretch in the ride's totals, with its effect on heart rate, load and best efforts shown first. Step 3 of 3 | dropped: decided 2026-11-15, totals use the recorded data as is (D33). Snapping to roads is an idea in `FUTURE.md` | T86 |
 | T77 | Sleep: Garmin gives no sleep score, and some nights have no recording. Today says how many of the last seven nights were recorded and leaves a gap for each missing one. (Health still to do, with T71) | done | — |
 

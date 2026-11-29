@@ -22,16 +22,23 @@ export function gapNote(gap: ActivityGap, kind: ActivityKind): GapNote {
       heading,
       detail:
         `The watch resumed ${formatDistance(gap.straightM)} away in a straight line. ` +
-        "None of your other activities covers that stretch, so its path is not drawn.",
+        "None of your other activities covers that stretch, so its path is not drawn. " +
+        "You can draw it yourself.",
     };
   }
-  const from = estimate.source.name ?? "another activity";
+  const length = `about ${formatDistance(estimate.lengthM)}, `;
+  const speed = `${formatSportSpeed(estimate.avgSpeedMps, kind)} on average. `;
+  if (estimate.drawn) {
+    return {
+      heading,
+      detail: `The path you drew: ${length}${speed}` + "Not counted in this activity's totals.",
+    };
+  }
+  const from = estimate.source.name === null ? "another activity" : `your ${estimate.source.name}`;
   const when = estimate.source.day === null ? "" : ` on ${formatDate(estimate.source.day)}`;
   return {
     heading,
     detail:
-      `Estimated from your ${from}${when}: about ${formatDistance(estimate.lengthM)}, ` +
-      `${formatSportSpeed(estimate.avgSpeedMps, kind)} on average. ` +
-      "Not counted in this activity's totals.",
+      `Estimated from ${from}${when}: ${length}${speed}` + "Not counted in this activity's totals.",
   };
 }

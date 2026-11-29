@@ -25,6 +25,9 @@ function trackWithGapAt(...gapSteps: number[]): ActivityTrack {
 }
 
 const roadGap: ActivityGap = {
+  beforeElapsedS: 0,
+  from: [51.5, 25.3],
+  to: [51.51, 25.3],
   seconds: 100,
   straightM: 1000,
   estimate: {
@@ -38,6 +41,7 @@ const roadGap: ActivityGap = {
     lengthM: 1200,
     avgSpeedMps: 12,
     source: { activityId: "1", day: "2026-10-01", name: "Doha Cycling" },
+    drawn: false,
   },
 };
 

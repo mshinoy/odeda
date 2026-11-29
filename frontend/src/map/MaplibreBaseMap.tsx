@@ -36,6 +36,7 @@ export function MaplibreBaseMap({
   fitBounds,
   onHover,
   onLeave,
+  onMapClick,
   cursor,
   camera,
   capture = false,
@@ -56,6 +57,7 @@ export function MaplibreBaseMap({
       attributionControl={false}
       cursor={cursor}
       onMouseOut={onLeave}
+      onClick={onMapClick ? (e) => onMapClick([e.lngLat.lng, e.lngLat.lat]) : undefined}
     >
       <AttributionControl position="bottom-right" compact />
       <NavigationControl position="top-right" showCompass={false} />

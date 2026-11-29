@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import type { Activity, ActivityGap } from "@/api/adapters";
-import { useActivityGaps } from "@/api/queries/useGaps";
+import { useActivityGaps, useClearGapPath, useSaveGapPath } from "@/api/queries/useGaps";
 import { usePerformance } from "@/api/queries/usePerformance";
 import { useConfig } from "@/api/queries/useSettings";
 import { EmptyState } from "@/components/EmptyState";
@@ -74,6 +74,13 @@ export function EnduranceActivity({ activity: recorded }: { activity: Activity }
     if (mode !== "map" && !playback.playing) playback.toggle();
   };
   const gaps = useActivityGaps(activity.summary.id, activity.track !== null).data ?? NO_GAPS;
+  // The gap being drawn by hand: which one, and the clicks so far as [lon, lat].
+  const [draw, setDraw] = useState<{ index: number; points: [number, number][] } | null>(null);
+  const savePath = useSaveGapPath(activity.summary.id);
+  const clearPath = useClearGapPath(activity.summary.id);
+  const drawGap = draw === null ? undefined : gaps[draw.index];
+  const drawing =
+    draw !== null && drawGap ? { from: drawGap.from, to: drawGap.to, points: draw.points } : null;
   const readout = useMemo(() => {
     const trip = activityTrips(activity)[0];
     const crossings = trip ? findCrossings(trip, activity.track, gaps) : [];
@@ -128,6 +135,10 @@ export function EnduranceActivity({ activity: recorded }: { activity: Activity }
                     colorBy={colorBy}
                     playback={playback}
                     gaps={gaps}
+                    drawing={drawing}
+                    onDrawPoint={(p) =>
+                      setDraw((d) => (d === null ? d : { ...d, points: [...d.points, p] }))
+                    }
                     cameraMode={cameraMode}
                     satellite={satellite}
                   />
@@ -170,7 +181,32 @@ export function EnduranceActivity({ activity: recorded }: { activity: Activity }
                 }
               />
             )}
-            <GapNotes gaps={gaps} kind={activity.summary.kind} />
+            <GapNotes
+              gaps={gaps}
+              kind={activity.summary.kind}
+              drawing={draw === null ? null : { index: draw.index, clicks: draw.points.length }}
+              saving={savePath.isPending || clearPath.isPending}
+              error={savePath.error?.message ?? clearPath.error?.message ?? null}
+              onDraw={(index) => {
+                savePath.reset();
+                setDraw({ index, points: [] });
+              }}
+              onUndo={() =>
+                setDraw((d) => (d === null ? d : { ...d, points: d.points.slice(0, -1) }))
+              }
+              onSave={() => {
+                if (draw === null || !drawGap) return;
+                savePath.mutate(
+                  { beforeElapsedS: drawGap.beforeElapsedS, points: draw.points },
+                  { onSuccess: () => setDraw(null) },
+                );
+              }}
+              onCancel={() => setDraw(null)}
+              onRemove={(index) => {
+                const gap = gaps[index];
+                if (gap) clearPath.mutate(gap.beforeElapsedS);
+              }}
+            />
             {exporting && (
               <ExportDialog
                 open
