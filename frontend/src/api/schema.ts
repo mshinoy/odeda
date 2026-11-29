@@ -748,6 +748,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/digest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Digest */
+        get: operations["api_digest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/daily": {
         parameters: {
             query?: never;
@@ -1503,6 +1520,29 @@ export interface paths {
          * @description Whether the app syncs on its own, how often, and how the last run went.
          */
         get: operations["api_sync_auto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/backup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Api Backup
+         * @description One zip with the database (and so the raw archive) and the course files.
+         *
+         *     Sign-in tokens are left out on purpose; see `odeda/backup.py`. A demo has nothing
+         *     of its own to keep, and the file is large, so it is refused there.
+         */
+        get: operations["api_backup"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2904,6 +2944,45 @@ export interface components {
              * @description True when `decoupling_pct` is at or under Friel's 5 %.
              */
             aerobically_durable: boolean;
+        };
+        /**
+         * Digest
+         * @description `GET /api/digest`: the last finished week against the plan, as a few lines.
+         */
+        Digest: {
+            /**
+             * Week
+             * @description ISO week, `2026-W47`.
+             */
+            week: string;
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /** Lines */
+            lines: string[];
+            /** Run Km */
+            run_km: number;
+            /** Planned Km */
+            planned_km: number | null;
+            /** Sessions */
+            sessions: number;
+            weight: components["schemas"]["DigestWeight"] | null;
+        };
+        /** DigestWeight */
+        DigestWeight: {
+            /**
+             * Avg Kg
+             * @description Average of the week's weigh-ins.
+             */
+            avg_kg: number;
+            /**
+             * Change Kg
+             * @description Against the average of the week before.
+             */
+            change_kg: number;
+            /** Weigh Ins */
+            weigh_ins: number;
         };
         /**
          * Distributions
@@ -8193,6 +8272,26 @@ export interface operations {
             };
         };
     };
+    api_digest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Digest"];
+                };
+            };
+        };
+    };
     api_daily: {
         parameters: {
             query?: {
@@ -9661,6 +9760,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AutoSyncStatus"];
+                };
+            };
+        };
+    };
+    api_backup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
         };

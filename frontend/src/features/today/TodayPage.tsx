@@ -1,7 +1,7 @@
 import { useSetup } from "@/api/queries/useBasics";
 import { useDaily } from "@/api/queries/useHealth";
 import { useActivities } from "@/api/queries/useActivities";
-import { usePlan, usePlanWeek, useRace, useRaceForecast } from "@/api/queries/usePlan";
+import { useDigest, usePlan, usePlanWeek, useRace, useRaceForecast } from "@/api/queries/usePlan";
 import {
   useGarminStatus,
   useStartSync,
@@ -20,6 +20,7 @@ import { RaceCard } from "@/features/today/RaceCard";
 import { StatTiles } from "@/features/today/StatTiles";
 import { TodayCard } from "@/features/today/TodayCard";
 import { TodayPageSkeleton } from "@/features/today/TodayPageSkeleton";
+import { DigestCard } from "@/features/today/DigestCard";
 import { ProgressCard } from "@/features/today/ProgressCard";
 import { WeekColumn } from "@/features/today/WeekColumn";
 import {
@@ -47,6 +48,7 @@ export function TodayPage() {
   const sync = useSyncStatus();
   const startSync = useStartSync();
   const setup = useSetup();
+  const digest = useDigest();
 
   const thisStart = plan.data?.this_week?.start ?? plan.data?.today ?? null;
   const thisWeek = usePlanWeek(thisStart);
@@ -95,6 +97,7 @@ export function TodayPage() {
             latest={latest.data?.rows[0]}
             kmDonePct={forecast.data?.form?.km_done_pct ?? null}
           />
+          {digest.data && <DigestCard digest={digest.data} />}
           {plan.data?.subscribed && (
             <ProgressCard weeklyKm={weeklyKm} thisStart={thisStart ?? today} />
           )}
