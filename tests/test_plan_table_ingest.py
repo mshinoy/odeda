@@ -32,6 +32,9 @@ def calendar(store, race: bool = True):
     source = store.conn.execute("SELECT MAX(id) FROM plan_sources").fetchone()[0]
     week = [
         (0, "running", None, 6400.0, "Easy run 6.4 km"),
+        # Monday holds a run and a gym session, as the owner's real calendar does: the tie that
+        # once made the layout differ from one process to the next.
+        (0, "strength", "gym", None, "Gym before swim"),
         (1, "running", None, 6400.0, "Run 6.4 km"),
         (2, "cycling", None, None, "Track - Biking"),
         (3, "strength", "gym", None, "Gym"),

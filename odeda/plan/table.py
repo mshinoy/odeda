@@ -31,7 +31,7 @@ import re
 import statistics
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
-from typing import Any, Mapping, Sequence
+from typing import Any, Collection, Mapping, Sequence
 
 #: The plan's sports. `cross` is any endurance activity that is not a run: a ride, a swim,
 #: a walk. It is the plan's word, and the matcher turns it into those.
@@ -376,41 +376,82 @@ def column_roles(grid: Grid) -> dict[int, str]:
     return out
 
 
-def baseline_roles(rows: Sequence[Mapping[str, Any]]) -> dict[int, str]:
-    """The owner's usual week from the calendar's sessions: weekday -> role.
+def _weekday_profile(rows: Sequence[Mapping[str, Any]]) -> dict[int, dict[str, Any]]:
+    """What the calendar holds on each weekday, counted by the distinct days it happened on.
 
-    Takes the most common sport on each weekday. A weekday's run is the long run when the
-    calendar says `long`, or when it is the weekday with the longest runs.
+    Counting days (not rows) matters: a Monday with a run and a gym session on it is one
+    Monday that holds both, and the earlier reading picked one of the two by whatever order
+    a set happened to iterate in, so the same calendar gave different weeks in different
+    processes. A sport counts as part of the routine when it is on at least half of that
+    weekday's days, which also drops a one-off (a single 40 km ride on one Friday).
     """
-    by_day: dict[int, list[Mapping[str, Any]]] = {i: [] for i in range(7)}
+    days: dict[int, set[str]] = {i: set() for i in range(7)}
+    sports: dict[int, dict[str, set[str]]] = {i: {} for i in range(7)}
+    longs: dict[int, set[str]] = {i: set() for i in range(7)}
+    lengths: dict[int, list[float]] = {i: [] for i in range(7)}
     for r in rows:
-        by_day[date.fromisoformat(str(r["day"])).weekday()].append(r)
-
-    def sport_of(rs: Sequence[Mapping[str, Any]]) -> str | None:
-        sports = [r.get("sport") for r in rs if r.get("sport") and r.get("sport") != "rest"]
-        return max(set(sports), key=sports.count) if sports else None
-
-    out: dict[int, str] = {}
-    run_len: dict[int, float] = {}
-    for wd, rs in by_day.items():
-        sport = sport_of(rs)
-        if sport is None:
+        sport = r.get("sport")
+        if not sport or sport == "rest":
             continue
+        day = str(r["day"])
+        wd = date.fromisoformat(day).weekday()
+        days[wd].add(day)
+        sports[wd].setdefault(sport, set()).add(day)
         if sport == SPORT_RUN:
-            sel = [r for r in rs if r.get("sport") == SPORT_RUN]
-            lens = [float(r.get("planned_min_m") or 0) for r in sel]
-            run_len[wd] = statistics.mean(lens) if lens else 0.0
-            out[wd] = ROLE_LONG if any(r.get("kind") == "long" for r in sel) else ROLE_RUN
-        elif sport == SPORT_GYM:
-            out[wd] = ROLE_GYM
-        else:
-            out[wd] = ROLE_CROSS
-    if run_len and ROLE_LONG not in out.values():
-        out[max(run_len, key=lambda wd: run_len[wd])] = ROLE_LONG
+            lengths[wd].append(float(r.get("planned_min_m") or 0))
+            if r.get("kind") == "long":
+                longs[wd].add(day)
+    out: dict[int, dict[str, Any]] = {}
+    for wd in range(7):
+        n = len(days[wd])
+        if n == 0:
+            continue
+        present = {sp for sp, d in sports[wd].items() if len(d) * 2 >= n}
+        out[wd] = {
+            "present": present,
+            "long": len(longs[wd]) * 2 >= n and SPORT_RUN in present,
+            "length": statistics.mean(lengths[wd]) if lengths[wd] else 0.0,
+        }
     return out
 
 
-def fit_layout(roles: Mapping[int, str], baseline: Mapping[int, str]) -> tuple[dict[int, int], dict[int, str]]:
+def baseline_roles(rows: Sequence[Mapping[str, Any]]) -> dict[int, str]:
+    """The owner's usual week from the calendar's sessions: weekday -> role.
+
+    A weekday that holds a run is a run day whatever else is on it, and the long run when
+    the calendar says `long` or when it is the weekday with the longest runs. Then a ride
+    or swim (a cross day), then the gym. The order is fixed, so the result never depends on
+    which row came first.
+    """
+    out: dict[int, str] = {}
+    run_len: dict[int, float] = {}
+    for wd, prof in _weekday_profile(rows).items():
+        present = prof["present"]
+        if SPORT_RUN in present:
+            run_len[wd] = prof["length"]
+            out[wd] = ROLE_LONG if prof["long"] else ROLE_RUN
+        elif present - {SPORT_GYM}:
+            out[wd] = ROLE_CROSS
+        elif SPORT_GYM in present:
+            out[wd] = ROLE_GYM
+    if run_len and ROLE_LONG not in out.values():
+        out[max(run_len, key=lambda wd: (run_len[wd], -wd))] = ROLE_LONG
+    return out
+
+
+def baseline_gym_days(rows: Sequence[Mapping[str, Any]]) -> set[int]:
+    """The weekdays the owner lifts on, even when a run is on them too: a day to avoid when
+    something has to be placed on a day of its own."""
+    return {
+        wd for wd, prof in _weekday_profile(rows).items() if SPORT_GYM in prof["present"]
+    }
+
+
+def fit_layout(
+    roles: Mapping[int, str],
+    baseline: Mapping[int, str],
+    gym_days: Collection[int] = (),
+) -> tuple[dict[int, int], dict[int, str]]:
     """Which of the owner's weekdays each plan column lands on, and why where it is a guess.
 
     Returns `(layout, notes)`: `layout` maps the plan's weekday to the owner's, and `notes`
@@ -419,6 +460,7 @@ def fit_layout(roles: Mapping[int, str], baseline: Mapping[int, str]) -> tuple[d
     free = set(range(7))
     layout: dict[int, int] = {}
     notes: dict[int, str] = {}
+    avoid = set(gym_days) | {w for w, r in baseline.items() if r == ROLE_GYM}
 
     def take(columns: list[int], wanted: tuple[str, ...]) -> None:
         for want in wanted:
@@ -442,7 +484,7 @@ def fit_layout(roles: Mapping[int, str], baseline: Mapping[int, str]) -> tuple[d
         if col in layout:
             continue
         # Nearest free day to where the plan put it, avoiding the owner's gym days.
-        pool = sorted(free, key=lambda w: (baseline.get(w) == ROLE_GYM, abs(w - col), w))
+        pool = sorted(free, key=lambda w: (w in avoid, abs(w - col), w))
         if not pool:
             pool = sorted(range(7), key=lambda w: abs(w - col))
         layout[col] = pool[0]
@@ -511,6 +553,7 @@ def build(
     race_date: date | None = None,
     week1_monday: date | None = None,
     baseline: Mapping[int, str] | None = None,
+    gym_days: Collection[int] = (),
     layout: Mapping[int, int] | None = None,
 ) -> Built:
     """What the pasted table would become. Writes nothing; raises `PlanTableError` for text
@@ -533,7 +576,7 @@ def build(
         # Anything the layout does not mention keeps its own weekday.
         mapped = {wd: mapped.get(wd, wd) for wd in roles}
     else:
-        mapped, notes = fit_layout(roles, baseline or {})
+        mapped, notes = fit_layout(roles, baseline or {}, gym_days)
 
     race_cells = sorted((wk, wd) for (wk, wd), c in grid.cells.items() if c.kind == "race")
     goal_key = race_cells[-1] if race_cells else None
