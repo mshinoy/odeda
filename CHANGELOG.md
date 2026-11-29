@@ -8,6 +8,7 @@ version, tagged `vMAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+- **Plan note:** the decisions on bringing your own training plan (the calendar as the baseline, the plan as the main focus, fitting a plan to your week, taking over from next Monday) are written into the future plans. No change to the app.
 - **Fewer chips on the Map panel:** the activity types show the four most common as chips and the rest behind a **More** menu, so the three filter rows no longer push the route list far down. A type you have chosen always stays visible. Same on Activities and Trends.
 - **Filters are chips:** Map, Activities and Trends pick the type from chips and the dates from presets (All time, 30 days, 90 days, This year, Last year) with a Custom range that opens already holding dates, so there are no empty date pickers and no browser dropdowns on those pages.
 - **Re-clustering runs in the background:** asking for it no longer holds a request open for as long as it takes (about 13 s for 500 tracks, more as the history grows). It starts at once and reports progress and the counts when you ask; only one runs at a time, and not while a sync is running.

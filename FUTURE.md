@@ -657,6 +657,61 @@ that is not a distance run: judging is led by distance today.
 * **Plan names and day names carried through**, so "Base run" or "Brick" shows as the plan calls
   it, not only the kilometres.
 
+**Decisions so far (discussed with the owner, 2026-11-29).**
+1. **The calendar is the baseline.** It is the owner's routine for health and fitness when no plan
+   is on. A plan is set **in the app**, and while it is on **the plan is the main focus**; the
+   calendar's events stay, as the schedule and as secondary. When the plan ends (race day, or
+   stopped) the app goes back to the calendar by itself.
+2. **Sports the plan does not cover are still judged from the calendar.** Higdon covers running,
+   so the plan owns the runs and the calendar still owns the gym and the rides. This is today's
+   "one session per sport per day" rule (D13, D27) with the plan as the stronger voice.
+3. **The owner brings the plan; none are bundled.** A pasted or uploaded table (weeks by days, or a
+   CSV) and an in-app grid. Published plans (Higdon, Pfitzinger, Ironman) are other people's work,
+   so no plan's tables go in the repository; the app provides the machinery.
+4. **Safe to import.** A preview before anything changes, with every cell it could not read listed
+   and never guessed; an explicit unit on every distance (Higdon also publishes miles, 1 mile =
+   1.609344 km); sanity checks (the race lands on the plan's last day, the weeks add up, the long
+   run builds then tapers, nothing absurd); no file runs anything; a re-import changes nothing;
+   undo in one click.
+5. **Fit the plan to my week.** Each plan session has a role (long, run, run-or-cross, cross, rest,
+   race). The importer reads the owner's usual week from the calendar's pattern (or, with no
+   calendar, from the weekdays they train on) and places the long run on the long-run day, the
+   other runs on the other run days in order, a cross session on a ride or swim day. What does not
+   line up is flagged "placed by me, check this" and fixed by hand (moving a session already
+   works). The mapping is a small per-plan table that can be changed and applied again. For the
+   owner, Higdon Novice 1 lands on Friday (long), Monday and Tuesday (runs), Wednesday and
+   Saturday (the ride is the cross session).
+6. **A plan takes over from the next Monday** (D31). Earlier weeks keep the notes and calendar
+   they were judged against, so no history moves. A plan is anchored by its race date, counting
+   weeks back from it.
+
+**Found from a real Higdon Novice 1 table (km version).** The existing parser reads `Rest`,
+`4.8 km run`, `30 min cross` (the 30 minutes) and `Half Marathon` (21.1 km). It needs: `or cross`
+kept as an alternative (a cross session counts as done); `cross` meaning any non-run endurance
+sport; `Rest or easy run` as optional; `5-K Race` and `10-K Race` as races of 5 and 10 km;
+`Half Marathon` marked as a race. A plan also needs **its own goal race**, normally its last one:
+today the nearest race in the calendar is the goal, which would make a tune-up 5K or 10K the goal.
+The importer stops at the first line that is not a week, since a pasted page carries its menu.
+
+**Found from a half-Ironman PDF (a published 12-week plan, shared for reference, not kept in the
+repository).** Cells are structured workouts, not one number: several sessions in a cell (a run
+and an open-water swim; a bike-then-run brick; three short sessions in race week), swims in
+metres and runs and rides in minutes, intensity as an effort percentage and paces named relative
+to the athlete (goal pace, half-Ironman pace). The parts of a workout add up to its headline (a
+1200 m swim; a 35-minute run; a 2 h 15' brick whose title includes the run off the bike), which is
+a strong check for a mis-read cell or a typo in the plan. The text layer also glues cells together
+("Off" ran into the next cell) and has typos (`2 hs`, `Hills-`, `15min`). So: the app's plan format
+is one row per session (week, weekday, order in the day, sport, a measure with its unit, a role,
+notes), a Higdon-style grid is a shortcut into it, a brick is two linked sessions, and a PDF is
+**converted to that format first** (the app stays standard-library-only and never reads a PDF),
+then imported with the same preview. Judging stays a total per session (metres for a swim, minutes
+for a bike or run, the existing 95% tolerance), not set by set; the main set stays a note. Not
+built yet; slices 2 and 3 come after slice 1.
+
+**Still open.** Measures beyond distance and minutes (swim metres, zone time, load), more than one
+plan at once and how the week shows both, what "main focus" looks like on Today and Train, and
+the first slice to build.
+
 **Honest limit.** Odeda reads and judges a plan; it does not write or coach one, and that stays.
 
 **Build when.** When the owner starts a ride or triathlon block, or a second person brings a plan
