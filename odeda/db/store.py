@@ -16,7 +16,7 @@ from typing import Any, Iterable, Iterator, Mapping, Sequence
 from ..config import Settings, load_settings
 from . import fields as fields_mod
 
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 
 #: What each version did, for the `schema_migrations` row. The newest is what a database
 #: reaching the current version is stamped with.
@@ -28,6 +28,7 @@ MIGRATION_NAMES: dict[int, str] = {
     7: "v7: the workout plan each activity followed",
     8: "v8: the weather each activity was done in",
     9: "v9: the owner's edits to the plan",
+    10: "v10: a plan followed from a pasted table",
 }
 
 #: Columns added to existing tables after v1 shipped. Applied with ALTER TABLE only
@@ -44,6 +45,10 @@ ADDED_COLUMNS: tuple[tuple[str, str, str], ...] = (
     # fingerprint is keyed on SCHEMA_VERSION and the *field registry*, which a new
     # plan column does not touch, so without it the migration would be skipped.
     ("plan_sources", "start_day", "TEXT"),
+    # v10. A session belonging to a plan followed from a pasted table, and whether a cross
+    # session may stand in for a run ("3.2 km run or cross").
+    ("plan_sessions", "plan_id", "INTEGER"),
+    ("plan_sessions", "alt_cross", "INTEGER NOT NULL DEFAULT 0"),
 )
 
 

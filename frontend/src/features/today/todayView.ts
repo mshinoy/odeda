@@ -12,6 +12,8 @@ const KIND_BY_PLAN_SPORT: Readonly<Record<string, ActivityKind>> = {
   swimming: "swim",
   strength: "strength",
   walking: "walk",
+  // A plan's cross session is a ride, swim or walk; the card shows it as one session.
+  cross: "other",
 };
 
 export interface DaySession {

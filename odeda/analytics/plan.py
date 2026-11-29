@@ -35,10 +35,14 @@ from typing import Any, Collection, Iterable, Mapping, Sequence
 
 from .. import config
 from ..plan import parse as P
+from ..plan import table as TB
 
 #: Sports that can stand in for one another. A gym session is not an endurance
 #: substitute for a long run and is never matched to one.
 ENDURANCE = frozenset({P.SPORT_RUN, P.SPORT_RIDE, "swimming", "walking"})
+
+#: What a plan's `cross` session may be fulfilled by: any endurance sport that is not a run.
+CROSS_SPORTS = frozenset({P.SPORT_RIDE, "swimming", "walking"})
 
 #: Garmin's type names, mapped onto the plan's vocabulary.
 ACTIVITY_SPORT = {
@@ -104,6 +108,10 @@ class PlannedDay:
     own: bool = False
     #: The calendar's day, when the owner moved the session off it.
     original_day: str | None = None
+    #: What a time-measured session (a cross session) asks for, in seconds.
+    duration_s: float | None = None
+    #: A cross session may stand in for this run ("3.2 km run or cross").
+    alt_cross: bool = False
 
     @property
     def weight(self) -> float:
@@ -188,6 +196,8 @@ def collapse(
                 edited=any(bool(r.get("edited")) for r in rows),
                 own=any(bool(r.get("own")) for r in rows),
                 original_day=next((r.get("original_day") for r in rows if r.get("original_day")), None),
+                duration_s=best.get("planned_duration_s"),
+                alt_cross=bool(best.get("alt_cross")),
             )
         )
     return out
@@ -198,7 +208,8 @@ def _specificity(row: Mapping[str, Any]) -> tuple[int, int, str]:
     has_distance = row.get("planned_min_m") is not None
     recurring = bool(row.get("recurring"))
     return (
-        0 if source == "hint" else 1,
+        # A session of a plan the owner follows was written to settle exactly this day.
+        0 if source in ("hint", "plan") else 1,
         (0 if has_distance else 1) * 2 + (1 if recurring else 0),
         str(row.get("title") or ""),
     )
@@ -296,8 +307,14 @@ def _claim(
         claimed.add(str(best["activity_id"]))
         return best
 
-    same = [a for a in free if _sport_of(a) == planned.sport]
-    pool = same
+    if planned.sport == TB.SPORT_CROSS:
+        # A cross session is any ride, swim or walk; a run is not cross-training.
+        pool = [a for a in free if _sport_of(a) in CROSS_SPORTS]
+    else:
+        pool = [a for a in free if _sport_of(a) == planned.sport]
+    if not pool and planned.alt_cross:
+        # "3.2 km run or cross": a cross session is what was on offer, not a stand-in.
+        pool = [a for a in free if _sport_of(a) in CROSS_SPORTS]
     if not pool and planned.sport in ENDURANCE:
         # The substitution case: a ride on a run day. Gym sessions are excluded, so a
         # Monday lift never stands in for a Monday run.
@@ -337,7 +354,18 @@ def _judge(
     distance = float(activity.get("distance_m") or 0) or None
     duration = float(activity.get("duration_s") or 0) or None
 
+    if planned.sport == TB.SPORT_CROSS:
+        # Fulfilled by any non-run endurance session, judged on time like any cross session.
+        verdict = "done"
+        if planned.duration_s and duration is not None and duration < planned.duration_s * 0.95:
+            verdict = "short"
+        return Judged(planned, verdict, str(activity["activity_id"]),
+                      actual_sport, distance, duration, moved_from)
+
     if actual_sport != planned.sport:
+        if planned.alt_cross and actual_sport in CROSS_SPORTS:
+            return Judged(planned, "done", str(activity["activity_id"]),
+                          actual_sport, distance, duration, moved_from)
         return Judged(planned, "substituted", str(activity["activity_id"]),
                       actual_sport, distance, duration, moved_from)
 
@@ -345,6 +373,13 @@ def _judge(
     if planned.min_m is not None and distance is not None and distance < planned.min_m:
         # A hair under is not a failure; GPS alone moves a long run by tens of metres.
         verdict = "short" if distance < planned.min_m * 0.95 else "done"
+    elif (
+        planned.min_m is None
+        and planned.duration_s
+        and duration is not None
+        and duration < planned.duration_s * 0.95
+    ):
+        verdict = "short"
 
     return Judged(planned, verdict, str(activity["activity_id"]),
                   actual_sport, distance, duration, moved_from)
@@ -388,7 +423,17 @@ def weekly(judged: Sequence[Judged]) -> list[dict[str, Any]]:
         counted = [i for i in items if i.counts]
         weight = sum(i.planned.weight for i in counted)
         earned = sum(i.planned.weight for i in counted if i.credited)
-        planned_m = sum(_target(i.planned) or 0 for i in items if i.planned.sport == P.SPORT_RUN)
+        # A "run or cross" session done as a ride was never asked to be run, so its distance is
+        # not run kilometres owed: counting it would show a shortfall for a session done as planned.
+        planned_m = sum(
+            _target(i.planned) or 0
+            for i in items
+            if i.planned.sport == P.SPORT_RUN
+            # An optional session (a tune-up race on offer) is owed nothing, so its
+            # distance is not kilometres the week asks for.
+            and not i.planned.optional
+            and not (i.planned.alt_cross and i.actual_sport in CROSS_SPORTS)
+        )
         actual_m = sum(
             i.actual_m or 0
             for i in items
@@ -451,6 +496,7 @@ def _sessions(store, start: str | None = None, end: str | None = None) -> list[d
         f"SELECT s.id, {day} AS day, s.sport, s.kind, "
         "       COALESCE(e.planned_m, s.planned_min_m) AS planned_min_m, "
         "       COALESCE(e.planned_m, s.planned_max_m) AS planned_max_m, "
+        "       s.planned_duration_s, s.plan_id, s.alt_cross, "
         "       s.title, s.recurring, s.optional, s.parse_source AS source, s.parse_status, "
         "       (e.plan_session_id IS NOT NULL) AS edited, "
         "       (s.uid LIKE 'own:%') AS own, "
@@ -521,6 +567,54 @@ def plan_start_day(store) -> str | None:
     return None if day is None else str(day)
 
 
+def active_plans(store) -> list[dict[str, Any]]:
+    """The plans followed from a table that have not been stopped, oldest first."""
+    import json
+
+    out = []
+    for row in store.query("SELECT * FROM plans WHERE status = 'active' ORDER BY id"):
+        plan = dict(row)
+        plan["sports"] = json.loads(plan["sports"])
+        out.append(plan)
+    return out
+
+
+def set_aside_for_plans(store, sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """While a plan is on, the plan is the main focus: for the sports it covers, the calendar's
+    sessions inside the plan's days are set aside, and the plan's sessions are what is judged.
+
+    Every other sport is still judged from the calendar (the owner's call: during Higdon,
+    the gym and the rides stay on the calendar). The calendar's rest days go too, since the
+    plan decides which days are rest for the sports it covers. The owner's own sessions are
+    never set aside, and after the plan's last day the calendar is simply back. Nothing is
+    deleted: this only decides what the judging reads.
+    """
+    plans = active_plans(store)
+    if not plans:
+        return sessions
+    windows = [
+        (p["start_day"], p["end_day"], set(p["sports"]) | {"rest"}) for p in plans
+    ]
+
+    # A plan's cross session is the ride or swim on that day, which the calendar also lists:
+    # on those days the calendar's ride is the same session described twice, not a second one.
+    cross_days = {
+        str(r["day"])
+        for r in sessions
+        if r.get("plan_id") is not None and (r.get("sport") == TB.SPORT_CROSS or r.get("alt_cross"))
+    }
+
+    def kept(row: Mapping[str, Any]) -> bool:
+        if row.get("plan_id") is not None or row.get("own"):
+            return True
+        day = str(row["day"])
+        if row.get("sport") in CROSS_SPORTS and day in cross_days:
+            return not any(lo <= day <= hi for lo, hi, _ in windows)
+        return not any(lo <= day <= hi and row.get("sport") in covered for lo, hi, covered in windows)
+
+    return [r for r in sessions if kept(r)]
+
+
 def judge_all(store, today: date | None = None) -> tuple[list[Judged], list[dict[str, Any]]]:
     # Bounded at both ends: the owner's start day below (T49), and a week past the
     # goal race above. Ingest expands recurrence on a generous horizon because it has
@@ -534,7 +628,7 @@ def judge_all(store, today: date | None = None) -> tuple[list[Judged], list[dict
         else today + timedelta(days=VIEW_HORIZON_DAYS)
     )
     end = last.isoformat()
-    sessions = _sessions(store, start=plan_start_day(store), end=end)
+    sessions = set_aside_for_plans(store, _sessions(store, start=plan_start_day(store), end=end))
     if not sessions:
         return [], []
     lo = min(str(s["day"]) for s in sessions)
@@ -601,9 +695,22 @@ def named_plan(store, today: date) -> dict[str, Any] | None:
     return {"name": header["name"], "week": week, "weeks": header["weeks"]}
 
 
+def followed_plan(store, today: date) -> dict[str, Any] | None:
+    """The plan the owner follows from a table, and which of its weeks this is."""
+    for plan in active_plans(store):
+        if plan["start_day"] <= today.isoformat() <= plan["end_day"]:
+            behind = (today - date.fromisoformat(plan["week1_monday"])).days // 7
+            # Taken over before its first week begins (the weeks before are the calendar's).
+            return {"name": plan["name"], "week": max(behind + 1, 1), "weeks": plan["weeks"]}
+    return None
+
+
 def active_plan(store, today: date, source: Mapping[str, Any] | None) -> dict[str, Any] | None:
     """The plan the page should name: a published plan the week notes say is on, which
     takes precedence, and otherwise the calendar itself. None with nothing subscribed."""
+    followed = followed_plan(store, today)
+    if followed is not None:
+        return {"kind": "named", **followed}
     named = named_plan(store, today)
     if named is not None:
         return {"kind": "named", **named}
@@ -1012,22 +1119,40 @@ def goal_race(store, today: date | None = None) -> dict[str, Any] | None:
     rather than inventing one (D12).
     """
     today = today or date.today()
+    # The calendar's own race. A plan's sessions are left out: a plan's tune-up 5K is not
+    # the goal, and its goal race is read from the plan itself, below.
     rows = store.query(
         "SELECT day, start_local, title, planned_min_m, planned_max_m "
         "FROM plan_sessions "
-        "WHERE withdrawn_at IS NULL AND kind = 'race' AND day >= ? "
+        "WHERE withdrawn_at IS NULL AND kind = 'race' AND plan_id IS NULL AND day >= ? "
         "ORDER BY day, start_local",
         (today.isoformat(),),
     )
-    if not rows:
-        return None
 
     # Race day holds more than one race-kinded session: the club's own `Long Run -
     # DBRC` sits beside `RACE: Ooredoo Doha Half Marathon`, because both carry the
     # word. Within the earliest day, prefer the one that says RACE outright, then one
     # that names a distance — taking the first by time picked the 05:00 club run and
     # reported the half as an unnamed, distanceless session.
-    return _race_from_rows(rows)
+    calendar = _race_from_rows(rows) if rows else None
+
+    # A plan the owner follows names its own goal race, and it is the main focus. When the
+    # calendar holds the same race, that entry is used: it has the start time.
+    goals = [
+        p for p in active_plans(store) if p["goal_day"] and p["goal_day"] >= today.isoformat()
+    ]
+    if goals:
+        goal = min(goals, key=lambda p: p["goal_day"])
+        if calendar is not None and calendar["date"] == goal["goal_day"]:
+            return calendar
+        return {
+            "name": goal["goal_name"] or "Race",
+            "date": goal["goal_day"],
+            "start_local": None,
+            "timezone": config.RACE_TIMEZONE,
+            "distance_m": goal["goal_distance_m"],
+        }
+    return calendar
 
 
 def past_race(store, today: date | None = None) -> dict[str, Any] | None:
@@ -1036,7 +1161,7 @@ def past_race(store, today: date | None = None) -> dict[str, Any] | None:
     rows = store.query(
         "SELECT day, start_local, title, planned_min_m, planned_max_m "
         "FROM plan_sessions "
-        "WHERE withdrawn_at IS NULL AND kind = 'race' AND day <= ? "
+        "WHERE withdrawn_at IS NULL AND kind = 'race' AND optional = 0 AND day <= ? "
         "ORDER BY day DESC, start_local",
         (today.isoformat(),),
     )
