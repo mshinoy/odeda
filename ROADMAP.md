@@ -42,8 +42,8 @@ It does not write plans or coach.
   ("why am I slower, is it effort or weight?") from the same numbers the pages show. It works
   with the model you choose: a hosted one with your own key, or one running on your machine.
 
-- **Summaries.** A short weekly or monthly note: the week against the plan, load and
-  recovery in a few lines.
+- **Summaries.** A weekly note on Today and in `odeda digest` is in. Next: a monthly one, and
+  sending it to you instead of waiting for you to open the app.
 - **Shareable pages and images.** A clean image or page for a run or a ride, in the
   spirit of the flyover video export.
 
@@ -59,6 +59,9 @@ It does not write plans or coach.
 - **Edits written back to a calendar.** Today a change you make in Odeda stays in
   Odeda. Writing it back to Google Calendar or another calendar is possible, and not
   planned yet.
+- **Weight against calories.** Your weight beside what training burns and what you eat,
+  so a stuck scale has an explanation. Odeda has the burn and the weight; it needs a daily
+  food total (typed, or imported from a food app) before this is worth building.
 - **The official Garmin API**, once there is real demand to justify applying for it.
 
 ## Not planned

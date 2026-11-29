@@ -67,7 +67,8 @@ when approved. Work one thing at a time: the box has two CPUs.
 
 On `main` and in the app (checkpoints P, S, V, W, X, Y and Z approved 2026-11-16):
 - **MVP** (`v0.1.0`, phases 0 to 15), the tidy-up (16), and the data defects (19; T87 is left).
-- **Race prep** (20): the pacing plan, taper check and missed-long-run warning. The post-race page is not built.
+- **Race prep** (20): the pacing plan, taper check, missed-long-run warning and the post-race review.
+- **A weekly digest** (21, T85): last week against the plan on Today and in `odeda digest`.
 - **Weather and wind** (22): stored, shown on the activity page and map. The analytics (T94) are not built.
 - **Plan rules** (23): Higdon's number is the day's target; a ride pays off part of a missed long run.
 - **Activity page** (18's T68, 25): run, cycle and muscles pages, laps, workout steps, blue-to-red routes.
@@ -76,7 +77,7 @@ On `main` and in the app (checkpoints P, S, V, W, X, Y and Z approved 2026-11-16
 - **Train** (17): one nav entry, four tabs: Plan, Race, Load (moved from Today) and Trends. The nav is Today, Train, Activities, Map, Health (D34).
 - **The Plan page** (26): it steers (verdict, this week, the road to race day), a session can be edited, and a plan can be uploaded.
 
-Not started: platform (21). Open questions for the owner: D25 and D32. Direction beyond that
+Not started: platform (21). Shelved until there is data: weight against calories (FUTURE §25, needs a daily food intake). Open questions for the owner: D25 and D32. Direction beyond that
 is in [`FUTURE.md`](FUTURE.md): publish as a self-hosted open-source project first (D29).
 
 Nothing is in progress on a branch. `main` is `v0.3.0` once the release pull request is merged (cut 19 Nov 2026); the last tag is `v0.2.0` (16 Nov 2026).
@@ -117,7 +118,7 @@ nicer.
 | 24 Flyover and video export | X: `approved` | 3 / 3 |
 | 25 Activity page additions and dev setup | Y: `approved` | 4 / 4 |
 | 26 The Plan page: steer, and change the plan | Z: `approved` | 8 / 8 |
-| 27 Ready to publish: the README and docs | AA: `open` | 23 / 24 |
+| 27 Ready to publish: the README and docs | AA: `open` | 24 / 25 |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
 
@@ -301,6 +302,7 @@ ideas are in `FUTURE.md` section 15.
 | T134 | The frontend build passes again: two test files still built the sync source without the fields T83 added, which failed `tsc -b` and so the Docker build; found when redeploying. Tests only | done (2026-11-27) | T133 |
 | T135 | The app starts again: merging T81 over T85 left a conflict marker in `odeda/api/schemas.py`, so both containers crashed on import. Markers removed; every file is now checked for leftover markers after a rebase | done (2026-11-29) | — |
 | T136 | The weekly digest stops being a card of its own: Today's Last week column already shows the days, so only what it cannot show (weight against the week before, resting HR and HRV) goes under it, as `notes` on `GET /api/digest`. Session titles are trimmed in the digest's missed line | done (2026-11-29) | — |
+| T137 | Plans brought up to date: the weight-against-calories idea is shelved as FUTURE §25 and a ROADMAP line (it needs a daily food intake, which Odeda does not have), and the status text, FUTURE and ROADMAP now say the digest and the post-race review are built | done (2026-11-29) | — |
 
 ### Open decisions
 

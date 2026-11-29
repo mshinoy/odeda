@@ -232,7 +232,7 @@ calendar, the plan, training load and trends; it does not yet connect them to a 
   goal needs, with a projected finish range and a plain "ahead / on track / behind".
 - Suggest what would change that: more weekly volume, easier easy days, a longer taper.
 
-**Overlaps.** Race-scoped plans (1), the race forecast, and the post-race page (T81). Build
+**Overlaps.** Race-scoped plans (1), the race forecast, and the post-race review (T81, built). Build
 this as the user-facing layer over those rather than a second model. For people with no
 calendar, the goal alone has to be enough.
 
@@ -246,7 +246,8 @@ medical or coaching advice. Say so in the UI.
 ### 8. Summaries that come to you
 
 **Why.** An app you have to open is an app you forget. A short weekly or monthly note brings
-the numbers to the user. This widens the weekly digest idea (T85 in `PLAN.md`).
+the numbers to the user. The weekly digest (T85, built) is the first step: it is on Today and in `odeda digest`, and
+what is left here is pushing it to the user.
 
 **Shape.**
 - Weekly (Monday morning): the week against the plan, load and recovery in a few lines, and
@@ -356,8 +357,8 @@ Provide a one-time migration note for existing installs (volume name, command na
 ## 14. Smaller leads kept from earlier work
 
 - **Gear chip** ("add shoes") and key stats from the activity-page design, not built.
-- **Post-race page and weekly digest** are tasks T81 and T85 in `PLAN.md`; the digest is
-  widened in section 8. Not repeated here.
+- **Post-race review and weekly digest** are built (T81 and T85 in `PLAN.md`); sending the
+  digest to the user is section 8.
 - **Per-set gym detail**: needs a new Garmin fetch of `exerciseSets` and a backfill.
 - **Non-running load and course in the race forecast.**
 - **Monday easy runs** were missed about 8 of the last 9 weeks. Worth asking whether they
@@ -625,6 +626,36 @@ misses.
 
 ---
 
+## 25. Weight against calories: burned and eaten
+
+*Raised 2026-11-29, then put back on the shelf the same day: there is no daily food intake in
+Odeda, so the view would have shown half the picture.*
+
+**Why.** The question behind it was "why is my weight stuck at 96 kg while I train this
+much?". The answer needs both sides of the sum: what training and the day burn, and what is
+eaten. Odeda has the burn (`calories_total` and `calories_active` per day, calories per
+activity) and the weight (Fitbit scale, a weekly average in the digest). It has nothing on
+intake, so a chart of burn against weight alone only suggests an answer and can mislead: a
+big week of riding looks like it should move the scale, and on 2,250 kcal of food it does not.
+
+**What it would take.**
+1. **Intake in.** The blocker. Options, cheapest first: a typed daily total in Odeda; an
+   import of a food app's export (MyFitnessPal, Cronometer and similar CSVs); a Garmin or
+   Fitbit nutrition feed, if the account has one. A daily total is enough; no meals, no
+   macros.
+2. **The view.** Weekly average weight beside average burn, average intake and the gap, the
+   weight trend drawn against the deficit it should produce (about 7,700 kcal per kg, a rule
+   of thumb, shown as one), and a plain line when the two disagree ("logged intake is below
+   maintenance yet weight is flat: logging is probably short").
+3. **Honest limits.** Food logs run low and watch calories are estimates, so the view says
+   so, and never gives a diet or a target; Odeda reads and compares, it does not coach.
+
+**Build when.** The owner has a daily intake to bring in, by hand or by export. Until then
+the digest's weekly weight line is as far as it goes. First step: pick the way in (typed or
+imported) with a week of real numbers.
+
+---
+
 ## Video export, ideas not built
 
 The export takes about 0:38 for a 60 s HD vertical video and is now limited by the encoder
@@ -650,7 +681,7 @@ Where the app is heading, as a direction rather than a task list:
 2. **From "did I do it" to "what does it mean".** Weather, load and form turned into a
    short answer per day: am I on track for the race, and what would change that.
 3. **Race to race.** Each race gets its own block, forecast, taper and post-race review, and
-   the history carries over (blocks 1 and 4 and the post-race page).
+   the history carries over (blocks 1 and 4; the post-race review is built).
 4. **From my app to other people's.** Open source and self-hosted first: publish on GitHub,
    make a first run work without the unofficial login (Garmin export), then add what a
    stranger needs (goals, summaries, insights, shareable images). Hosted service and the
