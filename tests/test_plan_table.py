@@ -199,6 +199,74 @@ class TestFit:
         ]
         assert T.baseline_roles(rows) == OWNER
 
+    def calendar_week(self, weeks=4):
+        """The owner's real pattern: Monday holds a run AND a gym session."""
+        rows = []
+        for w in range(weeks):
+            monday = date(2026, 11, 2).toordinal() + 7 * w
+            d = lambda off: date.fromordinal(monday + off).isoformat()  # noqa: E731
+            rows += [
+                {"day": d(0), "sport": "running", "kind": "easy", "planned_min_m": 6400},
+                {"day": d(0), "sport": "strength", "kind": None, "planned_min_m": None},
+                {"day": d(1), "sport": "running", "kind": None, "planned_min_m": 6400},
+                {"day": d(2), "sport": "cycling", "kind": None, "planned_min_m": None},
+                {"day": d(3), "sport": "strength", "kind": None, "planned_min_m": None},
+                {"day": d(4), "sport": "running", "kind": "long", "planned_min_m": 9700},
+                {"day": d(5), "sport": "cycling", "kind": None, "planned_min_m": None},
+            ]
+        return rows
+
+    def test_a_day_with_a_run_and_a_gym_session_is_a_run_day(self):
+        roles = T.baseline_roles(self.calendar_week())
+        assert roles[0] == "run" and roles[3] == "gym"
+
+    def test_it_never_depends_on_the_order_of_the_rows(self):
+        """The first version picked a weekday's sport from a set, so a tie (a run and a gym
+        session on the same Monday) came out differently from one process to the next and
+        the plan was laid out differently on dev and on prod."""
+        import random
+
+        rows = self.calendar_week()
+        want = T.baseline_roles(rows)
+        for seed in range(20):
+            shuffled = rows[:]
+            random.Random(seed).shuffle(shuffled)
+            assert T.baseline_roles(shuffled) == want
+
+    def test_the_result_is_the_same_under_every_hash_seed(self):
+        import subprocess, sys, textwrap
+
+        code = textwrap.dedent(
+            """
+            import sys; sys.path.insert(0, ".")
+            from tests.test_plan_table import TestFit
+            from odeda.plan import table as T
+            print(sorted(T.baseline_roles(TestFit().calendar_week()).items()))
+            """
+        )
+        seen = {
+            subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                           env={"PYTHONHASHSEED": str(seed), "PATH": ""}, check=True).stdout
+            for seed in range(6)
+        }
+        assert len(seen) == 1
+
+    def test_a_one_off_does_not_change_the_routine(self):
+        rows = self.calendar_week(6) + [
+            {"day": "2026-11-13", "sport": "cycling", "kind": "cross", "planned_min_m": 40000},
+        ]
+        assert T.baseline_roles(rows)[4] == "long"  # not turned into a ride day by one 40 km ride
+
+    def test_gym_days_are_found_even_when_a_run_is_on_them_too(self):
+        assert T.baseline_gym_days(self.calendar_week()) == {0, 3}
+
+    def test_a_day_with_a_run_and_a_gym_session_still_takes_a_run(self):
+        roles = T.column_roles(T.read_grid(plan_text()))
+        baseline = T.baseline_roles(self.calendar_week())
+        layout, notes = T.fit_layout(roles, baseline, T.baseline_gym_days(self.calendar_week()))
+        # Long Sun -> Fri; runs Tue, Thu -> Mon, Tue; run-or-cross Wed -> Wed; cross Sat -> Sat.
+        assert layout == {6: 4, 1: 0, 3: 1, 2: 2, 5: 5} and notes == {}
+
     def test_the_longest_run_day_is_the_long_one_when_the_calendar_does_not_say(self):
         rows = [
             {"day": "2026-11-23", "sport": "running", "kind": None, "planned_min_m": 5000},

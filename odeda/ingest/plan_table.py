@@ -54,15 +54,16 @@ def _day(text: str | None, what: str) -> date | None:
         raise T.PlanTableError(f"{what} must be a date, as 2026-11-30") from None
 
 
-def _baseline(store, before: date) -> dict[int, str]:
-    """The owner's usual week, from the calendar's sessions in the weeks before the plan."""
+def _baseline(store, before: date) -> tuple[dict[int, str], set[int]]:
+    """The owner's usual week, from the calendar's sessions in the weeks before the plan:
+    each weekday's role, and the weekdays they lift on."""
     start = (before - timedelta(weeks=BASELINE_WEEKS)).isoformat()
     rows = [
         r
         for r in plan_mod._sessions(store, start=start, end=before.isoformat())
         if r.get("plan_id") is None and not r.get("own")
     ]
-    return T.baseline_roles(rows)
+    return T.baseline_roles(rows), T.baseline_gym_days(rows)
 
 
 def _inputs(
@@ -77,13 +78,15 @@ def _inputs(
         calendar = plan_mod.goal_race(store, today)
         if calendar is not None:
             race = date.fromisoformat(calendar["date"])
+    roles, gym_days = _baseline(store, effective)
     return T.build(
         text,
         name=name,
         effective_day=effective,
         race_date=race,
         week1_monday=first,
-        baseline=_baseline(store, effective),
+        baseline=roles,
+        gym_days=gym_days,
         layout={int(k): int(v) for k, v in layout.items()} if layout else None,
     )
 
