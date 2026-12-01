@@ -16,6 +16,7 @@ back as `{"error": ...}` the model can read and correct.
 
 from __future__ import annotations
 
+import sqlite3
 import statistics
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -491,3 +492,5 @@ def call(store, name: str, args: Mapping[str, Any] | None = None) -> dict[str, A
         return {"tool": name, "args": args, "result": tool.run(store, args)}
     except (ValueError, KeyError, TypeError) as exc:
         return {"tool": name, "args": args, "error": str(exc)}
+    except sqlite3.Error as exc:  # a read-only database refusing a write, or a busy file
+        return {"tool": name, "args": args, "error": f"the database said: {exc}"}
