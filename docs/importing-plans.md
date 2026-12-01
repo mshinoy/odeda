@@ -54,11 +54,19 @@ shaped like them**. If your export does not read, send me the header row and I w
 | `Bike 90 min`, `Run 35 min` | time (95% counts as done) |
 | `Swim 1500 m` | distance in metres |
 | `30 min cross`, `3.2 km run or cross` | any ride, swim or walk, by time |
-| `Strength`, `Gym` | the gym, as on the calendar |
+| `Strength`, `Gym` | the gym, as on the calendar (no amount needed) |
 
 Two sessions of one sport on a day are added into one (the app judges one per sport per day),
 and the preview says so. Effort zones, paces and a "main set" are notes: they are not judged.
 Load or TSS targets are not read.
+
+## More than one plan
+
+A plan for sports the one you follow does not cover (a strength plan beside a running plan)
+runs **beside** it, each judged on its own sports and each stopped on its own. A plan for the
+same sports replaces the one you follow from the day it takes over. Runs, rides, swims and
+walks compete for the same sessions (a plan's cross-training is any ride, swim or walk), so a
+ride plan replaces a running plan that has cross-training in it; the preview says which.
 
 ## A plan that is a PDF
 

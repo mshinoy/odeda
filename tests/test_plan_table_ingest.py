@@ -361,12 +361,12 @@ class TestGoalAndName:
 
 class TestCurrent:
     def test_none_without_a_plan(self, store):
-        assert PT.current(store) is None
+        assert PT.current(store) == []
 
     def test_where_the_plan_stands(self, store):
         calendar(store)
         follow(store)
-        cur = PT.current(store, date(2026, 12, 15))
+        cur = PT.current(store, date(2026, 12, 15))[0]
         assert cur["week"] == 2 and cur["weeks"] == 6 and cur["goal_day"] == RACE
         assert cur["layout"]["Sun"] == "Fri" and cur["sports"] == ["cross", "running"]
 
@@ -383,14 +383,14 @@ class TestEndpoints:
     def test_preview_then_apply_then_current_then_stop(self, client):
         prev = client.post("/api/plan/table/preview", json=self.BODY)
         assert prev.status_code == 200 and prev.json()["status"] == "preview"
-        assert client.get("/api/plan/table").json() is None
+        assert client.get("/api/plan/table").json() == []
         done = client.post("/api/plan/table", json=self.BODY)
         assert done.status_code == 200 and done.json()["plan_id"]
-        cur = client.get("/api/plan/table").json()
+        cur = client.get("/api/plan/table").json()[0]
         assert cur["name"] == "Made-up plan" and cur["goal_day"] == RACE
         stopped = client.delete(f"/api/plan/table/{cur['id']}")
         assert stopped.json()["status"] == "stopped"
-        assert client.get("/api/plan/table").json() is None
+        assert client.get("/api/plan/table").json() == []
 
     def test_the_plan_page_names_it_once_it_has_taken_over(self, client):
         # Taken over from today, so it is already on; before its day it is still the calendar.
@@ -461,3 +461,51 @@ class TestRowsAndBricks:
                  today=TODAY, layout={})
         activity(store, "ride5", "2026-12-12", "cycling", 30000.0, 5400)
         assert judged(store, date(2026, 12, 14))[("2026-12-12", "cycling")].verdict == "done"
+
+
+class TestSeveralPlans:
+    STRENGTH = "week,day,session\n1,Mon,Strength\n1,Thu,Strength\n2,Mon,Strength\n"
+
+    def test_a_plan_for_another_sport_runs_beside_the_first(self, store):
+        calendar(store)
+        run = follow(store)["plan_id"]
+        out = PT.apply(store, self.STRENGTH, name="Lifting", week1_monday="2026-12-07",
+                       today=TODAY, layout={})
+        assert out["replaces"] == [] and out["alongside"] == ["Made-up plan"]
+        assert [p["id"] for p in plan_mod.active_plans(store)] == [run, out["plan_id"]]
+        assert [p["name"] for p in PT.current(store, date(2026, 12, 8))] == ["Made-up plan", "Lifting"]
+
+    def test_a_plan_for_the_same_sport_still_replaces_it(self, store):
+        calendar(store)
+        follow(store)
+        out = PT.preview(store, plan_text(6), name="Again", race_date=RACE, today=TODAY)
+        assert out["replaces"] == ["Made-up plan"] and out["alongside"] == []
+
+    def test_each_plan_is_judged_on_its_own_sport(self, store):
+        calendar(store)
+        follow(store)
+        PT.apply(store, self.STRENGTH, name="Lifting", week1_monday="2026-12-07",
+                 today=TODAY, layout={"0": 0, "3": 3})
+        activity(store, "lift1", "2026-12-07", "strength_training", None, 3000)
+        activity(store, "run9", "2026-12-08", "running", 4500.0, 1700)
+        week = judged(store, date(2026, 12, 14))
+        assert week[("2026-12-07", "strength")].verdict == "done"
+        assert week[("2026-12-08", "running")].verdict == "done"
+        # The plan the owner lifts by replaces the calendar's gym in its window.
+        assert week[("2026-12-10", "strength")].verdict == "missed"
+
+    def test_stopping_one_leaves_the_other(self, store):
+        calendar(store)
+        run = follow(store)["plan_id"]
+        PT.apply(store, self.STRENGTH, name="Lifting", week1_monday="2026-12-07",
+                 today=TODAY, layout={})
+        PT.stop(store, run, today=date(2026, 12, 9))
+        assert [p["name"] for p in plan_mod.active_plans(store)] == ["Lifting"]
+
+    def test_today_names_both(self, store):
+        calendar(store)
+        follow(store)
+        PT.apply(store, self.STRENGTH, name="Lifting", week1_monday="2026-12-07",
+                 today=TODAY, layout={})
+        assert plan_mod.followed_plan(store, date(2026, 12, 9))["name"] == "Made-up plan + Lifting"
+

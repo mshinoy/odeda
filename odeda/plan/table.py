@@ -501,7 +501,7 @@ def parse_cell(text: str) -> Cell | str | None:
     if lo is None and duration is None and re.search(r"\d", raw):
         # A number with no unit ("5 run"): reading it as a run of no length would lose it.
         return "it has a number but no unit (km, mi or min)"
-    if lo is None and duration is None and sport != SPORT_RUN:
+    if lo is None and duration is None and sport not in (SPORT_RUN, SPORT_GYM):
         return "it names the sport but not how much"
     if lo is not None and lo > SANE_RUN_M and sport == SPORT_RUN:
         return f"a {lo / 1000:.0f} km run is not believable; check the unit"

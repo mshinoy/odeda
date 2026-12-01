@@ -8,6 +8,7 @@ version, tagged `vMAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+- **More than one plan at once:** a plan for other sports (a strength plan, say) now runs beside the one you follow instead of replacing it; a plan for the same sports still replaces it from the day it takes over. The Plan page lists each plan with its own Stop button, Today names them together, and each is judged on its own sports. A strength session needs no amount.
 - **More ways to bring a plan in:** the Plan page has a **Choose a file** button and an **Edit as a table** grid, and reads a file with one row per session (`week,day,session`) or dated rows from a training site, not only a pasted weeks-by-days table. A day can hold several sessions (a swim and a run, a bike then a run), swims are judged in metres and rides by time, and `odeda plan-check` reads a plan file, for one converted from a PDF, and says what it could not read without touching anything. See `docs/importing-plans.md`.
 - **Fix:** following a plan now fits it to your week the same way every time. A Monday with both a run and a gym session was read as a run in one run of the app and as the gym in another, so the same plan landed on different days. A weekday with a run is a run day, and a one-off ride no longer turns a day into a ride day.
 - **Plan note:** the decisions on bringing your own training plan (the calendar as the baseline, the plan as the main focus, fitting a plan to your week, taking over from next Monday) are written into the future plans. No change to the app.

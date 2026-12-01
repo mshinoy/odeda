@@ -316,7 +316,7 @@ function tableBody(a: PlanTableArgs) {
   };
 }
 
-/** The plan being followed from a table, or null. */
+/** The plans being followed from a table, oldest first. */
 export function usePlanTableCurrent() {
   return useQuery({
     queryKey: queryKeys.planTable,

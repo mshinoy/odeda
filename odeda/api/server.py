@@ -937,8 +937,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             except plan_table_mod.T.PlanTableError as exc:
                 raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    @app.get("/api/plan/table", response_model=PlanTableCurrent | None)
-    def api_plan_table_current() -> dict[str, Any] | None:
+    @app.get("/api/plan/table", response_model=list[PlanTableCurrent])
+    def api_plan_table_current() -> list[dict[str, Any]]:
         with store() as st:
             return plan_table_mod.current(st)
 
