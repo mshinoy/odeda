@@ -736,6 +736,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/assistant/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Assistant Config */
+        get: operations["api_assistant_config"];
+        /** Api Assistant Config Save */
+        put: operations["api_assistant_config_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Assistant Chat */
+        post: operations["api_assistant_chat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plan/table/{plan_id}": {
         parameters: {
             query?: never;
@@ -2578,6 +2613,104 @@ export interface components {
             end?: string | null;
             /** Gear Id */
             gear_id?: number | null;
+        };
+        /** AssistantAnswer */
+        AssistantAnswer: {
+            /** Answer */
+            answer: string;
+            /** Tools Used */
+            tools_used: components["schemas"]["AssistantToolUse"][];
+            /** Model */
+            model: string;
+            /** Leaves Machine */
+            leaves_machine: boolean;
+        };
+        /** AssistantChatRequest */
+        AssistantChatRequest: {
+            /**
+             * Messages
+             * @description The conversation so far; the last message is the question.
+             */
+            messages: components["schemas"]["AssistantMessage"][];
+        };
+        /** AssistantConfig */
+        AssistantConfig: {
+            /** Configured */
+            configured: boolean;
+            /** Provider */
+            provider: string;
+            /** Base Url */
+            base_url: string;
+            /** Model */
+            model: string;
+            /**
+             * Has Key
+             * @description Whether a key is saved. The key itself is never sent to the page.
+             */
+            has_key: boolean;
+            /** Kind */
+            kind: string;
+            /**
+             * Leaves Machine
+             * @description True when the questions, and the numbers they touch, go to a server outside this
+             *     machine's own network.
+             */
+            leaves_machine: boolean;
+            /** Presets */
+            presets: components["schemas"]["AssistantPreset"][];
+        };
+        /** AssistantConfigRequest */
+        AssistantConfigRequest: {
+            /** Provider */
+            provider: string;
+            /**
+             * Base Url
+             * @description Blank uses the provider's own address.
+             */
+            base_url?: string | null;
+            /** Model */
+            model: string;
+            /**
+             * Api Key
+             * @description Not given keeps the saved key; an empty string clears it.
+             */
+            api_key?: string | null;
+        };
+        /** AssistantMessage */
+        AssistantMessage: {
+            /**
+             * Role
+             * @description `user` or `assistant`.
+             */
+            role: string;
+            /** Content */
+            content: string;
+        };
+        /** AssistantPreset */
+        AssistantPreset: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Kind */
+            kind: string;
+            /** Base Url */
+            base_url: string;
+            /** Needs Key */
+            needs_key: boolean;
+            /** Note */
+            note: string;
+        };
+        /** AssistantToolUse */
+        AssistantToolUse: {
+            /** Tool */
+            tool: string;
+            /** Args */
+            args: {
+                [key: string]: unknown;
+            };
+            /** Error */
+            error?: string | null;
         };
         /**
          * AutoSyncSource
@@ -8776,6 +8909,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanTableSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_assistant_config: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantConfig"];
+                };
+            };
+        };
+    };
+    api_assistant_config_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantConfigRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantConfig"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_assistant_chat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantChatRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantAnswer"];
                 };
             };
             /** @description Validation Error */

@@ -64,6 +64,9 @@ export function SyncAlertBanner() {
 export function AppShell() {
   // Here rather than on Settings: a run that lands while any page is open refreshes it.
   useAutoSync();
+  // A public demo has no assistant: someone else would pay for its questions.
+  const demo = useConfig().data?.demo ?? false;
+  const items = demo ? navItems : [...navItems, { to: "/ask", label: "Ask" }];
 
   return (
     <div className="min-h-svh">
@@ -72,7 +75,7 @@ export function AppShell() {
       <header className="bg-background/85 sticky top-0 z-20 border-b backdrop-blur">
         <div className="mx-auto flex h-14 max-w-[1480px] items-center gap-6 px-[clamp(1.5rem,4vw,3rem)]">
           <nav className="flex items-center gap-1">
-            {navItems.map((item) => (
+            {items.map((item) => (
               <NavLink key={item.to} to={item.to} className={navLinkClass}>
                 {item.label}
               </NavLink>

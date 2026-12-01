@@ -69,6 +69,10 @@ from ..edits import gear as gear_mod
 from ..edits import overrides as ov_mod
 from ..ingest import auto_sync as auto_mod
 from ..ingest import plan_ics as plan_ics_mod
+from ..assistant import chat as chat_mod
+from ..assistant import config as assistant_cfg
+from ..assistant import llm as llm_mod
+from ..assistant import mcp as assistant_mcp
 from ..ingest import plan_table as plan_table_mod
 from ..ingest import plan_upload as plan_upload_mod
 from ..ingest import backfill as backfill_mod
@@ -144,6 +148,10 @@ from .schemas import (
     PlanEditRequest,
     PlanEditResult,
     PlanSteer,
+    AssistantAnswer,
+    AssistantChatRequest,
+    AssistantConfig,
+    AssistantConfigRequest,
     PlanTableCurrent,
     PlanTableRequest,
     PlanTableStopped,
@@ -359,6 +367,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings.ensure_dirs()
 
     job = BackgroundJob()
+    assistant_limit = assistant_cfg.HourlyLimit(60)
     recluster = ReclusterJob()
     # Waits for a manual backfill rather than running alongside it; the manual routes
     # below return 409 while this runs, for the same reason.
@@ -936,6 +945,47 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 return plan_table_mod.apply(st, **_table_args(payload))
             except plan_table_mod.T.PlanTableError as exc:
                 raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    # -- the assistant -------------------------------------------------------
+
+    @app.get("/api/assistant/config", response_model=AssistantConfig)
+    def api_assistant_config() -> dict[str, Any]:
+        return assistant_cfg.public(assistant_cfg.load(settings.token_dir))
+
+    @app.put("/api/assistant/config", response_model=AssistantConfig)
+    def api_assistant_config_save(payload: AssistantConfigRequest = Body(...)) -> dict[str, Any]:
+        if settings.demo:
+            raise HTTPException(403, "A demo has no assistant.")
+        try:
+            saved = assistant_cfg.save(
+                settings.token_dir, provider=payload.provider, base_url=payload.base_url,
+                model=payload.model, api_key=payload.api_key,
+            )
+        except assistant_cfg.ConfigError as exc:
+            raise HTTPException(422, str(exc)) from None
+        return assistant_cfg.public(saved)
+
+    @app.post("/api/assistant/chat", response_model=AssistantAnswer)
+    def api_assistant_chat(payload: AssistantChatRequest = Body(...)) -> dict[str, Any]:
+        # Someone else would pay for a public demo's questions, so it has none.
+        if settings.demo:
+            raise HTTPException(403, "A demo has no assistant.")
+        config = assistant_cfg.load(settings.token_dir)
+        if not config.configured:
+            raise HTTPException(409, "Choose a model and add its key in Settings first.")
+        if not assistant_limit.allow():
+            raise HTTPException(429, "That is a lot of questions in an hour; try again later.")
+        # A read-only connection of its own: the assistant cannot write, by the database's own rule.
+        ro = assistant_mcp.open_readonly(settings)
+        try:
+            out = chat_mod.run(ro, llm_mod.adapter_for(config), payload.messages)
+        except chat_mod.ChatError as exc:
+            raise HTTPException(422, str(exc)) from None
+        except llm_mod.LLMError as exc:
+            raise HTTPException(502, str(exc)) from None
+        finally:
+            ro.close()
+        return {**out, "model": config.model, "leaves_machine": assistant_cfg.leaves_machine(config.base_url)}
 
     @app.get("/api/plan/table", response_model=list[PlanTableCurrent])
     def api_plan_table_current() -> list[dict[str, Any]]:
