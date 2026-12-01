@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { PlanTableSummary } from "@/api/queries/usePlan";
 import {
+  emptyGrid,
+  gridToText,
   layoutBody,
   planDayLabel,
   previewLines,
   sportsPhrase,
+  textToGrid,
   withDay,
 } from "@/features/plan/tableView";
 
@@ -102,5 +105,36 @@ describe("the layout", () => {
 
   it("changes one day and keeps the rest", () => {
     expect(withDay(rows, 6, 5)).toEqual({ "1": 0, "6": 5 });
+  });
+});
+
+describe("the plan as an editable grid", () => {
+  const text = "Week\tMon\tTue\tWed\tThu\tFri\tSat\tSun\n1\tRest\t4.8 km run\tRest\tRest\tRest\tRest\t8 km run\n2\tRest\tRest\tRest\tRest\tRest\tRest\tHalf Marathon\nMenu\tlinks";
+
+  it("reads a pasted table into weeks of seven cells and stops after the last week", () => {
+    const g = textToGrid(text);
+    expect(g).toHaveLength(2);
+    expect(g?.[0]).toEqual(["Rest", "4.8 km run", "Rest", "Rest", "Rest", "Rest", "8 km run"]);
+  });
+
+  it("writes it back as a table the preview reads", () => {
+    const g = (textToGrid(text) ?? []).map((r) => [...r]);
+    g[0] = (g[0] ?? []).map((c, i) => (i === 2 ? "" : c));
+    expect(gridToText(g).split("\n")[1]).toBe("1\tRest\t4.8 km run\tRest\tRest\tRest\tRest\t8 km run");
+    expect(textToGrid(gridToText(g))).toEqual(g.map((r) => r.map((c) => c || "Rest")));
+  });
+
+  it("has no grid for a file with a row per session", () => {
+    expect(textToGrid("week,day,session\n1,Tue,Run 5 km")).toBeNull();
+    expect(textToGrid("date,title\n2026-12-01,Run")).toBeNull();
+  });
+
+  it("starts a blank plan from an empty paste", () => {
+    expect(textToGrid("")).toEqual(emptyGrid(6));
+  });
+
+  it("says how far a swim plan goes", () => {
+    const p = summary({ weekly: [{ week: 1, start: "2026-12-07", run_km: 0, cross_min: 0, swim_m: 2400, sessions: 1 }] });
+    expect(previewLines(p).some((l) => l.text.includes("2400 m"))).toBe(true);
   });
 });

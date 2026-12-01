@@ -3204,6 +3204,7 @@ class PlanTableWeek(_Model):
     start: str
     run_km: float
     cross_min: float
+    swim_m: float = 0
     sessions: int
 
 

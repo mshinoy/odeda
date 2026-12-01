@@ -53,6 +53,8 @@ ACTIVITY_SPORT = {
     "cycling": P.SPORT_RIDE,
     "indoor_cycling": P.SPORT_RIDE,
     "swimming": "swimming",
+    "lap_swimming": "swimming",
+    "open_water_swimming": "swimming",
     # Ingestion stores a lift as `strength_training`. `strength` alone matched nothing
     # real, so every gym session read as missed and as an unplanned extra.
     "strength_training": P.SPORT_GYM,

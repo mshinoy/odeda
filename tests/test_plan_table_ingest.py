@@ -411,3 +411,53 @@ class TestEndpoints:
         assert demo.post("/api/plan/table/preview", json=self.BODY).status_code == 200
         assert demo.post("/api/plan/table", json=self.BODY).status_code == 403
         assert demo.delete("/api/plan/table/1").status_code == 403
+
+
+ROWS = (
+    "week,day,session\n"
+    "1,Tue,Run 5 km\n"
+    "1,Thu,Swim 1500 m\n"
+    "1,Thu,Run 30 min\n"
+    "1,Sat,Bike 60 min then run 20 min\n"
+    "2,Tue,Run 6 km\n"
+)
+
+
+class TestRowsAndBricks:
+    def test_a_swim_in_metres_and_a_brick_are_written_and_judged(self, store):
+        PT.apply(store, ROWS, name="Rows", week1_monday="2026-12-07", today=TODAY, layout={})
+        rows = store.query(
+            "SELECT uid, day, sport, planned_min_m, planned_duration_s FROM plan_sessions "
+            "WHERE plan_id IS NOT NULL ORDER BY day, uid"
+        )
+        uids = [r["uid"] for r in rows]
+        assert len(uids) == len(set(uids)) == 6
+        assert {(r["day"], r["sport"]) for r in rows} >= {
+            ("2026-12-10", "swimming"), ("2026-12-10", "running"),
+            ("2026-12-12", "cycling"), ("2026-12-12", "running"),
+        }
+        activity(store, "s1", "2026-12-10", "lap_swimming", 1400.0, 2100)  # 1400 of 1500 m
+        activity(store, "r1", "2026-12-10", "running", 5000.0, 1800)
+        activity(store, "b1", "2026-12-12", "cycling", 25000.0, 3600)
+        week = judged(store, date(2026, 12, 14))
+        assert week[("2026-12-10", "swimming")].verdict == "short"
+        assert week[("2026-12-10", "running")].verdict == "done"
+        assert week[("2026-12-12", "cycling")].verdict == "done"
+        assert week[("2026-12-12", "running")].verdict == "missed"  # the run off the bike
+
+    def test_the_preview_shows_swim_metres_in_the_week(self, store):
+        out = PT.preview(store, ROWS, name="Rows", week1_monday="2026-12-07", today=TODAY, layout={})
+        assert out["weekly"][0]["swim_m"] == 1500
+        assert "swimming" in out["sports"]
+
+    def test_a_dated_file_keeps_its_days_without_a_race_date(self, store):
+        dated = "date,title\n2026-12-08,Run 5 km\n2026-12-15,Run 6 km\n"
+        out = PT.apply(store, dated, name="Dated", today=TODAY)
+        assert out["first_day"] == "2026-12-08" and out["last_day"] == "2026-12-15"
+
+    def test_a_ride_plan_sets_aside_the_calendars_rides(self, store):
+        calendar(store)
+        PT.apply(store, "week,day,session\n1,Sat,Bike 90 min\n", name="Ride", week1_monday="2026-12-07",
+                 today=TODAY, layout={})
+        activity(store, "ride5", "2026-12-12", "cycling", 30000.0, 5400)
+        assert judged(store, date(2026, 12, 14))[("2026-12-12", "cycling")].verdict == "done"

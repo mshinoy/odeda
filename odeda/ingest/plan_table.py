@@ -221,7 +221,7 @@ def apply(
                 "alt_cross, parse_source, parse_status, plan_id, raw_id) "
                 "VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'plan', 'ok', ?, ?)",
                 (
-                    f"plan:{plan_id}:{s.week}:{s.plan_weekday}", s.day, s.day, c.sport, c.kind,
+                    f"plan:{plan_id}:{s.week}:{s.plan_weekday}" + (f":{s.order}" if s.order else ""), s.day, s.day, c.sport, c.kind,
                     c.min_m, c.max_m, c.duration_s, T.describe(c), c.text,
                     1 if c.optional else 0, 1 if c.alt_cross else 0, plan_id, raw_id,
                 ),
