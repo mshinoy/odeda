@@ -374,3 +374,112 @@ def test_describe():
     assert T.describe(T.parse_cell("40 min cross")) == "Cross 40 min"
     assert T.describe(T.parse_cell("Half Marathon")) == "Race 21.1 km"
     assert T.describe(T.parse_cell("Rest or easy run")) == "Easy run (optional)"
+
+
+class TestSeveralSessionsInADay:
+    @pytest.mark.parametrize("text", ["Swim 1200 m + Run 35 min", "Bike 90 min then run 20 min"])
+    def test_a_cell_can_hold_two_sessions(self, text):
+        parts = T.parse_sessions(text)
+        assert isinstance(parts, list) and len(parts) == 2
+
+    def test_swim_metres_and_ride_minutes(self):
+        swim, ride = T.parse_sessions("Swim 1200 m; Bike 75 min")
+        assert (swim.sport, swim.distance_m) == ("swimming", 1200.0)
+        assert (ride.sport, ride.duration_s) == ("cycling", 4500.0)
+
+    def test_one_unreadable_part_spoils_the_cell(self):
+        assert isinstance(T.parse_sessions("Bike 90 min then something odd"), str)
+
+    def test_a_brick_lands_as_two_sessions_on_one_day(self):
+        text = HEADER + "\n" + _week(1, "Rest", "Rest", "Rest", "Rest", "Rest", "Bike 60 min then run 20 min", "Rest")
+        text += "\n" + _week(2, *["Rest"] * 7)
+        built = T.build(text, name="x", effective_day=date(2026, 1, 1), week1_monday=date(2026, 1, 5), layout={})
+        day = [s for s in built.sessions if s.week == 1]
+        assert sorted(s.cell.sport for s in day) == ["cycling", "running"]
+        assert len({s.day for s in day}) == 1
+        assert sorted(s.order for s in day) == [0, 1]
+
+    def test_two_runs_on_a_day_are_added_with_a_warning(self):
+        text = HEADER + "\n" + _week(1, "5 km run + 3 km run", *["Rest"] * 6)
+        text += "\n" + _week(2, *["Rest"] * 7)
+        built = T.build(text, name="x", effective_day=date(2026, 1, 1), week1_monday=date(2026, 1, 5), layout={})
+        assert [s.cell.distance_m for s in built.sessions] == [8000.0]
+        assert any("added into one" in w for w in built.warnings)
+
+
+class TestRows:
+    ROWS = (
+        "week,day,session\n"
+        "1,Tue,Easy run 5 km\n"
+        "1,Thu,Swim 1500 m\n"
+        "1,Thu,Run 30 min\n"
+        "1,Sun,Bike 2 h\n"
+        "2,Sat,Half Marathon\n"
+    )
+
+    def test_one_row_per_session(self):
+        g = T.read_plan(self.ROWS)
+        assert g.weeks == 2
+        assert g.cells[(1, 1)].min_m == 5000.0
+        assert g.cells[(1, 3)].sport == "swimming" and g.extra[(1, 3)][0].sport == "running"
+        assert g.cells[(1, 6)].duration_s == 7200.0
+
+    def test_a_grid_is_still_a_grid(self):
+        assert T.read_plan(plan_text(3)).weeks == 3
+
+    def test_a_unit_column_gives_the_unit(self):
+        g = T.read_plan("week,day,sport,amount,unit\n1,1,Run,6,km\n1,2,Swim,2000,m\n")
+        assert g.cells[(1, 0)].min_m == 6000.0 and g.cells[(1, 1)].distance_m == 2000.0
+
+    def test_an_amount_without_a_unit_is_unreadable(self):
+        g = T.read_plan("week,day,sport,amount,unit\n1,Mon,Run,6,\n1,Tue,Run,4,km\n")
+        assert len(g.unreadable) == 1 and "unit" in g.unreadable[0].why
+        assert (1, 1) in g.cells
+
+    def test_a_bad_row_is_listed_not_guessed(self):
+        g = T.read_plan("week,day,session\n1,Mon,Run 5 km\nx,Tue,Run 5 km\n1,Wed,see coach\n")
+        assert len(g.unreadable) == 2 and list(g.cells) == [(1, 0)]
+
+    def test_semicolons_and_tabs(self):
+        assert T.read_plan("week;day;session\n1;Mon;Run 5 km\n").cells[(1, 0)].min_m == 5000.0
+        assert T.read_plan("week\tday\tsession\n1\tMon\tRun 5 km\n").cells[(1, 0)].min_m == 5000.0
+
+    DATED = (
+        "Date,Title,Type,Description,PlannedDuration,PlannedDistanceInMeters\n"
+        "2026-12-02,Easy,Run,steady,,8000\n"
+        "2026-12-03,Spin,Bike,zone 2,1.5,\n"
+        "2026-12-10,Race day,Run,Half Marathon,,\n"
+        "12/04/2026,Odd,Run,,,\n"
+    )
+
+    def test_dated_rows_keep_their_own_days(self):
+        g = T.read_plan(self.DATED)
+        assert g.week1_monday == date(2026, 11, 30)
+        assert g.cells[(1, 2)].distance_m == 8000.0       # Wed 2 Dec: a run of 8000 m
+        assert g.cells[(1, 3)].duration_s == 5400.0        # Thu 3 Dec: 1.5 h
+        assert len(g.unreadable) == 1 and "2026-12-01" in g.unreadable[0].why
+
+    def test_a_dated_plan_ignores_the_race_date_and_the_layout_fit(self):
+        built = T.build(self.DATED, name="x", effective_day=date(2026, 12, 1),
+                        race_date=date(2027, 3, 1), baseline=OWNER)
+        assert built.week1_monday == "2026-11-30"
+        assert sorted(s.day for s in built.sessions)[:2] == ["2026-12-02", "2026-12-03"]
+        assert built.layout == {wd: wd for wd in range(7)}
+
+
+class TestPlanCheckCommand:
+    def test_it_reports_and_exits_nonzero_for_unread_cells(self, tmp_path, capsys):
+        from odeda.cli import main
+
+        f = tmp_path / "p.csv"
+        f.write_text("week,day,session\n1,Tue,Run 5 km\n1,Thu,mystery\n", encoding="utf-8")
+        assert main(["plan-check", str(f), "--week1-monday", "2026-12-07"]) == 1
+        out = capsys.readouterr().out
+        assert "NOT READ week 1 Thu" in out and "5.0" in out
+
+    def test_a_clean_file_exits_zero(self, tmp_path, capsys):
+        from odeda.cli import main
+
+        f = tmp_path / "p.csv"
+        f.write_text("week,day,session\n1,Tue,Run 5 km\n", encoding="utf-8")
+        assert main(["plan-check", str(f), "--week1-monday", "2026-12-07"]) == 0

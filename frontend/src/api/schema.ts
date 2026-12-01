@@ -5481,6 +5481,11 @@ export interface components {
             run_km: number;
             /** Cross Min */
             cross_min: number;
+            /**
+             * Swim M
+             * @default 0
+             */
+            swim_m: number;
             /** Sessions */
             sessions: number;
         };

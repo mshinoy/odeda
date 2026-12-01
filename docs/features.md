@@ -107,7 +107,9 @@ cross session. **Everything else is still judged from your calendar**: the gym, 
 on another day. A plan's tune-up races are optional, so skipping one is not a miss, and
 its goal race is the last one. After the plan's last day, or if you stop it, the calendar is
 judged again for every sport. Published plans are other people's work, so none are
-bundled: you bring the table.
+bundled: you bring the table. It can also come as a file with a row per session, a dated
+export, or typed into a grid, and a session can be a ride by time, a swim in metres or a brick:
+see [Bringing a plan in](importing-plans.md).
 
 ## And the rest
 

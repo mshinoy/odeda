@@ -71,6 +71,10 @@ export function previewLines(p: PlanTableSummary): TableLine[] {
       text: `Stops the plan you follow now (${p.replaces.join(", ")}) where this one takes over.`,
     });
   }
+  const swim = Math.max(0, ...p.weekly.map((w) => w.swim_m ?? 0));
+  if (swim > 0) {
+    lines.push({ text: `Swimming is judged by distance: up to ${swim} m in a week.` });
+  }
   for (const w of p.warnings) lines.push({ text: w, warning: true });
   return lines;
 }
@@ -101,4 +105,45 @@ export function withDay(
   myWeekday: number,
 ): Record<string, number> {
   return { ...layoutBody(rows), [String(planWeekday)]: myWeekday };
+}
+
+const SHORT_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/** A blank plan grid: a row per week, seven cells each. */
+export function emptyGrid(weeks: number): string[][] {
+  return Array.from({ length: weeks }, () => Array.from({ length: 7 }, () => ""));
+}
+
+/**
+ * The pasted text as a grid to edit (a row per week, Monday to Sunday), or null when it is
+ * not that shape: a file with one row per session has no grid to show, and is edited as text.
+ */
+export function textToGrid(text: string): string[][] | null {
+  const lines = text.split(/\r?\n/).filter((l) => l.trim() !== "");
+  if (lines.length === 0) return emptyGrid(6);
+  const rows: string[][] = [];
+  for (const line of lines) {
+    const parts = (line.includes("\t") ? line.split("\t") : line.split(",")).map((p) =>
+      p.trim().replace(/^"|"$/g, ""),
+    );
+    const m = /^(?:week\s*)?(\d{1,2})$/i.exec(parts[0] ?? "");
+    if (m === null || Number(m[1]) !== rows.length + 1) {
+      if (rows.length === 0 && /^week$/i.test(parts[0] ?? "")) {
+        const named = parts.slice(1).filter((p) => SHORT_DAYS.includes(p.slice(0, 3)));
+        if (named.length >= 5) continue; // the header row
+        return null; // "week, day, session": one row per session
+      }
+      if (rows.length > 0) break; // what follows the table is not part of it
+      return null;
+    }
+    rows.push(Array.from({ length: 7 }, (_, i) => parts[i + 1] ?? ""));
+  }
+  return rows.length > 0 ? rows : null;
+}
+
+/** The grid back as text the preview reads: tab-separated, with its header row. */
+export function gridToText(rows: readonly (readonly string[])[]): string {
+  const head = ["Week", ...SHORT_DAYS].join("\t");
+  const body = rows.map((cells, i) => [String(i + 1), ...cells.map((c) => c.trim() || "Rest")].join("\t"));
+  return [head, ...body].join("\n");
 }

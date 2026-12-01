@@ -646,6 +646,55 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_plan_check(args: argparse.Namespace) -> int:
+    """Read a plan file the way the app would, and say what it makes of it. Touches nothing:
+    no database, no network. For checking a plan converted from a PDF before it is pasted."""
+    from datetime import date as _date
+
+    from .plan import table as T
+
+    try:
+        text = Path(args.file).read_text(encoding="utf-8-sig")
+    except OSError as exc:
+        print(f"cannot read {args.file}: {exc}", file=sys.stderr)
+        return 2
+    grid_text = text
+    try:
+        week1 = _date.fromisoformat(args.week1_monday) if args.week1_monday else None
+        race = _date.fromisoformat(args.race_date) if args.race_date else None
+        built = T.build(
+            grid_text, name=args.name, effective_day=_date(2000, 1, 1),
+            race_date=race, week1_monday=week1 or (None if race else _date(2000, 1, 3)),
+            layout={wd: wd for wd in range(7)},
+        )
+    except (T.PlanTableError, ValueError) as exc:
+        print(f"not a plan: {exc}", file=sys.stderr)
+        return 1
+    weekly = T.weekly_summary(built)
+    result = {
+        "weeks": built.weeks, "sessions": len(built.sessions), "sports": built.sports,
+        "weekly": weekly, "warnings": built.warnings, "refused": built.refused,
+        "unreadable": [
+            {"week": u.week, "day": T.WEEKDAY_NAMES[u.weekday], "text": u.text, "why": u.why}
+            for u in built.unreadable
+        ],
+    }
+    if args.json:
+        _emit(result, True)
+    else:
+        print(f"{built.weeks} weeks, {len(built.sessions)} sessions ({', '.join(built.sports)})")
+        print(f"  {'week':<6}{'run km':>8}{'cross min':>11}{'swim m':>8}")
+        for w in weekly:
+            print(f"  {w['week']:<6}{w['run_km']:>8}{w['cross_min']:>11}{w['swim_m']:>8}")
+        for w in built.warnings:
+            print(f"  note: {w}")
+        for u in result["unreadable"]:
+            print(f"  NOT READ week {u['week']} {u['day']}: {u['text']!r} ({u['why']})")
+        if built.refused:
+            print(f"  REFUSED: {built.refused}")
+    return 1 if built.refused or built.unreadable else 0
+
+
 # ---------------------------------------------------------------------------
 # Parser
 # ---------------------------------------------------------------------------
@@ -689,6 +738,13 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--no-activities", action="store_true")
     sp.add_argument("--no-best-efforts", action="store_true")
     sp.add_argument("--quiet", action="store_true")
+
+    sp = add("plan-check", cmd_plan_check,
+             "read a plan file (a table, or one row per session) and say what it makes of it")
+    sp.add_argument("file", help="the plan as text or CSV")
+    sp.add_argument("--name", default="Plan check")
+    sp.add_argument("--race-date", help="ISO date of the plan's last day; counts the weeks back from it")
+    sp.add_argument("--week1-monday", help="ISO date of the Monday week 1 starts on")
 
     add("renormalize", cmd_renormalize,
         "re-parse everything already archived in raw_documents (no network)")

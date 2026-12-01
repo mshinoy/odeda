@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   useFollowPlanTable,
   usePlanTableCurrent,
@@ -10,7 +10,15 @@ import { NativeSelect } from "@/components/NativeSelect";
 import { SectionCard } from "@/components/SectionCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { planDayLabel, previewLines, WEEKDAYS, withDay } from "@/features/plan/tableView";
+import {
+  emptyGrid,
+  gridToText,
+  planDayLabel,
+  previewLines,
+  textToGrid,
+  WEEKDAYS,
+  withDay,
+} from "@/features/plan/tableView";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +42,30 @@ export function FollowPlanCard() {
   const [day, setDay] = useState("");
   const [preview, setPreview] = useState<PlanTableSummary | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // The table can be typed in cells instead of pasted; the text stays the one source.
+  const [grid, setGrid] = useState<string[][] | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const changeText = (next: string) => {
+    setText(next);
+    setPreview(null);
+  };
+  const editGrid = (next: string[][]) => {
+    setGrid(next);
+    changeText(gridToText(next));
+  };
+  const openFile = (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 400_000) {
+      setProblem("That file is too big to be a training plan.");
+      return;
+    }
+    setProblem(null);
+    void file.text().then((t) => {
+      setGrid(null);
+      changeText(t);
+    });
+  };
 
   const args = (layout: Record<string, number> | null) => ({
     text,
@@ -116,20 +148,112 @@ export function FollowPlanCard() {
           Distances need a unit (<code>4.8 km</code>, <code>3 mi</code>). Earlier weeks keep what
           they were judged against, and nothing is deleted.
         </p>
-        <textarea
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setPreview(null);
-          }}
-          rows={6}
-          spellCheck={false}
-          placeholder={
-            "Week\tMon\tTue\tWed\tThu\tFri\tSat\tSun\n1\tRest\t4.8 km run\t3.2 km run or cross\t..."
-          }
-          aria-label="The plan's table"
-          className="border-input bg-background w-full rounded-lg border p-3 font-mono text-xs"
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".csv,.tsv,.txt,text/csv,text/plain"
+            className="hidden"
+            aria-label="Choose a plan file"
+            onChange={(e) => {
+              openFile(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <Button size="sm" variant="outline" onClick={() => fileInput.current?.click()}>
+            Choose a file…
+          </Button>
+          {grid === null ? (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={textToGrid(text) === null}
+              onClick={() => setGrid(textToGrid(text))}
+            >
+              Edit as a table
+            </Button>
+          ) : (
+            <Button size="sm" variant="outline" onClick={() => setGrid(null)}>
+              Back to text
+            </Button>
+          )}
+          <span className="text-muted-foreground text-xs">
+            A table (a row per week), or a file with a row per session: <code>week,day,session</code>{" "}
+            or dated rows from a training site.
+          </span>
+        </div>
+        {grid === null ? (
+          <textarea
+            value={text}
+            onChange={(e) => changeText(e.target.value)}
+            rows={6}
+            spellCheck={false}
+            placeholder={
+              "Week\tMon\tTue\tWed\tThu\tFri\tSat\tSun\n1\tRest\t4.8 km run\t3.2 km run or cross\t..."
+            }
+            aria-label="The plan's table"
+            className="border-input bg-background w-full rounded-lg border p-3 font-mono text-xs"
+          />
+        ) : (
+          <div className="flex flex-col gap-2">
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-xs">
+                <thead>
+                  <tr>
+                    <th className="text-muted-foreground px-1 text-left font-normal">Week</th>
+                    {WEEKDAYS.map((d) => (
+                      <th key={d} className="text-muted-foreground px-1 text-left font-normal">
+                        {d.slice(0, 3)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {grid.map((week, wi) => (
+                    <tr key={wi}>
+                      <td className="text-muted-foreground px-1">{wi + 1}</td>
+                      {week.map((cell, di) => (
+                        <td key={di} className="p-0.5">
+                          <Input
+                            value={cell}
+                            placeholder="Rest"
+                            aria-label={`Week ${wi + 1}, ${WEEKDAYS[di]}`}
+                            onChange={(e) =>
+                              editGrid(
+                                grid.map((r, i) =>
+                                  i === wi ? r.map((c, j) => (j === di ? e.target.value : c)) : r,
+                                ),
+                              )
+                            }
+                            className="h-8 w-28 text-xs"
+                          />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={grid.length >= 60}
+                onClick={() => editGrid([...grid, ...emptyGrid(1)])}
+              >
+                Add a week
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={grid.length <= 1}
+                onClick={() => editGrid(grid.slice(0, -1))}
+              >
+                Remove the last week
+              </Button>
+            </div>
+          </div>
+        )}
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-xs">
             <span className="text-muted-foreground">Name</span>
