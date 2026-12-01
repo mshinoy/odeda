@@ -646,6 +646,22 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_mcp(args: argparse.Namespace) -> int:
+    """Serve the assistant's read-only functions over a pipe, for an AI app to call (MCP)."""
+    from .assistant import mcp
+
+    try:
+        store = mcp.open_readonly()
+    except Exception as exc:  # no database yet, or a path that is not one
+        print(f"cannot open the database read-only: {exc}", file=sys.stderr)
+        return 2
+    try:
+        mcp.serve(store)
+    finally:
+        store.close()
+    return 0
+
+
 def cmd_plan_check(args: argparse.Namespace) -> int:
     """Read a plan file the way the app would, and say what it makes of it. Touches nothing:
     no database, no network. For checking a plan converted from a PDF before it is pasted."""
@@ -738,6 +754,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--no-activities", action="store_true")
     sp.add_argument("--no-best-efforts", action="store_true")
     sp.add_argument("--quiet", action="store_true")
+
+    add("mcp", cmd_mcp, "serve the assistant's read-only data functions over a pipe (MCP)")
 
     sp = add("plan-check", cmd_plan_check,
              "read a plan file (a table, or one row per session) and say what it makes of it")

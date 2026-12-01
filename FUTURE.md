@@ -38,7 +38,7 @@ building it. When one is started, move it into `PLAN.md` as tasks and leave a po
 | 20 | A live demo | built: odeda.run, with the read-only demo mode (T122 to T128) |
 | 21 | Writing edits back to a calendar | not built; decided to stay in the app (D32) |
 | 22 | Google Maps as a basemap | tried and removed; do not re-suggest |
-| 23 | Ask your data | not built; needs a go-ahead and a first step |
+| 23 | Ask your data | started: the functions (T145) and the MCP server for Claude (T146) are built; the in-app chat and plan drafting come next |
 | 24 | Bring your own plan, any sport | mostly: a table, a row-per-session file, a dated file or a typed grid; runs, rides by time, swims in metres, bricks. Several plans at once when their sports differ. Left: load targets, a PDF upload |
 | 25 | Weight against calories | shelved until there is a daily food intake |
 
@@ -630,6 +630,18 @@ Odeda that reads the same numbers the pages show would answer them without copyi
   the machine; with a local one nothing does. Settings says which is in use. Keys are never
   logged or sent to the page.
 * **The public demo** gets no assistant, or a rate-limited one, because someone else pays for it.
+
+**Decided with the owner (2026-12-01).** Four things it must do: (1) go through all the data and
+say what it finds; (2) answer "why": a 5K that was 35 minutes and is now 45 (effort, weight, volume,
+heat, rest?); (3) say what to improve in the run, the bike or the swim; (4) draft a marathon plan
+for the owner that imports into their plan. **Order of building:** the functions as a plain
+library (T145, built), then an MCP server so Claude can use them with no key in Odeda (T146), then
+the chat page inside Odeda for anyone running it (T147), then plan drafting (T148). The in-app
+chat speaks the OpenAI-style API (OpenAI, Gemini's compatible endpoint, OpenRouter, Ollama) and
+Anthropic's. A chat-app subscription is not an API key. Whether ChatGPT and Gemini can use an MCP
+server on the owner's own machine differs by product and is to be tested, not promised. Plan
+drafting changes a limit: Odeda will draft a plan from the owner's history for them to review, and
+still never coaches.
 
 **Honest limit.** A small local model will be weaker at picking the right tool and at
 explaining a cause. "Why am I slower" is a hypothesis from the data, never a diagnosis.
