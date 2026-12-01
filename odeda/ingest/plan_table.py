@@ -36,6 +36,27 @@ class PlanTableApplyError(T.PlanTableError):
     """The plan cannot be applied. The message is for the owner."""
 
 
+#: Sports that compete for the same sessions. A plan replaces the one it competes with; a plan
+#: for a sport the other does not touch (a strength plan beside a run plan) runs beside it.
+_FAMILY = {
+    T.SPORT_RUN: "run", T.SPORT_CROSS: "endurance", T.SPORT_RIDE: "endurance",
+    T.SPORT_SWIM: "endurance", T.SPORT_WALK: "endurance", T.SPORT_GYM: "strength",
+}
+
+
+def _families(sports) -> set[str]:
+    return {_FAMILY.get(s, s) for s in sports}
+
+
+def _competing(store, sports) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """The plans followed now, split into those the new plan replaces and those it runs beside."""
+    mine = _families(sports)
+    replaced, beside = [], []
+    for old in plan_mod.active_plans(store):
+        (replaced if _families(old["sports"]) & mine else beside).append(old)
+    return replaced, beside
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0, tzinfo=None).isoformat() + "Z"
 
@@ -135,7 +156,8 @@ def _describe(store, built: T.Built, today: date) -> dict[str, Any]:
         if r.get("plan_id") is None and not r.get("own") and r.get("sport") in sports
     ]
     calendar_race = plan_mod.goal_race(store, today)
-    previous = [p["name"] for p in plan_mod.active_plans(store)]
+    replaced, beside = _competing(store, built.sports)
+    previous = [p["name"] for p in replaced]
     race_differs = bool(
         built.goal and calendar_race and calendar_race["date"] != built.goal["date"]
         and calendar_race["date"] >= built.effective_day
@@ -166,6 +188,7 @@ def _describe(store, built: T.Built, today: date) -> dict[str, Any]:
         "refused": built.refused,
         "calendar_set_aside": len(window),
         "replaces": previous,
+        "alongside": [p["name"] for p in beside],
         "peak_run_km": max((w["run_km"] for w in weekly), default=0.0),
     }
 
@@ -187,8 +210,9 @@ def apply(
     now = _now()
     effective = built.effective_day
     with store.tx():
-        # A plan already being followed stops where this one takes over.
-        for old in plan_mod.active_plans(store):
+        # A plan for the same sports stops where this one takes over; one for other sports
+        # (a strength plan beside a run plan) goes on.
+        for old in _competing(store, built.sports)[0]:
             store.conn.execute(
                 "UPDATE plan_sessions SET withdrawn_at = ? WHERE plan_id = ? "
                 "AND withdrawn_at IS NULL AND day >= ?",
@@ -252,23 +276,23 @@ def stop(store, plan_id: int, today: date | None = None) -> dict[str, Any]:
     return {"status": "stopped", "plan_id": plan_id}
 
 
-def current(store, today: date | None = None) -> dict[str, Any] | None:
-    """The plan being followed, with where it stands; None when there is none."""
+def current(store, today: date | None = None) -> list[dict[str, Any]]:
+    """The plans being followed, oldest first, each with where it stands; empty with none."""
     today = today or date.today()
-    plans = plan_mod.active_plans(store)
-    if not plans:
-        return None
-    p = plans[-1]
-    behind = (today - date.fromisoformat(p["week1_monday"])).days // 7
-    return {
-        "id": p["id"],
-        "name": p["name"],
-        "weeks": p["weeks"],
-        "week": min(max(behind + 1, 0), p["weeks"]),
-        "start_day": p["start_day"],
-        "end_day": p["end_day"],
-        "goal_day": p["goal_day"],
-        "goal_name": p["goal_name"],
-        "sports": p["sports"],
-        "layout": {T.WEEKDAY_NAMES[int(k)]: T.WEEKDAY_NAMES[v] for k, v in json.loads(p["layout"]).items()},
-    }
+    out = []
+    for p in plan_mod.active_plans(store):
+        behind = (today - date.fromisoformat(p["week1_monday"])).days // 7
+        out.append({
+            "id": p["id"],
+            "name": p["name"],
+            "weeks": p["weeks"],
+            "week": min(max(behind + 1, 0), p["weeks"]),
+            "start_day": p["start_day"],
+            "end_day": p["end_day"],
+            "goal_day": p["goal_day"],
+            "goal_name": p["goal_name"],
+            "sports": p["sports"],
+            "layout": {T.WEEKDAY_NAMES[int(k)]: T.WEEKDAY_NAMES[v]
+                       for k, v in json.loads(p["layout"]).items()},
+        })
+    return out

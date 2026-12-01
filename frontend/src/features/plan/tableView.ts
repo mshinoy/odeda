@@ -71,6 +71,9 @@ export function previewLines(p: PlanTableSummary): TableLine[] {
       text: `Stops the plan you follow now (${p.replaces.join(", ")}) where this one takes over.`,
     });
   }
+  if (p.alongside.length > 0) {
+    lines.push({ text: `Runs beside ${p.alongside.join(", ")}, which it does not compete with.` });
+  }
   const swim = Math.max(0, ...p.weekly.map((w) => w.swim_m ?? 0));
   if (swim > 0) {
     lines.push({ text: `Swimming is judged by distance: up to ${swim} m in a week.` });

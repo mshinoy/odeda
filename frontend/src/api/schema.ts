@@ -5452,9 +5452,15 @@ export interface components {
             calendar_set_aside: number;
             /**
              * Replaces
-             * @description Plans already being followed, which would stop where this one takes over.
+             * @description Plans already being followed for the same sports, which would stop where this one takes over.
              */
             replaces: string[];
+            /**
+             * Alongside
+             * @description Plans for other sports that go on beside this one.
+             * @default []
+             */
+            alongside: string[];
             /** Peak Run Km */
             peak_run_km: number;
             /** Plan Id */
@@ -8745,7 +8751,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PlanTableCurrent"] | null;
+                    "application/json": components["schemas"]["PlanTableCurrent"][];
                 };
             };
         };

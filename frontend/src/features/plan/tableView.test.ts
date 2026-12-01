@@ -35,6 +35,7 @@ function summary(over: Partial<PlanTableSummary> = {}): PlanTableSummary {
     refused: null,
     calendar_set_aside: 27,
     replaces: [],
+    alongside: [],
     peak_run_km: 37.1,
     plan_id: null,
     ...over,
@@ -136,5 +137,12 @@ describe("the plan as an editable grid", () => {
   it("says how far a swim plan goes", () => {
     const p = summary({ weekly: [{ week: 1, start: "2026-12-07", run_km: 0, cross_min: 0, swim_m: 2400, sessions: 1 }] });
     expect(previewLines(p).some((l) => l.text.includes("2400 m"))).toBe(true);
+  });
+});
+
+describe("a plan beside another", () => {
+  it("says what it runs beside", () => {
+    const text = previewLines(summary({ alongside: ["Higdon"] })).map((l) => l.text);
+    expect(text.some((t) => t.includes("beside Higdon"))).toBe(true);
   });
 });

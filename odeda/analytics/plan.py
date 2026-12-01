@@ -698,13 +698,23 @@ def named_plan(store, today: date) -> dict[str, Any] | None:
 
 
 def followed_plan(store, today: date) -> dict[str, Any] | None:
-    """The plan the owner follows from a table, and which of its weeks this is."""
-    for plan in active_plans(store):
-        if plan["start_day"] <= today.isoformat() <= plan["end_day"]:
-            behind = (today - date.fromisoformat(plan["week1_monday"])).days // 7
-            # Taken over before its first week begins (the weeks before are the calendar's).
-            return {"name": plan["name"], "week": max(behind + 1, 1), "weeks": plan["weeks"]}
-    return None
+    """The plan(s) the owner follows from a table, and which week this is.
+
+    With several on at once the name joins them, and the week is the one of the plan that
+    names the goal race (else the first)."""
+    on = [
+        p for p in active_plans(store) if p["start_day"] <= today.isoformat() <= p["end_day"]
+    ]
+    if not on:
+        return None
+    lead = next((p for p in on if p["goal_day"]), on[0])
+    behind = (today - date.fromisoformat(lead["week1_monday"])).days // 7
+    # Taken over before its first week begins (the weeks before are the calendar's).
+    return {
+        "name": " + ".join(p["name"] for p in on),
+        "week": max(behind + 1, 1),
+        "weeks": lead["weeks"],
+    }
 
 
 def active_plan(store, today: date, source: Mapping[str, Any] | None) -> dict[str, Any] | None:

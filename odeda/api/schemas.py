@@ -3257,7 +3257,9 @@ class PlanTableSummary(_Model):
     calendar_set_aside: int
     """Calendar sessions of the plan's sports that stop being judged while it is followed."""
     replaces: list[str]
-    """Plans already being followed, which would stop where this one takes over."""
+    """Plans already being followed for the same sports, which would stop where this one takes over."""
+    alongside: list[str] = []
+    """Plans for other sports that go on beside this one."""
     peak_run_km: float
     plan_id: int | None = None
 

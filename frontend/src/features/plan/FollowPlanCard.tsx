@@ -15,6 +15,7 @@ import {
   gridToText,
   planDayLabel,
   previewLines,
+  sportsPhrase,
   textToGrid,
   WEEKDAYS,
   withDay,
@@ -103,7 +104,7 @@ export function FollowPlanCard() {
     );
   };
 
-  const plan = current.data ?? null;
+  const plans = current.data ?? [];
   const lines = preview ? previewLines(preview) : [];
 
   return (
@@ -111,15 +112,16 @@ export function FollowPlanCard() {
       title="Follow a plan"
       question="Follow Hal Higdon's, or any plan, with your own week fitted around it."
     >
-      {plan && (
-        <div className="bg-muted/50 flex flex-col gap-2 rounded-xl border p-4 text-sm">
+      {plans.map((plan) => (
+        <div key={plan.id} className="bg-muted/50 flex flex-col gap-2 rounded-xl border p-4 text-sm">
           <span className="font-medium">
             {plan.name} · week {plan.week} of {plan.weeks}
           </span>
           <span className="text-muted-foreground">
             From {formatDate(plan.start_day)} to {formatDate(plan.end_day)}
-            {plan.goal_day ? `, goal race ${formatDate(plan.goal_day)}` : ""}. It is the main focus;
-            your calendar still judges what the plan does not cover, and takes over again after it.
+            {plan.goal_day ? `, goal race ${formatDate(plan.goal_day)}` : ""}. It is the main focus
+            for {sportsPhrase(plan.sports)}; your calendar still judges what it does not cover, and
+            takes over again after it.
           </span>
           <span className="text-muted-foreground">
             Your days:{" "}
@@ -136,14 +138,14 @@ export function FollowPlanCard() {
           >
             Stop following it
           </Button>
-          {stopping.error && <p className="text-destructive">{stopping.error.message}</p>}
         </div>
-      )}
+      ))}
+      {stopping.error && <p className="text-destructive text-sm">{stopping.error.message}</p>}
 
       <div className="flex flex-col gap-3">
         <p className="text-muted-foreground text-sm">
-          {plan
-            ? "Paste another plan to replace it from a day you choose."
+          {plans.length > 0
+            ? "Paste another plan: one for the same sports replaces the one above from a day you choose, one for other sports runs beside it."
             : "Paste the plan's table: a row per week, the week number then Monday to Sunday. Anything after the last week is ignored."}{" "}
           Distances need a unit (<code>4.8 km</code>, <code>3 mi</code>). Earlier weeks keep what
           they were judged against, and nothing is deleted.

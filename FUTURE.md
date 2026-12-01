@@ -39,7 +39,7 @@ building it. When one is started, move it into `PLAN.md` as tasks and leave a po
 | 21 | Writing edits back to a calendar | not built; decided to stay in the app (D32) |
 | 22 | Google Maps as a basemap | tried and removed; do not re-suggest |
 | 23 | Ask your data | not built; needs a go-ahead and a first step |
-| 24 | Bring your own plan, any sport | mostly: a table, a row-per-session file, a dated file or a typed grid; runs, rides by time, swims in metres, bricks. Left: several plans side by side, load targets, a PDF upload |
+| 24 | Bring your own plan, any sport | mostly: a table, a row-per-session file, a dated file or a typed grid; runs, rides by time, swims in metres, bricks. Several plans at once when their sports differ. Left: load targets, a PDF upload |
 | 25 | Weight against calories | shelved until there is a daily food intake |
 
 ---
