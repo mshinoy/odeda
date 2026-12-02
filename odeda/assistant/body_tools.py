@@ -15,6 +15,7 @@ from typing import Any, Mapping
 from ..analytics import aggregate as agg_mod
 from ..analytics import body as body_mod
 from ..analytics import forecast as forecast_mod
+from ..analytics import garmin_view as garmin_view_mod
 from ..analytics import plan as plan_mod
 from ..analytics import readiness as readiness_mod
 from ..analytics import routes as routes_mod
@@ -210,6 +211,29 @@ def habits(store, args: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def garmin_scores(store, args: Mapping[str, Any]) -> dict[str, Any]:
+    """What Garmin's own scores say, next to Odeda's: race predictions, readiness and its factors, load balance."""
+    v = garmin_view_mod.garmin_view(store)
+    if not v["has_data"]:
+        return {"source": "Garmin's own scores", "has_data": False,
+                "note": "No Garmin scores are stored yet: press Sync (the scores step fetches them)."}
+    races = [{**r, "garmin": _clock(r["garmin_s"]), "garmin_first": _clock(r["garmin_first_s"]),
+              "your_best": None if r["your_best_s"] is None else _clock(r["your_best_s"])}
+             for r in v["races"]]
+    proj = v["odeda_projection"]
+    return {
+        "source": "Garmin's own scores (garmin_scores table)", "since": v["first_day"],
+        "race_predictions": races,
+        "odeda_projection": None if not proj else {**proj, "time": _clock(proj["seconds"])},
+        "readiness": {"garmin": v["readiness"], "odeda": v["odeda_readiness"]},
+        "load_balance": v["load_balance"], "latest_readings": v["latest"],
+        "note": ("These are Garmin's numbers, not Odeda's. Garmin's race predictions come from its VO2max "
+                 "estimate and can be far faster than a runner's actual best efforts (compare 'your_best'); "
+                 "Odeda's projection comes from real efforts. Report both and say they disagree when they do. "
+                 "Times are h:mm:ss; load figures are on Garmin's scale; recovery time is in minutes."),
+    }
+
+
 _OPT_SPORT = _SPORT
 TOOLS: tuple[Tool, ...] = (
     Tool("recovery_detail",
@@ -240,6 +264,12 @@ TOOLS: tuple[Tool, ...] = (
          "Routes the athlete repeats, with attempts, first and last day, best and average time. With a "
          "route_id, every attempt in date order (to see whether a loop is getting faster).",
          _schema({"sport": _OPT_SPORT, "route_id": {"type": "integer", "minimum": 1}}), routes_summary),
+    Tool("garmin_scores",
+         "Garmin's own numbers next to Odeda's: its race predictions (5k to marathon, with how they moved "
+         "and the athlete's best efforts), its training readiness with the factors, its load balance "
+         "against target ranges, endurance score, running threshold power, heat acclimation, fitness age. "
+         "Use when asked what Garmin says, or to compare Garmin's view with Odeda's.",
+         _schema({}), garmin_scores),
     Tool("habits",
          "When the athlete trains (by weekday, hour and month) and consistency: streaks, active share of "
          "days, the biggest week.",

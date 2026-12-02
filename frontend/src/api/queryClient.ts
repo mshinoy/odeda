@@ -61,6 +61,8 @@ export const queryKeys = {
   /** What is left to do on a new install; Today reads it while there is no data. */
   setup: ["setup"] as const,
   load: ["load"] as const,
+  /** Garmin's own scores beside Odeda's. */
+  garminScores: ["garmin-scores"] as const,
   performance: ["performance"] as const,
   /** Totals, periods, distributions, patterns, streaks and records in one payload. */
   aggregateAll: ["aggregate"] as const,

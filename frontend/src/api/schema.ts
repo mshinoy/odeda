@@ -455,6 +455,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/garmin-scores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Api Garmin Scores
+         * @description Garmin's own scores next to Odeda's: readiness, race predictions, load balance.
+         */
+        get: operations["api_garmin_scores"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/performance": {
         parameters: {
             query?: never;
@@ -4000,6 +4020,78 @@ export interface components {
             /** Expires In S */
             expires_in_s: number;
         };
+        /** GarminRace */
+        GarminRace: {
+            /** Label */
+            label: string;
+            /** Distance M */
+            distance_m: number;
+            /** Garmin S */
+            garmin_s: number;
+            /** Garmin Day */
+            garmin_day: string;
+            /** Garmin First S */
+            garmin_first_s: number;
+            /**
+             * Garmin First Day
+             * @description Garmin's first prediction we hold, to show how it moved.
+             */
+            garmin_first_day: string;
+            /**
+             * Your Best S
+             * @description Your best effort at this distance in the last year, from the activities.
+             */
+            your_best_s: number | null;
+            /** Your Best Day */
+            your_best_day: string | null;
+        };
+        /** GarminReading */
+        GarminReading: {
+            /** Value */
+            value: number | string;
+            /**
+             * Day
+             * @description The day Garmin gave it: scores are not all given every day.
+             */
+            day: string;
+        };
+        /**
+         * GarminScoresView
+         * @description `GET /api/garmin-scores`: what Garmin says about the athlete, next to what Odeda says.
+         */
+        GarminScoresView: {
+            /** Has Data */
+            has_data: boolean;
+            /** First Day */
+            first_day: string | null;
+            /**
+             * Latest
+             * @description Each single reading by column name, with its day: endurance_score, ftp_run_w, lthr_bpm,
+             *     heat_accl_pct, fitness_age, impact_load, tolerance_load, acwr, balance_feedback...
+             */
+            latest: {
+                [key: string]: components["schemas"]["GarminReading"];
+            };
+            /**
+             * Readiness
+             * @description The newest day with Garmin's readiness factors (level, feedback, recovery time in
+             *     minutes, and the percent each factor weighs); includes `day`.
+             */
+            readiness: {
+                [key: string]: number | string | null;
+            } | null;
+            /**
+             * Load Balance
+             * @description Monthly load against Garmin's target range for aerobic low, aerobic high and anaerobic.
+             */
+            load_balance: {
+                [key: string]: number | string | null;
+            } | null;
+            /** Races */
+            races: components["schemas"]["GarminRace"][];
+            odeda_projection: components["schemas"]["OdedaProjection"] | null;
+            odeda_readiness: components["schemas"]["OdedaReadiness"] | null;
+        };
         /**
          * GarminSigninUrl
          * @description The Garmin page a real browser has to open (D44).
@@ -4905,6 +4997,29 @@ export interface components {
             km_delta_pct: number | null;
             /** Trimp Delta Pct */
             trimp_delta_pct: number | null;
+        };
+        /** OdedaProjection */
+        OdedaProjection: {
+            /**
+             * Distance M
+             * @description The race distance the projection is to; null with no race in the calendar.
+             */
+            distance_m: number | null;
+            /** Seconds */
+            seconds: number;
+            /** From Label */
+            from_label: string;
+            /** From Day */
+            from_day: string;
+        };
+        /** OdedaReadiness */
+        OdedaReadiness: {
+            /** Day */
+            day: string | null;
+            /** Score */
+            score: number | null;
+            /** Band */
+            band: string | null;
         };
         /**
          * Override
@@ -7331,7 +7446,7 @@ export interface components {
              * Phases
              * @description Phases to run; null or empty means all of them.
              */
-            phases?: ("activities" | "details" | "laps" | "wellness" | "derive")[] | null;
+            phases?: ("activities" | "details" | "laps" | "scores" | "wellness" | "derive")[] | null;
             /**
              * Detail Limit
              * @description Cap on activity streams fetched this run; null or 0 means no cap.
@@ -7346,7 +7461,7 @@ export interface components {
              */
             status: "started";
             /** Phases */
-            phases: ("activities" | "details" | "laps" | "wellness" | "derive")[];
+            phases: ("activities" | "details" | "laps" | "scores" | "wellness" | "derive")[];
         };
         /**
          * SyncStatus
@@ -7369,7 +7484,7 @@ export interface components {
              * @description The phase last checkpointed. "starting" before the first phase begins; ""
              *     when a run failed before reaching any phase; null before any run.
              */
-            phase: ("activities" | "details" | "laps" | "wellness" | "derive") | ("starting" | "") | null;
+            phase: ("activities" | "details" | "laps" | "scores" | "wellness" | "derive") | ("starting" | "") | null;
             /** Done */
             done: number;
             /**
@@ -7400,7 +7515,7 @@ export interface components {
              * Phases
              * @description Every phase a full run goes through, in order.
              */
-            phases: ("activities" | "details" | "laps" | "wellness" | "derive")[];
+            phases: ("activities" | "details" | "laps" | "scores" | "wellness" | "derive")[];
             /**
              * Thread Running
              * @description Whether this server process's worker thread is alive.
@@ -8640,6 +8755,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_garmin_scores: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GarminScoresView"];
                 };
             };
         };

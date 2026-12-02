@@ -33,6 +33,7 @@ from typing import Any, Callable, Sequence
 
 from . import connect as connect_mod
 from . import details as details_mod
+from . import garmin_scores as scores_mod
 from . import laps as laps_mod
 from . import running as running_mod
 from . import runwalk as runwalk_mod
@@ -49,7 +50,7 @@ PHASE_PAUSE_S = 2.0
 #: endpoints back past this is guaranteed-empty request volume.
 EARLIEST_PLAUSIBLE = date(2008, 1, 1)
 
-PHASES = ("activities", "details", "laps", "wellness", "derive")
+PHASES = ("activities", "details", "laps", "scores", "wellness", "derive")
 
 
 class Cancelled(RuntimeError):
@@ -441,7 +442,8 @@ def derive(store, progress: Progress) -> dict[str, Any]:
     # Running power and dynamics the archive holds but the tables do not yet (a watch that
     # records them arrived after the streams were stored). Local, and a no-op when current.
     rebuilt = running_mod.reparse(store)
-    return {"best_efforts": efforts, **clustered, "running": rebuilt}
+    kept = scores_mod.from_archive(store)
+    return {"best_efforts": efforts, **clustered, "running": rebuilt, "garmin_scores": kept}
 
 
 # ---------------------------------------------------------------------------
@@ -472,7 +474,7 @@ def run(
 
     out: dict[str, Any] = {"phases": {}}
     try:
-        if user is None and ("wellness" in phases):
+        if user is None and ("wellness" in phases or "scores" in phases):
             user = connect_mod.resume(settings.token_dir)
 
         if "activities" in phases:
@@ -491,6 +493,12 @@ def run(
             out["phases"]["laps"] = backfill_laps(
                 store, fetcher, progress, detail_limit, should_stop=should_stop
             )
+            time.sleep(PHASE_PAUSE_S)
+
+        if "scores" in phases:
+            progress.start("scores", 1, "Garmin's own scores")
+            out["phases"]["scores"] = scores_mod.refresh(store, fetcher, user or "", end)
+            progress.step(1, "Garmin's scores")
             time.sleep(PHASE_PAUSE_S)
 
         if "wellness" in phases:

@@ -1268,7 +1268,7 @@ FormLabel = Literal[
 ]
 
 #: `backfill.PHASES`, in run order.
-SyncPhase = Literal["activities", "details", "laps", "wellness", "derive"]
+SyncPhase = Literal["activities", "details", "laps", "scores", "wellness", "derive"]
 
 #: `sync_status.state`, as written by `ingest/backfill.py` ("idle" before any run).
 SyncState = Literal["idle", "running", "done", "cancelled", "error"]
@@ -3452,3 +3452,54 @@ class AssistantAnswer(_Model):
     tools_used: list[AssistantToolUse]
     model: str
     leaves_machine: bool
+
+
+class GarminReading(_Model):
+    value: float | str
+    day: str
+    """The day Garmin gave it: scores are not all given every day."""
+
+
+class GarminRace(_Model):
+    label: str
+    distance_m: float
+    garmin_s: float
+    garmin_day: str
+    garmin_first_s: float
+    garmin_first_day: str
+    """Garmin's first prediction we hold, to show how it moved."""
+    your_best_s: float | None
+    """Your best effort at this distance in the last year, from the activities."""
+    your_best_day: str | None
+
+
+class OdedaProjection(_Model):
+    distance_m: float | None
+    """The race distance the projection is to; null with no race in the calendar."""
+    seconds: float
+    from_label: str
+    from_day: str
+
+
+class OdedaReadiness(_Model):
+    day: str | None
+    score: float | None
+    band: str | None
+
+
+class GarminScoresView(_Model):
+    """`GET /api/garmin-scores`: what Garmin says about the athlete, next to what Odeda says."""
+
+    has_data: bool
+    first_day: str | None
+    latest: dict[str, GarminReading]
+    """Each single reading by column name, with its day: endurance_score, ftp_run_w, lthr_bpm,
+    heat_accl_pct, fitness_age, impact_load, tolerance_load, acwr, balance_feedback..."""
+    readiness: dict[str, float | str | None] | None
+    """The newest day with Garmin's readiness factors (level, feedback, recovery time in
+    minutes, and the percent each factor weighs); includes `day`."""
+    load_balance: dict[str, float | str | None] | None
+    """Monthly load against Garmin's target range for aerobic low, aerobic high and anaerobic."""
+    races: list[GarminRace]
+    odeda_projection: OdedaProjection | None
+    odeda_readiness: OdedaReadiness | None

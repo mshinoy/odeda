@@ -23,6 +23,7 @@ window. For a multi-year account that is thousands of requests, so it:
   workout it ran and its time in heart-rate zones. Those are what let the activity page and
   the assistant judge an interval session, and the finish message says how many activities
   still lack them if some request failed;
+* has a **scores step**: Garmin's own race predictions (a year of daily history in one request), endurance score, running tolerance, fitness age, heat acclimation and thresholds, kept in `garmin_scores` apart from Odeda's own numbers;
 * is safely re-runnable — archived payloads dedupe on content hash.
 
 `backfill --estimate` gives the request count and a time range before you commit. On

@@ -630,3 +630,43 @@ CREATE TABLE IF NOT EXISTS activity_run_walk (
     avg_power_w     REAL,
     PRIMARY KEY (activity_id, split_index)
 );
+
+
+-- Garmin's own scores, one row per day, kept apart from Odeda's so the two can be compared.
+-- Every column is NULL when Garmin did not give it that day or the watch does not produce
+-- it. Race predictions are seconds; load figures are Garmin's own scale.
+CREATE TABLE IF NOT EXISTS garmin_scores (
+    day                    TEXT PRIMARY KEY,
+    race_5k_s              REAL,
+    race_10k_s             REAL,
+    race_half_s            REAL,
+    race_marathon_s        REAL,
+    endurance_score        INTEGER,
+    endurance_class        INTEGER,
+    ftp_run_w              REAL,
+    lthr_bpm               REAL,
+    heat_accl_pct          REAL,
+    fitness_age            REAL,
+    impact_load            REAL,
+    tolerance_load         REAL,
+    readiness_level        TEXT,
+    readiness_feedback     TEXT,
+    recovery_time_min      REAL,
+    readiness_sleep_pct    REAL,
+    readiness_hrv_pct      REAL,
+    readiness_stress_pct   REAL,
+    readiness_acwr_pct     REAL,
+    readiness_recovery_pct REAL,
+    load_aero_low          REAL,
+    load_aero_low_min      REAL,
+    load_aero_low_max      REAL,
+    load_aero_high         REAL,
+    load_aero_high_min     REAL,
+    load_aero_high_max     REAL,
+    load_anaerobic         REAL,
+    load_anaerobic_min     REAL,
+    load_anaerobic_max     REAL,
+    balance_feedback       TEXT,
+    acwr                   REAL,
+    acwr_status            TEXT
+);

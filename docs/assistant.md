@@ -78,6 +78,7 @@ separately by the provider.
 | `activity_intervals` | the run's intervals. With a structured workout on the watch, each lap is judged against its step: planned length, target pace, heart rate or cadence, share of time on target. Without one, the faster and slower stretches are read from the speed stream: how many, how long, how fast, whether they faded |
 | `activity_detail` (power and form) | when the watch recorded them: power, ground contact, bounce, stride, stamina, Garmin's load and power zones |
 | `run_walk`, `run_walk_history` | Garmin's run and walk stretches for a run or over time, and how many held an intended pattern; rough at slow paces, and a recorded workout's laps win |
+| `garmin_scores` | Garmin's own race predictions, readiness and factors, load balance and other scores beside Odeda's |
 | `interval_history` | structured workouts over time, each reduced to how many laps met their target |
 | `similar_activities` | a run against your others of about the same distance: where its pace ranks, the typical pace and heart rate, pace at the same heart rate |
 

@@ -70,6 +70,7 @@ from ..edits import overrides as ov_mod
 from ..ingest import auto_sync as auto_mod
 from ..ingest import plan_ics as plan_ics_mod
 from ..analytics import detail as detail_mod
+from ..analytics import garmin_view as garmin_view_mod
 from ..analytics import runwalk as runwalk_mod
 from ..assistant import chat as chat_mod
 from ..assistant import config as assistant_cfg
@@ -132,6 +133,7 @@ from .schemas import (
     GarminLoginResult,
     GarminMfaRequest,
     GarminSigninUrl,
+    GarminScoresView,
     GarminStatus,
     GarminTicketRequest,
     GearItem,
@@ -816,6 +818,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def api_readiness_history(days: int = Query(90, ge=7, le=20000)) -> dict[str, Any]:
         with store() as st:
             return {"days": days, "series": ready_mod.readiness_history(st, days)}
+
+    @app.get("/api/garmin-scores", response_model=GarminScoresView)
+    def api_garmin_scores() -> dict[str, Any]:
+        """Garmin's own scores next to Odeda's: readiness, race predictions, load balance."""
+        with store() as st:
+            return garmin_view_mod.garmin_view(st)
 
     @app.get("/api/performance", response_model=Performance)
     def api_performance() -> dict[str, Any]:
