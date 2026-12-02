@@ -16,7 +16,7 @@ from typing import Any, Iterable, Iterator, Mapping, Sequence
 from ..config import Settings, load_settings
 from . import fields as fields_mod
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
 
 #: What each version did, for the `schema_migrations` row. The newest is what a database
 #: reaching the current version is stamped with.
@@ -30,6 +30,7 @@ MIGRATION_NAMES: dict[int, str] = {
     9: "v9: the owner's edits to the plan",
     10: "v10: a plan followed from a pasted table",
     11: "v11: running power and dynamics from a watch that records them",
+    12: "v12: Garmin's run and walk stretches",
 }
 
 #: Columns added to existing tables after v1 shipped. Applied with ALTER TABLE only

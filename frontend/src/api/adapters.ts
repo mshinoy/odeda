@@ -148,6 +148,28 @@ export interface Lap {
   vertRatio?: number | null;
 }
 
+/** Garmin's run/walk detection for a run: what was done, not what was meant. */
+export interface RunWalkSummary {
+  /** "4:00 run / 1:00 walk": the median stretches to the nearest five seconds. */
+  pattern: string;
+  runs: number;
+  walks: number;
+  medianRunS: number;
+  medianWalkS: number;
+  runPaceSPerKm: number | null;
+  walkPaceSPerKm: number | null;
+  runSharePct: number;
+  runsNearTypicalPct: number;
+  walksNearTypicalPct: number;
+  /** [first third, last third] of the run stretches. */
+  drift: {
+    runSeconds: (number | null)[];
+    runPaceSPerKm: (number | null)[];
+    runHr: (number | null)[];
+  };
+  stretches: { kind: "run" | "walk"; seconds: number; paceSPerKm: number | null; hr: number | null }[];
+}
+
 /** What the watch recorded about a run's power and form; null fields were not recorded. */
 export interface RunningForm {
   avgPowerW: number | null;
@@ -393,6 +415,8 @@ export interface Activity {
   route: ActivityRoute | null;
   /** Power and form from the watch; null when it recorded none. */
   running?: RunningForm | null;
+  /** Garmin's run and walk stretches; null for a run that was not run/walk. */
+  runWalk?: RunWalkSummary | null;
   gear: GearItem[];
   /** The fields the user has edited, in field order. */
   edits: FieldEdit[];
@@ -947,6 +971,31 @@ export function toActivity(
       vertRatio: l.vert_ratio ?? null,
     })),
     running: detail.running ? toRunningForm(detail.running) : null,
+    runWalk: detail.run_walk
+      ? {
+          pattern: detail.run_walk.pattern,
+          runs: detail.run_walk.runs,
+          walks: detail.run_walk.walks,
+          medianRunS: detail.run_walk.median_run_s,
+          medianWalkS: detail.run_walk.median_walk_s,
+          runPaceSPerKm: detail.run_walk.run_pace_s_per_km,
+          walkPaceSPerKm: detail.run_walk.walk_pace_s_per_km,
+          runSharePct: detail.run_walk.run_share_pct,
+          runsNearTypicalPct: detail.run_walk.runs_near_typical_pct,
+          walksNearTypicalPct: detail.run_walk.walks_near_typical_pct,
+          drift: {
+            runSeconds: detail.run_walk.drift.run_seconds,
+            runPaceSPerKm: detail.run_walk.drift.run_pace_s_per_km,
+            runHr: detail.run_walk.drift.run_hr,
+          },
+          stretches: detail.run_walk.stretches.map((x) => ({
+            kind: x.kind,
+            seconds: x.seconds,
+            paceSPerKm: x.pace_s_per_km,
+            hr: x.hr,
+          })),
+        }
+      : null,
     plan: detail.workout_steps
       .filter((w) => w.workout_index === (detail.workout_steps[0]?.workout_index ?? 0))
       .map((w) => ({

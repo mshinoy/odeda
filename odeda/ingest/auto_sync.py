@@ -37,6 +37,7 @@ from typing import Any, Callable
 from . import connect as connect_mod
 from . import details as details_mod
 from . import laps as laps_mod
+from . import runwalk as runwalk_mod
 from . import zones as zones_mod
 
 log = logging.getLogger("odeda.auto_sync")
@@ -141,6 +142,12 @@ def sync_garmin(
             zones_mod.sync_activity_zones(store, aid, fetcher)
         except connect_mod.ConnectError as exc:
             log.warning("auto-sync: zones failed for %s: %s", aid, exc)
+
+    for aid in runwalk_mod.activities_missing(store, DETAIL_LIMIT):
+        try:
+            runwalk_mod.sync_activity(store, aid, fetcher)
+        except connect_mod.ConnectError as exc:
+            log.warning("auto-sync: run/walk stretches failed for %s: %s", aid, exc)
 
     if new or streams:
         from ..analytics import performance as perf_mod

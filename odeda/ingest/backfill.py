@@ -35,6 +35,7 @@ from . import connect as connect_mod
 from . import details as details_mod
 from . import laps as laps_mod
 from . import running as running_mod
+from . import runwalk as runwalk_mod
 from . import zones as zones_mod
 
 log = logging.getLogger(__name__)
@@ -339,9 +340,12 @@ def backfill_laps(
     """
     laps_queue = laps_mod.activities_missing_laps(store, limit)
     zone_queue = zones_mod.activities_missing_zones(store, limit)
-    progress.start("laps", len(laps_queue) + len(zone_queue), "laps, workouts and zones")
-    laps = zones = failed = 0
-    jobs = [(aid, "laps") for aid in laps_queue] + [(aid, "zones") for aid in zone_queue]
+    rw_queue = runwalk_mod.activities_missing(store, limit)
+    progress.start("laps", len(laps_queue) + len(zone_queue) + len(rw_queue),
+                   "laps, workouts, zones and run/walk stretches")
+    laps = zones = stretches = failed = 0
+    jobs = ([(aid, "laps") for aid in laps_queue] + [(aid, "zones") for aid in zone_queue]
+            + [(aid, "runwalk") for aid in rw_queue])
     for i, (aid, kind) in enumerate(jobs, 1):
         if should_stop and should_stop():
             raise Cancelled(f"stopped after {i - 1} of {len(jobs)} laps and zones")
@@ -349,14 +353,17 @@ def backfill_laps(
             if kind == "laps":
                 laps_mod.sync_activity_laps(store, aid, fetcher)
                 laps += 1
-            else:
+            elif kind == "zones":
                 zones_mod.sync_activity_zones(store, aid, fetcher)
                 zones += 1
+            else:
+                runwalk_mod.sync_activity(store, aid, fetcher)
+                stretches += 1
         except connect_mod.ConnectError as exc:
             failed += 1
             log.warning("%s failed for %s: %s", kind, aid, exc)
         store.set_sync_status(JOB, cursor=json.dumps({"last_activity": aid, "phase": "laps"}))
-        progress.step(1, f"{laps} laps, {zones} zones, {failed} failed")
+        progress.step(1, f"{laps} laps, {zones} zones, {stretches} run/walk, {failed} failed")
     # Plans for runs whose laps came before plans were fetched, or whose plan failed.
     for aid in laps_mod.activities_missing_workout(store, limit):
         if should_stop and should_stop():
@@ -367,9 +374,10 @@ def backfill_laps(
             failed += 1
             log.warning("workout plan failed for %s: %s", aid, exc)
     return {
-        "laps": laps, "zones": zones, "failed": failed,
+        "laps": laps, "zones": zones, "run_walk": stretches, "failed": failed,
         "laps_missing": len(laps_mod.activities_missing_laps(store)),
         "zones_missing": len(zones_mod.activities_missing_zones(store)),
+        "run_walk_missing": len(runwalk_mod.activities_missing(store)),
     }
 
 
@@ -498,7 +506,8 @@ def run(
         gaps = out["phases"].get("laps") or {}
         left = [
             f"{gaps[k]} activities still without {name}"
-            for k, name in (("laps_missing", "laps"), ("zones_missing", "heart-rate zones"))
+            for k, name in (("laps_missing", "laps"), ("zones_missing", "heart-rate zones"),
+                            ("run_walk_missing", "run/walk stretches"))
             if gaps.get(k)
         ]
         progress.finish("done", "backfill complete" + (f"; {', '.join(left)}" if left else ""))

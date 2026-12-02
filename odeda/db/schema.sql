@@ -612,3 +612,21 @@ CREATE TABLE IF NOT EXISTS activity_running_summary (
     power_z5_s    REAL,
     bb_change     REAL
 );
+
+
+-- Garmin's run/walk detection: the stretches of a run it labels RWD_RUN, RWD_WALK or
+-- RWD_STAND, from its typed-splits document. Exists for runs from every watch. Offsets are
+-- seconds from the activity start, so a stretch lines up with `activity_samples.elapsed_s`.
+CREATE TABLE IF NOT EXISTS activity_run_walk (
+    activity_id     TEXT NOT NULL REFERENCES activities (activity_id) ON DELETE CASCADE,
+    split_index     INTEGER NOT NULL,
+    split_type      TEXT NOT NULL,
+    start_offset_s  REAL,
+    duration_s      REAL,
+    distance_m      REAL,
+    avg_speed_mps   REAL,
+    avg_hr          REAL,
+    avg_cadence_spm REAL,
+    avg_power_w     REAL,
+    PRIMARY KEY (activity_id, split_index)
+);

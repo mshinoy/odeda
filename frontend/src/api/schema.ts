@@ -1905,6 +1905,8 @@ export interface components {
             route: components["schemas"]["RouteAssignment"] | null;
             /** @description Power and form from the watch; null when it recorded none. */
             running?: components["schemas"]["RunningSummary"] | null;
+            /** @description Garmin's run and walk stretches; null for a run that was not run/walk. */
+            run_walk?: components["schemas"]["RunWalk"] | null;
             /**
              * Has Gps
              * @description True when any sample carries a latitude.
@@ -6983,6 +6985,70 @@ export interface components {
              *     than fetched per card as an activity's is: there are tens of routes, not thousands.
              */
             polyline?: string | null;
+        };
+        /**
+         * RunWalk
+         * @description Garmin's run/walk detection for one run: what the athlete did, not what was meant.
+         */
+        RunWalk: {
+            /**
+             * Pattern
+             * @description The median stretches to the nearest five seconds, e.g. "4:00 run / 1:00 walk".
+             */
+            pattern: string;
+            /** Runs */
+            runs: number;
+            /** Walks */
+            walks: number;
+            /** Median Run S */
+            median_run_s: number;
+            /** Median Walk S */
+            median_walk_s: number;
+            /** Run Pace S Per Km */
+            run_pace_s_per_km: number | null;
+            /** Walk Pace S Per Km */
+            walk_pace_s_per_km: number | null;
+            /**
+             * Run Share Pct
+             * @description Share of the run/walk time spent running.
+             */
+            run_share_pct: number;
+            /**
+             * Runs Near Typical Pct
+             * @description Run stretches within 20 % of the median length.
+             */
+            runs_near_typical_pct: number;
+            /** Walks Near Typical Pct */
+            walks_near_typical_pct: number;
+            drift: components["schemas"]["RunWalkDrift"];
+            /** Stretches */
+            stretches: components["schemas"]["RunWalkStretch"][];
+        };
+        /**
+         * RunWalkDrift
+         * @description First third of the run stretches against the last third: [first, last].
+         */
+        RunWalkDrift: {
+            /** Run Seconds */
+            run_seconds: (number | null)[];
+            /** Run Pace S Per Km */
+            run_pace_s_per_km: (number | null)[];
+            /** Run Hr */
+            run_hr: (number | null)[];
+        };
+        /** RunWalkStretch */
+        RunWalkStretch: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "run" | "walk";
+            /** Seconds */
+            seconds: number;
+            /** Pace S Per Km */
+            pace_s_per_km: number | null;
+            /** Hr */
+            hr: number | null;
         };
         /**
          * RunningSummary

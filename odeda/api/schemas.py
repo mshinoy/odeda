@@ -251,6 +251,41 @@ class FormFade(_Model):
     change_pct: float | None
 
 
+class RunWalkStretch(_Model):
+    kind: Literal["run", "walk"]
+    seconds: int
+    pace_s_per_km: int | None
+    hr: int | None
+
+
+class RunWalkDrift(_Model):
+    """First third of the run stretches against the last third: [first, last]."""
+
+    run_seconds: list[float | None]
+    run_pace_s_per_km: list[float | None]
+    run_hr: list[float | None]
+
+
+class RunWalk(_Model):
+    """Garmin's run/walk detection for one run: what the athlete did, not what was meant."""
+
+    pattern: str
+    """The median stretches to the nearest five seconds, e.g. "4:00 run / 1:00 walk"."""
+    runs: int
+    walks: int
+    median_run_s: int
+    median_walk_s: int
+    run_pace_s_per_km: int | None
+    walk_pace_s_per_km: int | None
+    run_share_pct: int
+    """Share of the run/walk time spent running."""
+    runs_near_typical_pct: int
+    """Run stretches within 20 % of the median length."""
+    walks_near_typical_pct: int
+    drift: RunWalkDrift
+    stretches: list[RunWalkStretch]
+
+
 class RunningSummary(_Model):
     """Power and form for a run, from a watch that records them (a Fenix 8 does; a
     Forerunner 255 does not). Every field is null when the watch did not record it."""
@@ -310,6 +345,8 @@ class ActivityDetail(_Model):
     route: RouteAssignment | None
     running: RunningSummary | None = None
     """Power and form from the watch; null when it recorded none."""
+    run_walk: RunWalk | None = None
+    """Garmin's run and walk stretches; null for a run that was not run/walk."""
     has_gps: bool
     """True when any sample carries a latitude."""
 

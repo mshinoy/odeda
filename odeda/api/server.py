@@ -70,6 +70,7 @@ from ..edits import overrides as ov_mod
 from ..ingest import auto_sync as auto_mod
 from ..ingest import plan_ics as plan_ics_mod
 from ..analytics import detail as detail_mod
+from ..analytics import runwalk as runwalk_mod
 from ..assistant import chat as chat_mod
 from ..assistant import config as assistant_cfg
 from ..assistant import llm as llm_mod
@@ -1273,6 +1274,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             running_rows = st.query(
                 "SELECT * FROM activity_running_summary WHERE activity_id = ?", (activity_id,)
             )
+            rw_rows = st.query(
+                "SELECT split_type, start_offset_s, duration_s, distance_m, avg_speed_mps, avg_hr "
+                "FROM activity_run_walk WHERE activity_id = ? ORDER BY split_index", (activity_id,)
+            )
             return {
                 "activity": act,
                 "hr_zones": zones,
@@ -1290,6 +1295,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "route": route[0] if route else None,
                 "running": detail_mod.running_summary(
                     running_rows[0] if running_rows else None, st, activity_id),
+                "run_walk": runwalk_mod.summarize(rw_rows),
                 "has_gps": any(r.get("lat") is not None for r in sample_rows),
             }
 
