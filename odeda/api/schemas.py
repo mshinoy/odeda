@@ -1158,7 +1158,7 @@ FormLabel = Literal[
 ]
 
 #: `backfill.PHASES`, in run order.
-SyncPhase = Literal["activities", "details", "wellness", "derive"]
+SyncPhase = Literal["activities", "details", "laps", "wellness", "derive"]
 
 #: `sync_status.state`, as written by `ingest/backfill.py` ("idle" before any run).
 SyncState = Literal["idle", "running", "done", "cancelled", "error"]

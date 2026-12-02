@@ -7114,7 +7114,7 @@ export interface components {
              * Phases
              * @description Phases to run; null or empty means all of them.
              */
-            phases?: ("activities" | "details" | "wellness" | "derive")[] | null;
+            phases?: ("activities" | "details" | "laps" | "wellness" | "derive")[] | null;
             /**
              * Detail Limit
              * @description Cap on activity streams fetched this run; null or 0 means no cap.
@@ -7129,7 +7129,7 @@ export interface components {
              */
             status: "started";
             /** Phases */
-            phases: ("activities" | "details" | "wellness" | "derive")[];
+            phases: ("activities" | "details" | "laps" | "wellness" | "derive")[];
         };
         /**
          * SyncStatus
@@ -7152,7 +7152,7 @@ export interface components {
              * @description The phase last checkpointed. "starting" before the first phase begins; ""
              *     when a run failed before reaching any phase; null before any run.
              */
-            phase: ("activities" | "details" | "wellness" | "derive") | ("starting" | "") | null;
+            phase: ("activities" | "details" | "laps" | "wellness" | "derive") | ("starting" | "") | null;
             /** Done */
             done: number;
             /**
@@ -7183,7 +7183,7 @@ export interface components {
              * Phases
              * @description Every phase a full run goes through, in order.
              */
-            phases: ("activities" | "details" | "wellness" | "derive")[];
+            phases: ("activities" | "details" | "laps" | "wellness" | "derive")[];
             /**
              * Thread Running
              * @description Whether this server process's worker thread is alive.

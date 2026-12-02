@@ -19,6 +19,10 @@ window. For a multi-year account that is thousands of requests, so it:
   database rather than an in-memory list, so killing it at request 4 000 of 6 000
   and re-running resumes at 4 001;
 * reports progress, rate and ETA to stdout *and* to `/api/sync/status`;
+* ends with a **laps phase**: for every activity not yet asked about, the watch's laps, the
+  workout it ran and its time in heart-rate zones. Those are what let the activity page and
+  the assistant judge an interval session, and the finish message says how many activities
+  still lack them if some request failed;
 * is safely re-runnable — archived payloads dedupe on content hash.
 
 `backfill --estimate` gives the request count and a time range before you commit. On
@@ -32,8 +36,8 @@ sync has moved the watermarks to today, a later run resumes from today and skips
 years behind it; `sync --full` re-walks the whole `--days` window instead.
 
 **After the first backfill, the app keeps itself current.** Every 6 hours the server
-runs that same incremental sync for Garmin, fetches streams, the watch's laps and any
-workout plan for new activities, and pulls Google Health weigh-ins, skipping whichever source is not connected. Best efforts
+runs that same incremental sync for Garmin, fetches streams, the watch's laps, any
+workout plan and the time in heart-rate zones for new activities, and pulls Google Health weigh-ins, skipping whichever source is not connected. Best efforts
 and routes are recomputed only when something new arrived. The interval is counted
 from the last run, which is stored in the database, so a restart does not reset it.
 Settings shows how the last run went. `GA_AUTO_SYNC_HOURS` changes the interval, and

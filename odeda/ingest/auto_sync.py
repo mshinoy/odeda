@@ -37,6 +37,7 @@ from typing import Any, Callable
 from . import connect as connect_mod
 from . import details as details_mod
 from . import laps as laps_mod
+from . import zones as zones_mod
 
 log = logging.getLogger("odeda.auto_sync")
 
@@ -133,6 +134,13 @@ def sync_garmin(
             laps_mod.sync_activity_workout(store, aid, fetcher)
         except connect_mod.ConnectError as exc:
             log.warning("auto-sync: workout plan failed for %s: %s", aid, exc)
+
+    # Time in HR zones, which the list sync only fetches for activities it pages past.
+    for aid in zones_mod.activities_missing_zones(store, DETAIL_LIMIT):
+        try:
+            zones_mod.sync_activity_zones(store, aid, fetcher)
+        except connect_mod.ConnectError as exc:
+            log.warning("auto-sync: zones failed for %s: %s", aid, exc)
 
     if new or streams:
         from ..analytics import performance as perf_mod
