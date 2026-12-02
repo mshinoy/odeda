@@ -26,6 +26,8 @@ class TestTheList:
     def test_every_result_can_be_sent_as_json(self, seeded_store):
         for name in A.TOOLS:
             args = {"metric": "weight_kg"} if name == "health_trend" else {}
+            if name == "run_query":
+                args = {"sql": "SELECT 1"}
             if name == "efforts_over_time":
                 args = {"distance_m": 5000}
             if name == "compare_periods":

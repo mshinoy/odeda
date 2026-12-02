@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from odeda.api.server import _splits
+from odeda.analytics.detail import km_splits as _splits
 
 
 def stream(points):
