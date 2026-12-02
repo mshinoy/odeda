@@ -87,7 +87,7 @@ export interface ActivityStreams {
   headwindKmh?: (number | null)[];
   /**
    * Running power and dynamics, present only when the watch recorded them (a Fenix 8 does,
-   * a Forerunner 255 does not). Units are Garmin's: watts, milliseconds, centimetres,
+   * a Forerunner 245 does not). Units are Garmin's: watts, milliseconds, centimetres,
    * percent, and a dimensionless impact factor.
    */
   powerW?: (number | null)[];
@@ -417,6 +417,8 @@ export interface Activity {
   running?: RunningForm | null;
   /** Garmin's run and walk stretches; null for a run that was not run/walk. */
   runWalk?: RunWalkSummary | null;
+  /** The watch that recorded it, when known. */
+  watch?: { deviceId: number; name: string | null } | null;
   gear: GearItem[];
   /** The fields the user has edited, in field order. */
   edits: FieldEdit[];
@@ -971,6 +973,7 @@ export function toActivity(
       vertRatio: l.vert_ratio ?? null,
     })),
     running: detail.running ? toRunningForm(detail.running) : null,
+    watch: detail.watch ? { deviceId: detail.watch.device_id, name: detail.watch.name } : null,
     runWalk: detail.run_walk
       ? {
           pattern: detail.run_walk.pattern,

@@ -33,6 +33,7 @@ from typing import Any, Callable, Sequence
 
 from . import connect as connect_mod
 from . import details as details_mod
+from . import devices as devices_mod
 from . import garmin_scores as scores_mod
 from . import laps as laps_mod
 from . import running as running_mod
@@ -256,6 +257,7 @@ def backfill_activities(
             row["raw_id"] = raw_id
             store.upsert("activities", ["activity_id"], row)
             running_mod.store_summary(store, entry)
+            devices_mod.store_device(store, entry)
             written += 1
             if oldest is None or day < oldest:
                 oldest = day
@@ -443,7 +445,8 @@ def derive(store, progress: Progress) -> dict[str, Any]:
     # records them arrived after the streams were stored). Local, and a no-op when current.
     rebuilt = running_mod.reparse(store)
     kept = scores_mod.from_archive(store)
-    return {"best_efforts": efforts, **clustered, "running": rebuilt, "garmin_scores": kept}
+    watches = devices_mod.reparse(store)
+    return {"best_efforts": efforts, **clustered, "running": rebuilt, "garmin_scores": kept, "watches": watches}
 
 
 # ---------------------------------------------------------------------------
@@ -498,6 +501,7 @@ def run(
         if "scores" in phases:
             progress.start("scores", 1, "Garmin's own scores")
             out["phases"]["scores"] = scores_mod.refresh(store, fetcher, user or "", end)
+            devices_mod.refresh_names(store, fetcher)
             progress.step(1, "Garmin's scores")
             time.sleep(PHASE_PAUSE_S)
 

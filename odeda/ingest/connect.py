@@ -37,6 +37,7 @@ from typing import Any, Callable, Iterator, Sequence
 from urllib.parse import parse_qsl, quote
 
 from . import normalize as norm
+from . import devices as devices_mod
 from . import running as running_mod
 
 log = logging.getLogger("odeda.connect")
@@ -631,6 +632,7 @@ def sync_activities(
             row["raw_id"] = raw_id
             store.upsert("activities", ["activity_id"], row)
             running_mod.store_summary(store, entry)
+            devices_mod.store_device(store, entry)
             written += 1
 
             for zone, secs in zones.items():
@@ -782,6 +784,7 @@ def renormalize(store) -> dict[str, int]:
             row["trimp"] = load_mod.activity_trimp(row, zones, store.settings)
             store.upsert("activities", ["activity_id"], row)
             running_mod.store_summary(store, payload)
+            devices_mod.store_device(store, payload)
             n += 1
         counts["activities"] = n
     return counts

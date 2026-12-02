@@ -288,7 +288,7 @@ class RunWalk(_Model):
 
 class RunningSummary(_Model):
     """Power and form for a run, from a watch that records them (a Fenix 8 does; a
-    Forerunner 255 does not). Every field is null when the watch did not record it."""
+    Forerunner 245 does not). Every field is null when the watch did not record it."""
 
     avg_power_w: float | None
     norm_power_w: float | None
@@ -347,6 +347,8 @@ class ActivityDetail(_Model):
     """Power and form from the watch; null when it recorded none."""
     run_walk: RunWalk | None = None
     """Garmin's run and walk stretches; null for a run that was not run/walk."""
+    watch: ActivityWatch | None = None
+    """The watch that recorded it, when known."""
     has_gps: bool
     """True when any sample carries a latitude."""
 
@@ -3518,6 +3520,35 @@ class GarminBatteryEvent(_Model):
 class GarminBattery(_Model):
     verdict: dict[str, str | None] | None
     events: list[GarminBatteryEvent]
+
+
+class Watch(_Model):
+    device_id: int
+    name: str | None
+    """What Garmin calls it; null for a watch that is no longer registered."""
+    model: str | None = None
+    first_day: str | None = None
+    last_day: str | None = None
+    activities: int = 0
+
+
+class WatchSwitch(_Model):
+    day: str
+    """The first day an activity came from the newer watch."""
+    device_id: int
+    name: str | None
+
+
+class Watches(_Model):
+    """`GET /api/watches`: the watches in the history, oldest first, and the days one took over."""
+
+    watches: list[Watch]
+    switches: list[WatchSwitch]
+
+
+class ActivityWatch(_Model):
+    device_id: int
+    name: str | None
 
 
 class GarminScoresView(_Model):

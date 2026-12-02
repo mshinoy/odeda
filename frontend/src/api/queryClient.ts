@@ -63,6 +63,8 @@ export const queryKeys = {
   load: ["load"] as const,
   /** Garmin's own scores beside Odeda's. */
   garminScores: ["garmin-scores"] as const,
+  /** The watches behind the history and the days one took over. */
+  watches: ["watches"] as const,
   performance: ["performance"] as const,
   /** Totals, periods, distributions, patterns, streaks and records in one payload. */
   aggregateAll: ["aggregate"] as const,

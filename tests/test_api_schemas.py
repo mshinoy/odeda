@@ -260,6 +260,7 @@ class TestPayloadsUnchangedExceptDrops:
         # Added since the old implementation was frozen (T151): running power and form.
         new.pop("running")
         new.pop("run_walk")
+        new.pop("watch")
         for lap in new["laps"]:
             for key in ("avg_power_w", "norm_power_w", "gct_ms", "vert_osc_cm", "stride_cm",
                         "vert_ratio"):

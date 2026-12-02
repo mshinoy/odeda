@@ -70,6 +70,7 @@ from ..edits import overrides as ov_mod
 from ..ingest import auto_sync as auto_mod
 from ..ingest import plan_ics as plan_ics_mod
 from ..analytics import detail as detail_mod
+from ..analytics import devices as devices_mod
 from ..analytics import garmin_view as garmin_view_mod
 from ..analytics import runwalk as runwalk_mod
 from ..assistant import chat as chat_mod
@@ -137,6 +138,7 @@ from .schemas import (
     GarminStatus,
     GarminTicketRequest,
     GearItem,
+    Watches,
     GearList,
     Health,
     Heatmap,
@@ -819,6 +821,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         with store() as st:
             return {"days": days, "series": ready_mod.readiness_history(st, days)}
 
+    @app.get("/api/watches", response_model=Watches)
+    def api_watches() -> dict[str, Any]:
+        """The watches behind the history and the days one took over from another."""
+        with store() as st:
+            return {"watches": devices_mod.watches(st), "switches": devices_mod.switches(st)}
+
     @app.get("/api/garmin-scores", response_model=GarminScoresView)
     def api_garmin_scores() -> dict[str, Any]:
         """Garmin's own scores next to Odeda's: readiness, race predictions, load balance."""
@@ -1304,6 +1312,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "running": detail_mod.running_summary(
                     running_rows[0] if running_rows else None, st, activity_id),
                 "run_walk": runwalk_mod.summarize(rw_rows),
+                "watch": devices_mod.watch_for(st, activity_id),
                 "has_gps": any(r.get("lat") is not None for r in sample_rows),
             }
 

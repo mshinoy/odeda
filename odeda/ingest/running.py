@@ -1,4 +1,4 @@
-"""Running power and dynamics: what a Fenix-class watch records and a Forerunner 255 does not.
+"""Running power and dynamics: what a Fenix-class watch records and a Forerunner 245 does not.
 
 Garmin gives these three ways, and all three are kept:
 

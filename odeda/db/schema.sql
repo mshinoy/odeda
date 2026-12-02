@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS activity_samples (
     altitude_m    REAL,
     lat           REAL,
     lon           REAL,
-    -- Running dynamics, from a watch that records them (a Fenix 8 does, a Forerunner 255
+    -- Running dynamics, from a watch that records them (a Fenix 8 does, a Forerunner 245
     -- does not): NULL everywhere on an activity from one that does not. Units are
     -- Garmin's: milliseconds, centimetres, percent, a dimensionless factor, and metres
     -- per second for the grade-adjusted speed.
@@ -696,4 +696,18 @@ CREATE TABLE IF NOT EXISTS body_battery_events (
     duration_s      REAL,
     feedback        TEXT,
     PRIMARY KEY (day, event_start_utc, event_type)
+);
+
+
+-- Which watch recorded each activity (Garmin's `deviceId`), and what each watch is called.
+-- A watch that is no longer registered keeps its id and has no name.
+CREATE TABLE IF NOT EXISTS activity_devices (
+    activity_id TEXT PRIMARY KEY REFERENCES activities (activity_id) ON DELETE CASCADE,
+    device_id   INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_activity_devices_device ON activity_devices (device_id);
+CREATE TABLE IF NOT EXISTS devices (
+    device_id INTEGER PRIMARY KEY,
+    name      TEXT,
+    model     TEXT
 );

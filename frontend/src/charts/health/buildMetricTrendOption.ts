@@ -20,6 +20,30 @@ import { fontFamily, fontSize } from "@/design/typography";
 import { scaled, type HealthMetric } from "@/features/health/healthMetrics";
 import { formatDecimal, formatSigned, formatWithUnit, MISSING } from "@/lib/format";
 
+/** A day a newer watch took over, to mark on the chart: the two instruments differ. */
+export interface WatchSwitchMark {
+  day: string;
+  /** What to call the watch, e.g. "Fenix 8"; null for one with no name. */
+  label: string | null;
+}
+
+/**
+ * Where on the day axis each switch lands: the first plotted day on or after it (a week
+ * point is the week's first day), none when it falls outside the plotted span.
+ */
+export function switchMarkers(
+  days: readonly string[],
+  switches: readonly WatchSwitchMark[],
+): { axisDay: string; label: string }[] {
+  if (days.length === 0) return [];
+  const last = days[days.length - 1] ?? "";
+  return switches.flatMap((sw) => {
+    if (sw.day < (days[0] ?? "") || sw.day > last) return [];
+    const axisDay = days.find((d) => d >= sw.day);
+    return axisDay ? [{ axisDay, label: sw.label ?? "New watch" }] : [];
+  });
+}
+
 export interface MetricTrendInput {
   /** Already at `resolution`: a week's mean per point when that is "week". */
   trend: MetricTrend;
@@ -27,6 +51,8 @@ export interface MetricTrendInput {
   tokens: ColorTokens;
   today?: Date;
   resolution?: Resolution;
+  /** Days a newer watch took over, marked as a vertical line. */
+  switches?: readonly WatchSwitchMark[];
 }
 
 export const BASELINE_LABEL = "28-day";
@@ -97,7 +123,9 @@ export function buildMetricTrendOption({
   tokens,
   today,
   resolution = "day",
+  switches = [],
 }: MetricTrendInput): ChartOption {
+  const marks = switchMarkers(trend.days, switches);
   const values = trend.values.map((value) => scaled(value, metric));
   const baseline = trend.roll28.map((value) => scaled(value, metric));
   const scale = metricTrendScale(values, metric);
@@ -167,6 +195,26 @@ export function buildMetricTrendOption({
           fontFamily,
           fontSize: fontSize.caption,
         },
+        // Where the watch changed: the readings on either side are two instruments.
+        ...(marks.length > 0
+          ? {
+              markLine: {
+                silent: true,
+                symbol: "none",
+                animation: false,
+                lineStyle: { color: tokens.inkMuted, type: "dashed", width: 1 },
+                label: {
+                  show: true,
+                  formatter: "{b}",
+                  position: "insideEndTop",
+                  color: tokens.inkMuted,
+                  fontFamily,
+                  fontSize: fontSize.caption,
+                },
+                data: marks.map((m) => ({ name: m.label, xAxis: m.axisDay })),
+              },
+            }
+          : {}),
       },
     ],
   };

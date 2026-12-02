@@ -455,6 +455,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/watches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Api Watches
+         * @description The watches behind the history and the days one took over from another.
+         */
+        get: operations["api_watches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/garmin-scores": {
         parameters: {
             query?: never;
@@ -1927,6 +1947,8 @@ export interface components {
             running?: components["schemas"]["RunningSummary"] | null;
             /** @description Garmin's run and walk stretches; null for a run that was not run/walk. */
             run_walk?: components["schemas"]["RunWalk"] | null;
+            /** @description The watch that recorded it, when known. */
+            watch?: components["schemas"]["ActivityWatch"] | null;
             /**
              * Has Gps
              * @description True when any sample carries a latitude.
@@ -2450,6 +2472,13 @@ export interface components {
              * @description Grade-adjusted speed, m/s.
              */
             gap_mps?: (number | null)[] | null;
+        };
+        /** ActivityWatch */
+        ActivityWatch: {
+            /** Device Id */
+            device_id: number;
+            /** Name */
+            name: string | null;
         };
         /**
          * ActivityWeather
@@ -7234,7 +7263,7 @@ export interface components {
         /**
          * RunningSummary
          * @description Power and form for a run, from a watch that records them (a Fenix 8 does; a
-         *     Forerunner 255 does not). Every field is null when the watch did not record it.
+         *     Forerunner 245 does not). Every field is null when the watch did not record it.
          */
         RunningSummary: {
             /** Avg Power W */
@@ -7864,6 +7893,49 @@ export interface components {
              * @description Garmin's running VO2max estimate for the day, ml/kg/min.
              */
             vo2max_run: number;
+        };
+        /** Watch */
+        Watch: {
+            /** Device Id */
+            device_id: number;
+            /**
+             * Name
+             * @description What Garmin calls it; null for a watch that is no longer registered.
+             */
+            name: string | null;
+            /** Model */
+            model?: string | null;
+            /** First Day */
+            first_day?: string | null;
+            /** Last Day */
+            last_day?: string | null;
+            /**
+             * Activities
+             * @default 0
+             */
+            activities: number;
+        };
+        /** WatchSwitch */
+        WatchSwitch: {
+            /**
+             * Day
+             * @description The first day an activity came from the newer watch.
+             */
+            day: string;
+            /** Device Id */
+            device_id: number;
+            /** Name */
+            name: string | null;
+        };
+        /**
+         * Watches
+         * @description `GET /api/watches`: the watches in the history, oldest first, and the days one took over.
+         */
+        Watches: {
+            /** Watches */
+            watches: components["schemas"]["Watch"][];
+            /** Switches */
+            switches: components["schemas"]["WatchSwitch"][];
         };
         /**
          * Watermark
@@ -8821,6 +8893,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_watches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Watches"];
                 };
             };
         };

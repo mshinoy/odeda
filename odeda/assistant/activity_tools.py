@@ -16,6 +16,7 @@ from datetime import date, timedelta
 from typing import Any, Mapping
 
 from ..analytics import detail as detail_mod
+from ..analytics import devices as devices_mod
 from ..analytics import runwalk as runwalk_mod
 from ..analytics import performance as perf
 from ..analytics import plan as plan_mod
@@ -337,6 +338,7 @@ def similar_activities(store, args: Mapping[str, Any]) -> dict[str, Any]:
         "at_same_heart_rate": same_hr,
         "recent_similar": [view(a) for a in others[:8]],
         "thin_data": None if len(others) >= 5 else f"only {len(others)} similar activities, so read it loosely",
+        "watch_note": devices_mod.note_for_range(store, year, r["day"]),
     }
 
 
@@ -421,6 +423,8 @@ def activity_series(store, args: Mapping[str, Any]) -> dict[str, Any]:
     return {
         "source": "activities", "sport": str(args.get("sport", "running")), "by": by,
         "filters": {k: args[k] for k in ("start", "end", "min_km", "max_km", "min_hr", "max_hr") if args.get(k) is not None},
+        "watch_note": devices_mod.note_for_range(
+            store, args.get("start") or (acts[0]["day"] if acts else None), args.get("end") or (acts[-1]["day"] if acts else None)),
         "periods": shown, "truncated": len(rows) > len(shown), "activities_counted": len(acts),
         "note": "pace is total time over total distance. efficiency_factor is speed per heartbeat: higher "
                 "is fitter. Filter by min_hr/max_hr to compare pace at the same effort. Power and form columns "
