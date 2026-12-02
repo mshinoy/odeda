@@ -93,6 +93,17 @@ CREATE TABLE IF NOT EXISTS activity_samples (
     altitude_m    REAL,
     lat           REAL,
     lon           REAL,
+    -- Running dynamics, from a watch that records them (a Fenix 8 does, a Forerunner 255
+    -- does not): NULL everywhere on an activity from one that does not. Units are
+    -- Garmin's: milliseconds, centimetres, percent, a dimensionless factor, and metres
+    -- per second for the grade-adjusted speed.
+    gct_ms        REAL,
+    vert_osc_cm   REAL,
+    vert_ratio    REAL,
+    stride_cm     REAL,
+    impact_factor REAL,
+    stamina_pct   REAL,
+    gap_mps       REAL,
     PRIMARY KEY (activity_id, elapsed_s)
 );
 CREATE INDEX IF NOT EXISTS idx_samples_gps
@@ -118,6 +129,13 @@ CREATE TABLE IF NOT EXISTS activity_laps (
     avg_speed_mps    REAL,
     avg_cadence_spm  REAL,
     elevation_gain_m REAL,
+    -- Per-lap power and running dynamics; NULL from a watch that does not record them.
+    avg_power_w      REAL,
+    norm_power_w     REAL,
+    gct_ms           REAL,
+    vert_osc_cm      REAL,
+    stride_cm        REAL,
+    vert_ratio       REAL,
     PRIMARY KEY (activity_id, lap_index)
 );
 
@@ -568,4 +586,29 @@ CREATE TABLE IF NOT EXISTS activity_weather (
     gust_kmh       REAL,
     precip_mm      REAL,
     cloud_pct      REAL
+);
+
+
+-- What a watch with running power and dynamics says about a whole run: one row per
+-- activity, written only when the summary carries at least one of these. The stream
+-- holds the same measures second by second. Power time in zone is seconds in Garmin's
+-- own power zones 1-5; `te_label` is Garmin's classification ("AEROBIC_BASE").
+CREATE TABLE IF NOT EXISTS activity_running_summary (
+    activity_id   TEXT PRIMARY KEY REFERENCES activities (activity_id) ON DELETE CASCADE,
+    avg_power_w   REAL,
+    norm_power_w  REAL,
+    max_power_w   REAL,
+    gct_ms        REAL,
+    vert_osc_cm   REAL,
+    vert_ratio    REAL,
+    stride_cm     REAL,
+    gap_mps       REAL,
+    training_load REAL,
+    te_label      TEXT,
+    power_z1_s    REAL,
+    power_z2_s    REAL,
+    power_z3_s    REAL,
+    power_z4_s    REAL,
+    power_z5_s    REAL,
+    bb_change     REAL
 );

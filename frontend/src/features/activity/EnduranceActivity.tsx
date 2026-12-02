@@ -16,6 +16,8 @@ import { GapNotes } from "@/features/activity/GapNote";
 import { blocks, intervals, zone2Ceiling } from "@/features/activity/intervals";
 import { IntervalsPanel } from "@/features/activity/IntervalsPanel";
 import { WorkoutPanel } from "@/features/activity/WorkoutPanel";
+import { RunningFormPanel } from "@/features/activity/RunningFormPanel";
+import { hasForm } from "@/features/activity/runningForm";
 import { KilometresPanel } from "@/features/activity/KilometresPanel";
 import { kilometres } from "@/features/activity/kilometres";
 import { MetricToggle } from "@/features/activity/MetricToggle";
@@ -250,6 +252,8 @@ export function EnduranceActivity({ activity: recorded }: { activity: Activity }
       )}
 
       {!activity.track && workoutPanel()}
+
+      {hasForm(activity.running) && <RunningFormPanel form={activity.running} />}
 
       <AlongTheRun activity={activity} colorBy={colorBy} onColorBy={setColorBy} />
       <ActivityChips

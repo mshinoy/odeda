@@ -257,6 +257,12 @@ class TestPayloadsUnchangedExceptDrops:
         aid = sample_ids[which]
         old = _as_json(_old_detail(rw_store, aid))
         new = rw_client.get(f"/api/activities/{aid}").json()
+        # Added since the old implementation was frozen (T151): running power and form.
+        new.pop("running")
+        for lap in new["laps"]:
+            for key in ("avg_power_w", "norm_power_w", "gct_ms", "vert_osc_cm", "stride_cm",
+                        "vert_ratio"):
+                lap.pop(key)
         _strict_equal(new, _minus_dropped(old))
         # And exactly those keys, no more: the diff is the drop list.
         assert set(old) - set(new) == DROPPED_DETAIL_KEYS

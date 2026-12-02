@@ -76,6 +76,7 @@ separately by the provider.
 |---|---|
 | `activity_detail` | one activity in full (no id means the latest): totals, heart-rate zones, km splits in moving time, first half against second, efficiency, aerobic decoupling, weather, gear, route, the plan session it answered, and what you came into it with (sleep, resting heart rate, the week before) |
 | `activity_intervals` | the run's intervals. With a structured workout on the watch, each lap is judged against its step: planned length, target pace, heart rate or cadence, share of time on target. Without one, the faster and slower stretches are read from the speed stream: how many, how long, how fast, whether they faded |
+| `activity_detail` (power and form) | when the watch recorded them: power, ground contact, bounce, stride, stamina, Garmin's load and power zones |
 | `interval_history` | structured workouts over time, each reduced to how many laps met their target |
 | `similar_activities` | a run against your others of about the same distance: where its pace ranks, the typical pace and heart rate, pace at the same heart rate |
 

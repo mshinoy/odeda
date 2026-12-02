@@ -153,6 +153,15 @@ class Lap(_Model):
     avg_cadence_spm: float | None
     """Steps per minute."""
     elevation_gain_m: float | None
+    avg_power_w: float | None = None
+    """Running power for the lap; null from a watch that does not record it."""
+    norm_power_w: float | None = None
+    gct_ms: float | None = None
+    """Ground contact time, milliseconds."""
+    vert_osc_cm: float | None = None
+    stride_cm: float | None = None
+    vert_ratio: float | None = None
+    """Vertical oscillation as a percent of stride length."""
 
 
 class WorkoutStep(_Model):
@@ -231,6 +240,35 @@ class RouteAssignment(_Model):
     name: str
 
 
+class RunningSummary(_Model):
+    """Power and form for a run, from a watch that records them (a Fenix 8 does; a
+    Forerunner 255 does not). Every field is null when the watch did not record it."""
+
+    avg_power_w: float | None
+    norm_power_w: float | None
+    max_power_w: float | None
+    gct_ms: float | None
+    """Average ground contact time, milliseconds."""
+    vert_osc_cm: float | None
+    """Average vertical oscillation, centimetres."""
+    vert_ratio: float | None
+    """Vertical oscillation as a percent of stride length."""
+    stride_cm: float | None
+    gap_mps: float | None
+    """Average grade-adjusted speed, m/s."""
+    training_load: float | None
+    """Garmin's load for this run (EPOC-based; its own scale, not Odeda's TRIMP)."""
+    te_label: str | None
+    """Garmin's training-effect label, e.g. AEROBIC_BASE."""
+    bb_change: float | None
+    """Body Battery change over the run, negative when it drained."""
+    power_zone_s: list[float | None] | None
+    """Seconds in Garmin's power zones 1 to 5; null when not recorded."""
+    stamina_start_pct: float | None
+    stamina_end_pct: float | None
+    stamina_min_pct: float | None
+
+
 class ActivityDetail(_Model):
     activity: ActivityRow
     hr_zones: list[HrZone]
@@ -249,6 +287,8 @@ class ActivityDetail(_Model):
     gear: list[ActivityGear]
     overrides: list[Override]
     route: RouteAssignment | None
+    running: RunningSummary | None = None
+    """Power and form from the watch; null when it recorded none."""
     has_gps: bool
     """True when any sample carries a latitude."""
 
@@ -270,6 +310,18 @@ class ActivityStreams(_Model):
     altitude_m: list[float | None]
     lat: list[float | None]
     lon: list[float | None]
+    power_w: list[float | None] | None = None
+    """Running or cycling power, watts. Present only when the watch recorded it."""
+    gct_ms: list[float | None] | None = None
+    """Ground contact time, ms. Present only from a watch with running dynamics, as are
+    the columns below."""
+    vert_osc_cm: list[float | None] | None = None
+    vert_ratio: list[float | None] | None = None
+    stride_cm: list[float | None] | None = None
+    impact_factor: list[float | None] | None = None
+    stamina_pct: list[float | None] | None = None
+    gap_mps: list[float | None] | None = None
+    """Grade-adjusted speed, m/s."""
 
 
 class Exercise(_Model):

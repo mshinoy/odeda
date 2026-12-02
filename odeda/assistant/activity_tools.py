@@ -121,6 +121,20 @@ def _context(store, r: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def _power_and_form(store, aid: str) -> dict[str, Any] | None:
+    """Power, ground contact, bounce, stride and stamina, when the watch recorded them."""
+    rows = store.query("SELECT * FROM activity_running_summary WHERE activity_id = ?", (aid,))
+    run = detail_mod.running_summary(rows[0] if rows else None, store, aid)
+    if run is None:
+        return None
+    zone_s = run.pop("power_zone_s")
+    out = {k: (_round(v, 1) if isinstance(v, float) else v) for k, v in run.items() if v is not None}
+    out["power_zone_minutes"] = None if zone_s is None else [_round((z or 0) / 60.0, 1) for z in zone_s]
+    out["units"] = ("watts; ground contact ms; bounce (vert_osc) and stride cm; vert_ratio percent; "
+                    "gap_mps grade-adjusted speed m/s; stamina percent; training_load is Garmin's own scale")
+    return out
+
+
 def activity_detail(store, args: Mapping[str, Any]) -> dict[str, Any]:
     """One activity in full. With no id, the latest (of a sport, when given)."""
     r = _row(store, args.get("activity_id"), args.get("sport"))
@@ -173,6 +187,7 @@ def activity_detail(store, args: Mapping[str, Any]) -> dict[str, Any]:
              "time": _clock(b["seconds"])} for b in bests
         ],
         "weather": weather[0] if weather else None,
+        "power_and_form": _power_and_form(store, aid),
         "gear": [g.get("display_name") for g in gear_mod.for_activity(store, aid)],
         "route": route[0] if route else None,
         "plan_session": plan,
@@ -364,6 +379,10 @@ def activity_series(store, args: Mapping[str, Any]) -> dict[str, Any]:
     groups: dict[str, list[dict[str, Any]]] = {}
     for a in acts:
         groups.setdefault(_bucket(a["day"], by), []).append(a)
+    form = {
+        r["activity_id"]: r for r in store.query(
+            "SELECT activity_id, avg_power_w, gct_ms, vert_osc_cm FROM activity_running_summary")
+    }
     rows = []
     for key in sorted(groups):
         g = groups[key]
@@ -372,6 +391,7 @@ def activity_series(store, args: Mapping[str, Any]) -> dict[str, Any]:
         hr = [float(a["avg_hr"]) for a in g if a["avg_hr"]]
         cad = [float(a["avg_cadence_spm"]) for a in g if a["avg_cadence_spm"]]
         efs = [perf.efficiency_factor(float(a["distance_m"]), float(a["moving_time_s"]), float(a["avg_hr"])) for a in g if a["avg_hr"]]
+        forms = [form[a["activity_id"]] for a in g if a["activity_id"] in form]
         rows.append({
             "period": key, "sessions": len(g), "km": _round(metres / 1000.0), "hours": _round(seconds / 3600.0, 2),
             "pace_s_per_km": _pace(seconds, metres), "avg_hr": _round(_avg(hr)),
@@ -380,6 +400,11 @@ def activity_series(store, args: Mapping[str, Any]) -> dict[str, Any]:
             "climb_m": _round(sum(float(a["elevation_gain_m"] or 0) for a in g), 0),
             "load_trimp": _round(sum(float(a["trimp"] or 0) for a in g)),
             "longest_km": _round(max(float(a["distance_m"]) for a in g) / 1000.0, 1),
+            # Only from a watch that records them; null for the months before it.
+            "avg_power_w": _round(_avg([f["avg_power_w"] for f in forms if f["avg_power_w"]]), 0),
+            "avg_ground_contact_ms": _round(_avg([f["gct_ms"] for f in forms if f["gct_ms"]]), 0),
+            "avg_bounce_cm": _round(_avg([f["vert_osc_cm"] for f in forms if f["vert_osc_cm"]]), 1),
+            "runs_with_power_and_form": sum(1 for f in forms if f["avg_power_w"] or f["gct_ms"]),
         })
     shown = rows[-MAX_ROWS:]
     return {
@@ -387,7 +412,9 @@ def activity_series(store, args: Mapping[str, Any]) -> dict[str, Any]:
         "filters": {k: args[k] for k in ("start", "end", "min_km", "max_km", "min_hr", "max_hr") if args.get(k) is not None},
         "periods": shown, "truncated": len(rows) > len(shown), "activities_counted": len(acts),
         "note": "pace is total time over total distance. efficiency_factor is speed per heartbeat: higher "
-                "is fitter. Filter by min_hr/max_hr to compare pace at the same effort.",
+                "is fitter. Filter by min_hr/max_hr to compare pace at the same effort. Power and form columns "
+                "(avg_power_w, avg_ground_contact_ms, avg_bounce_cm) exist only for runs on a watch that "
+                "records them (from December 2026); earlier months are null, not zero.",
     }
 
 

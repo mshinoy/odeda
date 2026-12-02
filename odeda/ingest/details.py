@@ -42,7 +42,19 @@ COLUMN_SOURCES: dict[str, tuple[str, ...]] = {
     "altitude_m": ("directElevation", "directAltitude"),
     "lat": ("directLatitude",),
     "lon": ("directLongitude",),
+    # Running dynamics: only a watch that records them has these keys.
+    "gct_ms": ("directGroundContactTime",),
+    "vert_osc_cm": ("directVerticalOscillation",),
+    "vert_ratio": ("directVerticalRatio",),
+    "stride_cm": ("directStrideLength",),
+    "impact_factor": ("directImpactLoadFactor",),
+    "stamina_pct": ("directAvailableStamina",),
+    "gap_mps": ("directGradeAdjustedSpeed",),
 }
+
+#: The columns above that exist only on a watch with running dynamics.
+DYNAMICS_COLUMNS = ("gct_ms", "vert_osc_cm", "vert_ratio", "stride_cm", "impact_factor",
+                    "stamina_pct", "gap_mps")
 
 #: Latitude/longitude sanity bounds. Garmin occasionally emits a (0, 0) fix or a
 #: semicircle-encoded value from a very old device; either would drag a route's
@@ -147,6 +159,7 @@ def normalize_details(payload: Any, activity_id: str) -> list[dict[str, Any]]:
                 "altitude_m": _value(values, cols.get("altitude_m")),
                 "lat": None if lat is None else round(lat, 6),
                 "lon": None if lon is None else round(lon, 6),
+                **{c: _value(values, cols.get(c)) for c in DYNAMICS_COLUMNS},
             }
         )
     return rows
@@ -154,16 +167,19 @@ def normalize_details(payload: Any, activity_id: str) -> list[dict[str, Any]]:
 
 def store_samples(store, activity_id: str, rows: Iterable[dict[str, Any]]) -> int:
     """Replace an activity's sample stream. Idempotent by construction."""
-    rows = list(rows)
+    # A caller (a test, an older importer) may give rows without the dynamics columns.
+    rows = [{**dict.fromkeys(DYNAMICS_COLUMNS), **r} for r in rows]
     if not rows:
         return 0
     with store.tx() as conn:
         conn.execute("DELETE FROM activity_samples WHERE activity_id = ?", (activity_id,))
         conn.executemany(
             "INSERT INTO activity_samples (activity_id, elapsed_s, distance_m, hr, "
-            "speed_mps, cadence_spm, power_w, altitude_m, lat, lon) "
+            "speed_mps, cadence_spm, power_w, altitude_m, lat, lon, gct_ms, vert_osc_cm, "
+            "vert_ratio, stride_cm, impact_factor, stamina_pct, gap_mps) "
             "VALUES (:activity_id, :elapsed_s, :distance_m, :hr, :speed_mps, "
-            ":cadence_spm, :power_w, :altitude_m, :lat, :lon)",
+            ":cadence_spm, :power_w, :altitude_m, :lat, :lon, :gct_ms, :vert_osc_cm, "
+            ":vert_ratio, :stride_cm, :impact_factor, :stamina_pct, :gap_mps)",
             rows,
         )
     return len(rows)

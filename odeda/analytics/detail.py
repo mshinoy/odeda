@@ -421,3 +421,38 @@ def find_efforts(samples: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "fast_pace_spread": _spread(fast_pace),
         "stretches": out,
     }
+
+
+def running_summary(row: dict[str, Any] | None, store, activity_id: str) -> dict[str, Any] | None:
+    """What the watch recorded about a run's power and form, for the activity page.
+
+    `row` is the stored `activity_running_summary` row (None when the watch recorded none).
+    Stamina is read from the stream, which is where the watch keeps it; it is None when
+    the run has no stamina column. Returns None when there is nothing to show at all.
+    """
+    stamina = [
+        float(r["stamina_pct"]) for r in store.query(
+            "SELECT stamina_pct FROM activity_samples WHERE activity_id = ? "
+            "AND stamina_pct IS NOT NULL ORDER BY elapsed_s", (activity_id,))
+    ]
+    if row is None and not stamina:
+        return None
+    row = row or {}
+    zones = [row.get(f"power_z{n}_s") for n in range(1, 6)]
+    return {
+        "avg_power_w": row.get("avg_power_w"),
+        "norm_power_w": row.get("norm_power_w"),
+        "max_power_w": row.get("max_power_w"),
+        "gct_ms": row.get("gct_ms"),
+        "vert_osc_cm": row.get("vert_osc_cm"),
+        "vert_ratio": row.get("vert_ratio"),
+        "stride_cm": row.get("stride_cm"),
+        "gap_mps": row.get("gap_mps"),
+        "training_load": row.get("training_load"),
+        "te_label": row.get("te_label"),
+        "bb_change": row.get("bb_change"),
+        "power_zone_s": zones if any(z is not None for z in zones) else None,
+        "stamina_start_pct": stamina[0] if stamina else None,
+        "stamina_end_pct": stamina[-1] if stamina else None,
+        "stamina_min_pct": min(stamina) if stamina else None,
+    }

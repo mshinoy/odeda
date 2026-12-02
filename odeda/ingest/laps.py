@@ -90,6 +90,12 @@ def normalize_laps(
                 "avg_speed_mps": _num(lap.get("averageSpeed")),
                 "avg_cadence_spm": _num(lap.get("averageRunCadence")),
                 "elevation_gain_m": _num(lap.get("elevationGain")),
+                "avg_power_w": _num(lap.get("averagePower")),
+                "norm_power_w": _num(lap.get("normalizedPower")),
+                "gct_ms": _num(lap.get("groundContactTime")),
+                "vert_osc_cm": _num(lap.get("verticalOscillation")),
+                "stride_cm": _num(lap.get("strideLength")),
+                "vert_ratio": _num(lap.get("verticalRatio")),
             }
         )
     return rows
@@ -156,17 +162,22 @@ def sync_activity_workout(
     return {"activity_id": activity_id, "workout_steps": written}
 
 
+_DYNAMICS_LAP_COLUMNS = ("avg_power_w", "norm_power_w", "gct_ms", "vert_osc_cm", "stride_cm", "vert_ratio")
+
+
 def store_laps(store, activity_id: str, rows: Iterable[dict[str, Any]]) -> int:
     """Replace an activity's laps. Idempotent by construction."""
-    rows = list(rows)
+    rows = [{**dict.fromkeys(_DYNAMICS_LAP_COLUMNS), **r} for r in rows]
     with store.tx() as conn:
         conn.execute("DELETE FROM activity_laps WHERE activity_id = ?", (activity_id,))
         conn.executemany(
             "INSERT INTO activity_laps (activity_id, lap_index, start_offset_s, duration_s, "
             "distance_m, intensity, wkt_step_index, avg_hr, max_hr, avg_speed_mps, "
-            "avg_cadence_spm, elevation_gain_m) VALUES (:activity_id, :lap_index, "
+            "avg_cadence_spm, elevation_gain_m, avg_power_w, norm_power_w, gct_ms, "
+            "vert_osc_cm, stride_cm, vert_ratio) VALUES (:activity_id, :lap_index, "
             ":start_offset_s, :duration_s, :distance_m, :intensity, :wkt_step_index, "
-            ":avg_hr, :max_hr, :avg_speed_mps, :avg_cadence_spm, :elevation_gain_m)",
+            ":avg_hr, :max_hr, :avg_speed_mps, :avg_cadence_spm, :elevation_gain_m, "
+            ":avg_power_w, :norm_power_w, :gct_ms, :vert_osc_cm, :stride_cm, :vert_ratio)",
             rows,
         )
     return len(rows)

@@ -1903,6 +1903,8 @@ export interface components {
             /** Overrides */
             overrides: components["schemas"]["Override"][];
             route: components["schemas"]["RouteAssignment"] | null;
+            /** @description Power and form from the watch; null when it recorded none. */
+            running?: components["schemas"]["RunningSummary"] | null;
             /**
              * Has Gps
              * @description True when any sample carries a latitude.
@@ -2400,6 +2402,32 @@ export interface components {
             lat: (number | null)[];
             /** Lon */
             lon: (number | null)[];
+            /**
+             * Power W
+             * @description Running or cycling power, watts. Present only when the watch recorded it.
+             */
+            power_w?: (number | null)[] | null;
+            /**
+             * Gct Ms
+             * @description Ground contact time, ms. Present only from a watch with running dynamics, as are
+             *     the columns below.
+             */
+            gct_ms?: (number | null)[] | null;
+            /** Vert Osc Cm */
+            vert_osc_cm?: (number | null)[] | null;
+            /** Vert Ratio */
+            vert_ratio?: (number | null)[] | null;
+            /** Stride Cm */
+            stride_cm?: (number | null)[] | null;
+            /** Impact Factor */
+            impact_factor?: (number | null)[] | null;
+            /** Stamina Pct */
+            stamina_pct?: (number | null)[] | null;
+            /**
+             * Gap Mps
+             * @description Grade-adjusted speed, m/s.
+             */
+            gap_mps?: (number | null)[] | null;
         };
         /**
          * ActivityWeather
@@ -4512,6 +4540,27 @@ export interface components {
             avg_cadence_spm: number | null;
             /** Elevation Gain M */
             elevation_gain_m: number | null;
+            /**
+             * Avg Power W
+             * @description Running power for the lap; null from a watch that does not record it.
+             */
+            avg_power_w?: number | null;
+            /** Norm Power W */
+            norm_power_w?: number | null;
+            /**
+             * Gct Ms
+             * @description Ground contact time, milliseconds.
+             */
+            gct_ms?: number | null;
+            /** Vert Osc Cm */
+            vert_osc_cm?: number | null;
+            /** Stride Cm */
+            stride_cm?: number | null;
+            /**
+             * Vert Ratio
+             * @description Vertical oscillation as a percent of stride length.
+             */
+            vert_ratio?: number | null;
         };
         /**
          * LifetimeTotals
@@ -6916,6 +6965,67 @@ export interface components {
              *     than fetched per card as an activity's is: there are tens of routes, not thousands.
              */
             polyline?: string | null;
+        };
+        /**
+         * RunningSummary
+         * @description Power and form for a run, from a watch that records them (a Fenix 8 does; a
+         *     Forerunner 255 does not). Every field is null when the watch did not record it.
+         */
+        RunningSummary: {
+            /** Avg Power W */
+            avg_power_w: number | null;
+            /** Norm Power W */
+            norm_power_w: number | null;
+            /** Max Power W */
+            max_power_w: number | null;
+            /**
+             * Gct Ms
+             * @description Average ground contact time, milliseconds.
+             */
+            gct_ms: number | null;
+            /**
+             * Vert Osc Cm
+             * @description Average vertical oscillation, centimetres.
+             */
+            vert_osc_cm: number | null;
+            /**
+             * Vert Ratio
+             * @description Vertical oscillation as a percent of stride length.
+             */
+            vert_ratio: number | null;
+            /** Stride Cm */
+            stride_cm: number | null;
+            /**
+             * Gap Mps
+             * @description Average grade-adjusted speed, m/s.
+             */
+            gap_mps: number | null;
+            /**
+             * Training Load
+             * @description Garmin's load for this run (EPOC-based; its own scale, not Odeda's TRIMP).
+             */
+            training_load: number | null;
+            /**
+             * Te Label
+             * @description Garmin's training-effect label, e.g. AEROBIC_BASE.
+             */
+            te_label: string | null;
+            /**
+             * Bb Change
+             * @description Body Battery change over the run, negative when it drained.
+             */
+            bb_change: number | null;
+            /**
+             * Power Zone S
+             * @description Seconds in Garmin's power zones 1 to 5; null when not recorded.
+             */
+            power_zone_s: (number | null)[] | null;
+            /** Stamina Start Pct */
+            stamina_start_pct: number | null;
+            /** Stamina End Pct */
+            stamina_end_pct: number | null;
+            /** Stamina Min Pct */
+            stamina_min_pct: number | null;
         };
         /**
          * SetupStatus

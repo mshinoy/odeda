@@ -34,6 +34,7 @@ from typing import Any, Callable, Sequence
 from . import connect as connect_mod
 from . import details as details_mod
 from . import laps as laps_mod
+from . import running as running_mod
 from . import zones as zones_mod
 
 log = logging.getLogger(__name__)
@@ -252,6 +253,7 @@ def backfill_activities(
             row["trimp"] = load_mod.activity_trimp(row, stored, store.settings)
             row["raw_id"] = raw_id
             store.upsert("activities", ["activity_id"], row)
+            running_mod.store_summary(store, entry)
             written += 1
             if oldest is None or day < oldest:
                 oldest = day
@@ -428,7 +430,10 @@ def derive(store, progress: Progress) -> dict[str, Any]:
         store, progress=lambda msg: progress._say(f"[derive] {msg}")
     )
     progress.step(1, f"{clustered['routes']} routes")
-    return {"best_efforts": efforts, **clustered}
+    # Running power and dynamics the archive holds but the tables do not yet (a watch that
+    # records them arrived after the streams were stored). Local, and a no-op when current.
+    rebuilt = running_mod.reparse(store)
+    return {"best_efforts": efforts, **clustered, "running": rebuilt}
 
 
 # ---------------------------------------------------------------------------

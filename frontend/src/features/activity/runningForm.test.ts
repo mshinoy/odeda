@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import type { RunningForm } from "@/api/adapters";
+import { formTiles, hasForm, powerZoneShares, teLabelText } from "@/features/activity/runningForm";
+
+const NONE: RunningForm = {
+  avgPowerW: null, normPowerW: null, maxPowerW: null, gctMs: null, vertOscCm: null,
+  vertRatio: null, strideCm: null, gapMps: null, trainingLoad: null, teLabel: null,
+  bbChange: null, powerZoneS: null, staminaStartPct: null, staminaEndPct: null, staminaMinPct: null,
+};
+const FENIX: RunningForm = {
+  ...NONE, avgPowerW: 248, normPowerW: 273, maxPowerW: 420, gctMs: 274.8, vertOscCm: 6.89,
+  vertRatio: 8.47, strideCm: 81.85, trainingLoad: 53.96, teLabel: "AEROBIC_BASE", bbChange: -8,
+  powerZoneS: [1398.1, 11, 0, 0, 0], staminaStartPct: 100, staminaEndPct: 82, staminaMinPct: 82,
+};
+
+describe("formTiles", () => {
+  it("shows every measure the watch recorded", () => {
+    const tiles = Object.fromEntries(formTiles(FENIX).map((t) => [t.key, t]));
+    expect(tiles.power).toMatchObject({ value: "248 W", note: "normalized 273 · peak 420" });
+    expect(tiles.gct?.value).toBe("275 ms");
+    expect(tiles.bounce).toMatchObject({ value: "6.9 cm", note: "8.5 % of your stride" });
+    expect(tiles.stride?.value).toBe("0.82 m");
+    expect(tiles.stamina).toMatchObject({ value: "100 → 82 %", note: null });
+    expect(tiles.load).toMatchObject({ value: "54", note: "Aerobic base" });
+    expect(tiles.battery).toMatchObject({ value: "−8", note: "spent on this run" });
+  });
+
+  it("leaves out what was not recorded rather than showing zeros", () => {
+    expect(formTiles(NONE)).toEqual([]);
+    expect(formTiles({ ...NONE, strideCm: 90 }).map((t) => t.key)).toEqual(["stride"]);
+  });
+
+  it("notes a stamina low point only when it is below where the run ended", () => {
+    const t = formTiles({ ...FENIX, staminaMinPct: 70 }).find((x) => x.key === "stamina");
+    expect(t?.note).toBe("low point 70 %");
+  });
+});
+
+describe("powerZoneShares", () => {
+  it("turns seconds into shares that sum to 100", () => {
+    const shares = powerZoneShares(FENIX.powerZoneS) ?? [];
+    expect(shares).toHaveLength(5);
+    expect(shares.reduce((a, s) => a + s.pct, 0)).toBeCloseTo(100);
+    expect(shares[0]?.label).toBe("23:18");
+  });
+
+  it("is null when not recorded or empty", () => {
+    expect(powerZoneShares(null)).toBeNull();
+    expect(powerZoneShares([0, 0, 0, 0, 0])).toBeNull();
+  });
+});
+
+describe("hasForm and labels", () => {
+  it("has no panel for a run with nothing recorded", () => {
+    expect(hasForm(null)).toBe(false);
+    expect(hasForm(NONE)).toBe(false);
+    expect(hasForm(FENIX)).toBe(true);
+  });
+  it("makes a label readable", () => {
+    expect(teLabelText("AEROBIC_BASE")).toBe("Aerobic base");
+    expect(teLabelText(null)).toBeNull();
+  });
+});

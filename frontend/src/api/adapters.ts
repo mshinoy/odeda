@@ -85,6 +85,20 @@ export interface ActivityStreams {
    * a tailwind. Absent until the weather is known (`withHeadwind`).
    */
   headwindKmh?: (number | null)[];
+  /**
+   * Running power and dynamics, present only when the watch recorded them (a Fenix 8 does,
+   * a Forerunner 255 does not). Units are Garmin's: watts, milliseconds, centimetres,
+   * percent, and a dimensionless impact factor.
+   */
+  powerW?: (number | null)[];
+  gctMs?: (number | null)[];
+  vertOscCm?: (number | null)[];
+  vertRatio?: (number | null)[];
+  strideCm?: (number | null)[];
+  impactFactor?: (number | null)[];
+  staminaPct?: (number | null)[];
+  /** Grade-adjusted speed, m/s. */
+  gapMps?: (number | null)[];
 }
 
 /**
@@ -125,6 +139,35 @@ export interface Lap {
   avgSpeedMps: number | null;
   /** Steps per minute. */
   avgCadenceSpm: number | null;
+  /** Running power and form for the lap; null from a watch that does not record them. */
+  avgPowerW?: number | null;
+  normPowerW?: number | null;
+  gctMs?: number | null;
+  vertOscCm?: number | null;
+  strideCm?: number | null;
+  vertRatio?: number | null;
+}
+
+/** What the watch recorded about a run's power and form; null fields were not recorded. */
+export interface RunningForm {
+  avgPowerW: number | null;
+  normPowerW: number | null;
+  maxPowerW: number | null;
+  gctMs: number | null;
+  vertOscCm: number | null;
+  vertRatio: number | null;
+  strideCm: number | null;
+  gapMps: number | null;
+  trainingLoad: number | null;
+  /** Garmin's training-effect label, e.g. AEROBIC_BASE. */
+  teLabel: string | null;
+  /** Body Battery change over the run; negative when it drained. */
+  bbChange: number | null;
+  /** Seconds in Garmin's power zones 1 to 5; null when not recorded. */
+  powerZoneS: (number | null)[] | null;
+  staminaStartPct: number | null;
+  staminaEndPct: number | null;
+  staminaMinPct: number | null;
 }
 
 /** One step of the workout plan an activity followed. Units are Garmin's (see the API). */
@@ -332,6 +375,8 @@ export interface Activity {
   decouplingPct: number | null;
   efficiencyFactor: number | null;
   route: ActivityRoute | null;
+  /** Power and form from the watch; null when it recorded none. */
+  running?: RunningForm | null;
   gear: GearItem[];
   /** The fields the user has edited, in field order. */
   edits: FieldEdit[];
@@ -740,6 +785,26 @@ export function withPaceWindow(streams: ActivityStreams, windowS: number): Activ
   return { ...streams, smoothSpeedMps, paceSPerKm: smoothSpeedMps.map(paceFromSpeed) };
 }
 
+function toRunningForm(r: Schemas["RunningSummary"]): RunningForm {
+  return {
+    avgPowerW: r.avg_power_w,
+    normPowerW: r.norm_power_w,
+    maxPowerW: r.max_power_w,
+    gctMs: r.gct_ms,
+    vertOscCm: r.vert_osc_cm,
+    vertRatio: r.vert_ratio,
+    strideCm: r.stride_cm,
+    gapMps: r.gap_mps,
+    trainingLoad: r.training_load,
+    teLabel: r.te_label,
+    bbChange: r.bb_change,
+    powerZoneS: r.power_zone_s,
+    staminaStartPct: r.stamina_start_pct,
+    staminaEndPct: r.stamina_end_pct,
+    staminaMinPct: r.stamina_min_pct,
+  };
+}
+
 export function toActivityStreams(raw: Schemas["ActivityStreams"]): ActivityStreams {
   // Stops are left out of the mean, so the line near a traffic light shows the pace
   // you ran at, not a slow blend of running and standing.
@@ -761,6 +826,14 @@ export function toActivityStreams(raw: Schemas["ActivityStreams"]): ActivityStre
     gradientPct: gradients(raw.altitude_m, raw.distance_m),
     lat: raw.lat,
     lon: raw.lon,
+    ...(raw.power_w ? { powerW: raw.power_w } : {}),
+    ...(raw.gct_ms ? { gctMs: raw.gct_ms } : {}),
+    ...(raw.vert_osc_cm ? { vertOscCm: raw.vert_osc_cm } : {}),
+    ...(raw.vert_ratio ? { vertRatio: raw.vert_ratio } : {}),
+    ...(raw.stride_cm ? { strideCm: raw.stride_cm } : {}),
+    ...(raw.impact_factor ? { impactFactor: raw.impact_factor } : {}),
+    ...(raw.stamina_pct ? { staminaPct: raw.stamina_pct } : {}),
+    ...(raw.gap_mps ? { gapMps: raw.gap_mps } : {}),
   };
 }
 
@@ -837,7 +910,14 @@ export function toActivity(
       maxHr: l.max_hr,
       avgSpeedMps: l.avg_speed_mps,
       avgCadenceSpm: l.avg_cadence_spm,
+      avgPowerW: l.avg_power_w ?? null,
+      normPowerW: l.norm_power_w ?? null,
+      gctMs: l.gct_ms ?? null,
+      vertOscCm: l.vert_osc_cm ?? null,
+      strideCm: l.stride_cm ?? null,
+      vertRatio: l.vert_ratio ?? null,
     })),
+    running: detail.running ? toRunningForm(detail.running) : null,
     plan: detail.workout_steps
       .filter((w) => w.workout_index === (detail.workout_steps[0]?.workout_index ?? 0))
       .map((w) => ({
