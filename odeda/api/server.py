@@ -69,6 +69,7 @@ from ..edits import gear as gear_mod
 from ..edits import overrides as ov_mod
 from ..ingest import auto_sync as auto_mod
 from ..ingest import plan_ics as plan_ics_mod
+from ..analytics import detail as detail_mod
 from ..assistant import chat as chat_mod
 from ..assistant import config as assistant_cfg
 from ..assistant import llm as llm_mod
@@ -1277,7 +1278,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 ],
                 "decoupling_pct": None if dec is None else round(dec, 2),
                 "efficiency_factor": None if ef is None else round(ef, 3),
-                "km_splits": _splits(sample_rows),
+                "km_splits": detail_mod.km_splits(sample_rows),
                 "laps": laps,
                 "workout_steps": plan_steps,
                 "gear": gear_mod.for_activity(st, activity_id),
@@ -2138,51 +2139,3 @@ def _columnar_heatmap(grid: dict[str, Any]) -> dict[str, Any]:
         "lon": list(lon),
         "count": list(count),
     }
-
-
-#: Below this speed between two samples the athlete was standing, not moving: a traffic light,
-#: a drink stop, or a watch that paused and resumed somewhere else.
-STANDING_MPS = 0.5
-
-
-def _splits(samples: list[dict[str, Any]], split_m: float = 1000.0) -> list[dict[str, Any]]:
-    """Per-kilometre splits from a sample stream, in **moving** time.
-
-    A kilometre's time is the time spent moving through it, as the page's own moving time is.
-    Counting every second between the kilometre marks put a red light, a stop for water, or a
-    28-minute pause where the watch resumed elsewhere into whichever kilometre it fell in,
-    and a ride's kilometre read as 5 km/h.
-    """
-    if len(samples) < 2:
-        return []
-    out: list[dict[str, Any]] = []
-    target = split_m
-    moving_s = 0.0
-    prev_t: float | None = None
-    prev_d: float | None = None
-    hr_bucket: list[float] = []
-    for s in samples:
-        if s.get("hr") is not None:
-            hr_bucket.append(float(s["hr"]))
-        d = s.get("distance_m")
-        if d is None:
-            continue
-        t = float(s["elapsed_s"])
-        if prev_t is not None and prev_d is not None:
-            dt = t - prev_t
-            if dt > 0 and (float(d) - prev_d) / dt >= STANDING_MPS:
-                moving_s += dt
-        prev_t, prev_d = t, float(d)
-        if float(d) >= target:
-            out.append(
-                {
-                    "km": int(target / 1000),
-                    "seconds": round(moving_s, 1),
-                    "pace": perf.pace_str(moving_s / (split_m / 1000.0)) if moving_s > 0 else None,
-                    "avg_hr": round(sum(hr_bucket) / len(hr_bucket), 1) if hr_bucket else None,
-                }
-            )
-            moving_s = 0.0
-            hr_bucket = []
-            target += split_m
-    return out

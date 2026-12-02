@@ -17,10 +17,8 @@ back as `{"error": ...}` the model can read and correct.
 from __future__ import annotations
 
 import sqlite3
-import statistics
-from dataclasses import dataclass
 from datetime import date, timedelta
-from typing import Any, Callable, Mapping
+from typing import Any, Mapping
 
 from ..analytics import load as load_mod
 from ..analytics import performance as perf
@@ -28,82 +26,10 @@ from ..analytics import plan as plan_mod
 from ..analytics import reports as reports_mod
 from ..analytics import weather_effect as weather_mod
 
-#: Every list a tool returns is capped here, and says when it cut.
-MAX_ROWS = 60
-RUN_TYPES = ("running", "treadmill_running", "trail_running")
-SPORT_TYPES: dict[str, tuple[str, ...]] = {
-    "running": RUN_TYPES,
-    "cycling": ("cycling", "indoor_cycling"),
-    "swimming": ("swimming", "lap_swimming", "open_water_swimming"),
-    "walking": ("walking",),
-    "strength": ("strength_training", "strength"),
-}
-
-
-@dataclass(frozen=True)
-class Tool:
-    name: str
-    description: str
-    parameters: dict[str, Any]
-    run: Callable[[Any, Mapping[str, Any]], dict[str, Any]]
-
-    def spec(self) -> dict[str, Any]:
-        """The tool as a model is told about it (the common JSON-Schema shape)."""
-        return {"name": self.name, "description": self.description, "parameters": self.parameters}
-
-
-def _schema(properties: dict[str, Any], required: tuple[str, ...] = ()) -> dict[str, Any]:
-    return {"type": "object", "properties": properties, "required": list(required),
-            "additionalProperties": False}
-
-
-_DATE = {"type": "string", "description": "A date as 2026-11-30."}
-_SPORT = {"type": "string", "enum": sorted(SPORT_TYPES), "description": "The sport."}
-
-
-# ---------------------------------------------------------------------------
-# Small helpers
-# ---------------------------------------------------------------------------
-
-
-def _round(value: float | None, digits: int = 1) -> float | None:
-    return None if value is None else round(float(value), digits)
-
-
-def _avg(values: list[float]) -> float | None:
-    return statistics.fmean(values) if values else None
-
-
-def _day(text: Any, what: str) -> str:
-    try:
-        return date.fromisoformat(str(text)).isoformat()
-    except ValueError:
-        raise ValueError(f"{what} must be a date written 2026-11-30") from None
-
-
-def _types(sport: str) -> tuple[str, ...]:
-    if sport not in SPORT_TYPES:
-        raise ValueError(f"sport must be one of {', '.join(sorted(SPORT_TYPES))}")
-    return SPORT_TYPES[sport]
-
-
-def _in(types: tuple[str, ...]) -> str:
-    return ", ".join("?" for _ in types)
-
-
-def _capped(rows: list[Any]) -> tuple[list[Any], bool]:
-    return rows[:MAX_ROWS], len(rows) > MAX_ROWS
-
-
-def _pace(seconds: float | None, metres: float | None) -> float | None:
-    if not seconds or not metres:
-        return None
-    return round(seconds / (metres / 1000.0), 1)
-
-
-def _clock(seconds: float | None) -> str | None:
-    return None if seconds is None else perf.hms(seconds)
-
+from .toolkit import (  # noqa: F401  (re-exported: the other tool modules and tests use them)
+    MAX_ROWS, RUN_TYPES, SPORT_TYPES, Tool, _DATE, _SPORT, _avg, _capped, _clock, _day, _in,
+    _pace, _round, _schema, _types,
+)
 
 # ---------------------------------------------------------------------------
 # The tools
@@ -339,8 +265,8 @@ def find_activities(store, args: Mapping[str, Any]) -> dict[str, Any]:
     sport = str(args.get("sport", "running"))
     types = _types(sport)
     sql = (
-        "SELECT activity_id, day, activity_name, distance_m, moving_time_s, avg_hr, "
-        "elevation_gain_m FROM v_activities_included "
+        "SELECT activity_id, day, start_time_local, activity_type, activity_name, distance_m, moving_time_s, "
+        "avg_hr, max_hr, avg_cadence_spm, elevation_gain_m, trimp FROM v_activities_included "
         f"WHERE activity_type IN ({_in(types)}) AND distance_m > 0 AND moving_time_s > 0"
     )
     params: list[Any] = [*types]
@@ -350,6 +276,9 @@ def find_activities(store, args: Mapping[str, Any]) -> dict[str, Any]:
     if args.get("end"):
         sql += " AND day <= ?"
         params.append(_day(args["end"], "end"))
+    if args.get("name_contains"):
+        sql += " AND activity_name LIKE ?"
+        params.append(f"%{str(args['name_contains'])[:60]}%")
     if args.get("min_km") is not None:
         sql += " AND distance_m >= ?"
         params.append(float(args["min_km"]) * 1000.0)
@@ -366,11 +295,14 @@ def find_activities(store, args: Mapping[str, Any]) -> dict[str, Any]:
         "source": "activities",
         "activities": [
             {
-                "id": r["activity_id"], "day": r["day"], "name": r["activity_name"],
+                "id": r["activity_id"], "day": r["day"], "start": r["start_time_local"],
+                "type": r["activity_type"], "name": r["activity_name"],
                 "km": _round(float(r["distance_m"]) / 1000.0, 2),
                 "time": _clock(r["moving_time_s"]),
                 "pace_s_per_km": _pace(r["moving_time_s"], r["distance_m"]),
-                "avg_hr": _round(r["avg_hr"]), "climb_m": _round(r["elevation_gain_m"], 0),
+                "avg_hr": _round(r["avg_hr"]), "max_hr": _round(r["max_hr"], 0),
+                "cadence_spm": _round(r["avg_cadence_spm"], 0), "climb_m": _round(r["elevation_gain_m"], 0),
+                "load_trimp": _round(r["trimp"]),
             }
             for r in rows
         ],
@@ -430,8 +362,10 @@ TOOLS: dict[str, Tool] = {
                       "months": {"type": "integer", "minimum": 1, "maximum": 120}}, ("metric",)),
              health_trend),
         Tool("find_activities",
-             "Find activities of a sport in a date or distance window, newest, fastest or longest.",
+             "Find activities of a sport in a date, distance or name window, newest, fastest or longest. "
+             "Returns ids to pass to activity_detail, activity_intervals and similar_activities.",
              _schema({"sport": _SPORT, "start": _DATE, "end": _DATE,
+                      "name_contains": {"type": "string", "description": "Part of the activity's title."},
                       "min_km": {"type": "number", "minimum": 0}, "max_km": {"type": "number", "minimum": 0},
                       "sort": {"type": "string", "enum": ["newest", "fastest", "longest"]},
                       "limit": {"type": "integer", "minimum": 1, "maximum": 25}}),
@@ -441,6 +375,13 @@ TOOLS: dict[str, Tool] = {
              _schema({}), plan_status),
     )
 }
+
+
+from . import activity_tools, body_tools, query_tools  # noqa: E402  (they import toolkit, not this module)
+
+for _group in (activity_tools, body_tools, query_tools):
+    for _tool in _group.TOOLS:
+        TOOLS[_tool.name] = _tool
 
 
 # ---------------------------------------------------------------------------

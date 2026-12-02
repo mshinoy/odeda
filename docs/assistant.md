@@ -51,7 +51,7 @@ separately by the provider.
 * **It cannot change anything.** The assistant reads through a read-only connection to the
   database. It can look things up; it cannot sync, edit or delete.
 * **Bounded.** A conversation sends only its last 24 messages, a question is limited to 4000
-  characters, one question makes at most eight rounds of function calls, and the app answers
+  characters, one question makes at most ten rounds of function calls, and the app answers
   at most 60 questions an hour, so a stuck page cannot run up a bill.
 * **The public demo has no assistant**, since someone else would pay for it.
 
@@ -67,8 +67,44 @@ separately by the provider.
 | `weather_effect` | what heat costs your pace and heart rate |
 | `load_status` | fitness, fatigue, form and the weekly ramp |
 | `health_trend` | weight, resting HR, HRV, sleep or VO2max by month |
-| `find_activities` | activities of a sport in a window, by newest, fastest or longest |
+| `find_activities` | activities of a sport in a date, distance or name window, by newest, fastest or longest, with the ids the functions below take |
 | `plan_status` | the plan you follow, the goal race and the recent weeks against it |
+
+**One run, in depth**
+
+| Function | Answers |
+|---|---|
+| `activity_detail` | one activity in full (no id means the latest): totals, heart-rate zones, km splits in moving time, first half against second, efficiency, aerobic decoupling, weather, gear, route, the plan session it answered, and what you came into it with (sleep, resting heart rate, the week before) |
+| `activity_intervals` | the run's intervals. With a structured workout on the watch, each lap is judged against its step: planned length, target pace, heart rate or cadence, share of time on target. Without one, the faster and slower stretches are read from the speed stream: how many, how long, how fast, whether they faded |
+| `interval_history` | structured workouts over time, each reduced to how many laps met their target |
+| `similar_activities` | a run against your others of about the same distance: where its pace ranks, the typical pace and heart rate, pace at the same heart rate |
+
+**How things change**
+
+| Function | Answers |
+|---|---|
+| `activity_series` | sessions, km, pace, heart rate, cadence, efficiency, climb and load by week, month, quarter or year, filtered by date, distance or heart rate (runs at the same effort over the months show fitness) |
+| `hr_zone_mix` | time in each heart-rate zone by period, and the easy share |
+| `habits` | when you train (weekday, hour, month) and consistency |
+| `routes_summary` | the routes you repeat, with attempts and best time; one route's every attempt |
+| `gear_status` | shoes and bikes with distance, first and last use, retirement limit |
+
+**Recovery, body and the goal**
+
+| Function | Answers |
+|---|---|
+| `recovery_detail` | day by day or by week: sleep and its stages, resting heart rate, HRV, stress, body battery, steps, readiness |
+| `readiness_now` | today's readiness and what it is made of |
+| `body_trend` | weight and body fat by month, weigh-in consistency, speed against weight |
+| `race_outlook` | days to go, projected finish and its range, fitness against what the plan needs, form on race day, taper, where you stand against the plan |
+| `plan_upcoming` | the sessions still to come in the next days |
+
+**For a question nothing above answers**
+
+| Function | Answers |
+|---|---|
+| `describe_data` | the tables a query can read, their columns and units |
+| `run_query` | one read-only SQL SELECT over them: at most 200 rows, five seconds. The database itself refuses anything that writes, and positions (latitude, longitude, route shapes) and the sync archives, settings and login sessions cannot be read at all, so a question sent to a hosted model never carries where you live |
 
 ## What it can and cannot tell you
 
@@ -77,5 +113,9 @@ separately by the provider.
   cause, and it says how many runs and weigh-ins each period rests on.
 * **It is only as good as the data.** Rides and swims are thinner than runs in most histories,
   and a check on the numbers is worth making before acting on them.
+* **A run with no structured workout has no plan to be faithful to.** A run/walk done by feel, or a
+  club session, has no laps or targets on the watch. The assistant reads the faster and slower
+  stretches from the speed stream and describes them; it does not know what you meant to do, so
+  tell it ("I tried 4 minutes running, 1 walking") and it will compare.
 * **A small model is a weaker reader.** A model with less judgment picks the wrong function more
   often and explains causes less carefully.

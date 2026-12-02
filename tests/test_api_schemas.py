@@ -19,7 +19,8 @@ from fastapi.testclient import TestClient
 from odeda.analytics import performance as perf
 from odeda.analytics import routes as routes_mod
 from odeda.api import schemas
-from odeda.api.server import _splits, create_app
+from odeda.analytics.detail import km_splits as _splits
+from odeda.api.server import create_app
 from odeda.db import fields as fields_mod
 from odeda.db.store import Store
 from odeda.edits import gear as gear_mod
