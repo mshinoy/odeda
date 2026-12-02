@@ -1,5 +1,6 @@
 import { useConfig } from "@/api/queries/useSettings";
 import { BasicsPanel, PasswordPanel } from "@/features/settings/BasicsPanel";
+import { AssistantPanel } from "@/features/settings/AssistantPanel";
 import { AboutPanel } from "@/features/settings/AboutPanel";
 import { BackupPanel } from "@/features/settings/BackupPanel";
 import { EditsPanel } from "@/features/settings/EditsPanel";
@@ -26,6 +27,7 @@ export function SettingsPage() {
       </div>
       <div className="flex flex-col gap-6">
         <SyncPanel />
+        <AssistantPanel />
         <EditsPanel />
         <BackupPanel />
         <PasswordPanel />

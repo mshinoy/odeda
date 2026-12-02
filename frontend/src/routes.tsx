@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { ActivitiesPage } from "@/features/activities/ActivitiesPage";
 import { ActivityPage } from "@/features/activity/ActivityPage";
+import { AskPage } from "@/features/ask/AskPage";
 import { ComparePage } from "@/features/compare/ComparePage";
 import { GearPage } from "@/features/gear/GearPage";
 import { HealthPage } from "@/features/health/HealthPage";
@@ -54,6 +55,7 @@ export const router = createBrowserRouter([
           // The list of routes lives on the map now; old links keep their ?route= and ?kind=.
           { path: "routes", element: <RoutesToMap /> },
           { path: "routes/:id", element: <RoutePage /> },
+          { path: "ask", element: <AskPage /> },
           { path: "compare", element: <ComparePage /> },
           { path: "settings", element: <SettingsPage /> },
           { path: "gear", element: <GearPage /> },

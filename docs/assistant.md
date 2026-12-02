@@ -26,6 +26,35 @@ command to its MCP servers (`"command": "docker", "args": ["exec", "-i", "odeda"
 Other apps that speak MCP can use it the same way; whether a given one can start a local
 command is that app's feature, so try it before relying on it.
 
+## The chat inside Odeda
+
+**Ask** in the top bar is a chat page over the same functions, for anyone running Odeda, with no
+other AI app needed. Pick the model in **Settings → Assistant**:
+
+| Provider | Needs |
+|---|---|
+| Anthropic (Claude) | an API key from the Claude Platform |
+| OpenAI | an API key from the OpenAI platform |
+| Google Gemini | an API key from Google AI Studio (its OpenAI-compatible endpoint) |
+| OpenRouter | an OpenRouter key |
+| Ollama, LM Studio, llama.cpp, vLLM | nothing: a model on your own machine or network |
+
+A chat-app subscription (ChatGPT, Claude, Gemini) is **not** an API key. The key is billed
+separately by the provider.
+
+* **The key stays on the server**, in a private file (`assistant.json` in the token folder,
+  readable only by the app), which a backup does not copy. It is typed in once, never shown again
+  and never logged, and it is removed from any error message.
+* **What leaves your machine is said on the page.** With a hosted model, your question and the
+  numbers the functions return for it are sent to that provider. With a model on your own
+  network, nothing leaves it. Nothing else in Odeda is ever sent.
+* **It cannot change anything.** The assistant reads through a read-only connection to the
+  database. It can look things up; it cannot sync, edit or delete.
+* **Bounded.** A conversation sends only its last 24 messages, a question is limited to 4000
+  characters, one question makes at most eight rounds of function calls, and the app answers
+  at most 60 questions an hour, so a stuck page cannot run up a bill.
+* **The public demo has no assistant**, since someone else would pay for it.
+
 ## The functions
 
 | Function | Answers |

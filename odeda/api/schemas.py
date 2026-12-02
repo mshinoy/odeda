@@ -16,7 +16,7 @@ declared as `int` (0/1), not `bool`, so the JSON is unchanged from before typing
 
 from __future__ import annotations
 
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -3281,3 +3281,64 @@ class PlanTableCurrent(_Model):
 class PlanTableStopped(_Model):
     status: str
     plan_id: int
+
+
+# ---------------------------------------------------------------------------
+# The assistant
+# ---------------------------------------------------------------------------
+
+
+class AssistantPreset(_Model):
+    id: str
+    label: str
+    kind: str
+    base_url: str
+    needs_key: bool
+    note: str
+
+
+class AssistantConfig(_Model):
+    configured: bool
+    provider: str
+    base_url: str
+    model: str
+    has_key: bool
+    """Whether a key is saved. The key itself is never sent to the page."""
+    kind: str
+    leaves_machine: bool
+    """True when the questions, and the numbers they touch, go to a server outside this
+    machine's own network."""
+    presets: list[AssistantPreset]
+
+
+class AssistantConfigRequest(_Model):
+    provider: str
+    base_url: str | None = None
+    """Blank uses the provider's own address."""
+    model: str
+    api_key: str | None = None
+    """Not given keeps the saved key; an empty string clears it."""
+
+
+class AssistantMessage(_Model):
+    role: str
+    """`user` or `assistant`."""
+    content: str
+
+
+class AssistantChatRequest(_Model):
+    messages: list[AssistantMessage]
+    """The conversation so far; the last message is the question."""
+
+
+class AssistantToolUse(_Model):
+    tool: str
+    args: dict[str, Any]
+    error: str | None = None
+
+
+class AssistantAnswer(_Model):
+    answer: str
+    tools_used: list[AssistantToolUse]
+    model: str
+    leaves_machine: bool
