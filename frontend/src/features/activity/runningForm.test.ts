@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { RunningForm } from "@/api/adapters";
-import { formTiles, hasForm, powerZoneShares, teLabelText } from "@/features/activity/runningForm";
+import {
+  economyLine,
+  fadeLines,
+  formTiles,
+  hasForm,
+  powerZoneShares,
+  teLabelText,
+} from "@/features/activity/runningForm";
 
 const NONE: RunningForm = {
   avgPowerW: null, normPowerW: null, maxPowerW: null, gctMs: null, vertOscCm: null,
@@ -59,5 +66,37 @@ describe("hasForm and labels", () => {
   it("makes a label readable", () => {
     expect(teLabelText("AEROBIC_BASE")).toBe("Aerobic base");
     expect(teLabelText(null)).toBeNull();
+  });
+});
+
+describe("fadeLines", () => {
+  const fade = [
+    { measure: "gct_ms", label: "Ground contact", unit: "ms", firstHalf: 270, secondHalf: 281, changePct: 4.1 },
+    { measure: "stride_cm", label: "Stride", unit: "cm", firstHalf: 82, secondHalf: 79.5, changePct: -3 },
+    { measure: "power_w", label: "Power", unit: "W", firstHalf: 250, secondHalf: 251, changePct: 0.4 },
+    { measure: "vert_osc_cm", label: "Bounce", unit: "cm", firstHalf: 7.1, secondHalf: 6.8, changePct: -4.2 },
+  ];
+  it("says which way each measure moved and whether that is the costly way", () => {
+    const lines = Object.fromEntries(fadeLines(fade).map((l) => [l.key, l]));
+    expect(lines.gct_ms).toMatchObject({ value: "270 → 281 ms", change: "+4 %", tone: "worse" });
+    expect(lines.stride_cm).toMatchObject({ value: "82.0 → 79.5 cm", change: "−3 %", tone: "worse" });
+    expect(lines.power_w).toMatchObject({ change: "steady", tone: "steady" });
+    expect(lines.vert_osc_cm?.tone).toBe("better");
+  });
+  it("is empty without data", () => {
+    expect(fadeLines(null)).toEqual([]);
+  });
+});
+
+describe("economyLine", () => {
+  it("compares with the usual once there is one", () => {
+    expect(economyLine({ ...FENIX, workKjPerKm: 3.9, workVsTypicalPct: -5, workPeers: 6 })).toBe(
+      "3.9 kJ per km, 5 % less than your usual over 6 runs",
+    );
+    expect(economyLine({ ...FENIX, workKjPerKm: 3.9, workVsTypicalPct: 0.4, workPeers: 6 })).toContain("the same as");
+  });
+  it("says there is nothing to compare with yet", () => {
+    expect(economyLine({ ...FENIX, workKjPerKm: 4.1, workVsTypicalPct: null })).toContain("nothing to compare");
+    expect(economyLine(FENIX)).toBeNull();
   });
 });

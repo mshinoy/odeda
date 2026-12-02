@@ -168,3 +168,83 @@ class TestAssistant:
 
         d = T.activity_detail(seeded_store, {})
         assert d["power_and_form"] is None
+
+
+def _run_samples(n=100, fade=0.0):
+    """A stream of `n` running samples whose ground contact lengthens by `fade` over the run."""
+    return [{"elapsed_s": i * 5.0, "gct_ms": 270.0 + fade * i / n, "vert_osc_cm": 7.0, "vert_ratio": 8.5,
+             "stride_cm": 82.0 - fade / 10 * i / n, "power_w": 250.0} for i in range(n)]
+
+
+class TestFormFade:
+    def test_halves_are_compared_by_running_samples(self):
+        from odeda.analytics import detail
+
+        fade = {f["measure"]: f for f in detail.form_fade(_run_samples(100, fade=20.0))}
+        assert fade["gct_ms"]["change_pct"] > 3.0 and fade["gct_ms"]["second_half"] > fade["gct_ms"]["first_half"]
+        assert fade["vert_osc_cm"]["change_pct"] == 0.0 and fade["power_w"]["change_pct"] == 0.0
+        assert fade["stride_cm"]["change_pct"] < 0
+
+    def test_walk_breaks_do_not_count(self):
+        from odeda.analytics import detail
+
+        walk = [{"elapsed_s": 1000.0 + i, "gct_ms": None, "vert_osc_cm": None, "vert_ratio": None,
+                 "stride_cm": None, "power_w": 150.0} for i in range(300)]
+        fade = {f["measure"]: f for f in detail.form_fade(_run_samples(100) + walk)}
+        assert fade["power_w"]["second_half"] == 250.0
+
+    def test_too_little_running_says_nothing(self):
+        from odeda.analytics import detail
+
+        assert detail.form_fade(_run_samples(30)) is None
+        assert detail.form_fade([]) is None
+
+
+class TestWork:
+    def test_kj_per_km(self):
+        from odeda.analytics import detail
+
+        assert detail.work_per_km_kj(250.0, 3000.0, 10000.0) == pytest.approx(75.0)
+        assert detail.work_per_km_kj(None, 3000.0, 10000.0) is None
+        assert detail.work_per_km_kj(250.0, 3000.0, 500.0) is None  # too short to mean anything
+
+    def test_typical_needs_three_other_runs(self, store):
+        from odeda.analytics import detail
+
+        for n, p in enumerate((240.0, 250.0, 260.0), 1):
+            store.upsert("activities", ["activity_id"], {
+                "activity_id": f"r{n}", "day": f"2026-12-0{n}", "start_time_local": f"2026-12-0{n}T06:00:00",
+                "activity_type": "running", "activity_name": "R", "distance_m": 10000.0,
+                "moving_time_s": 3000.0, "duration_s": 3000.0})
+            store.upsert("activity_running_summary", ["activity_id"], {"activity_id": f"r{n}", "avg_power_w": p})
+        store.conn.commit()
+        work = detail.work_per_km_kj(275.0, 3000.0, 10000.0)
+        pct, peers = detail.work_vs_typical(store, "new", work)
+        assert peers == 3 and pct == pytest.approx(10.0, abs=0.1)  # 82.5 vs a median of 75
+        assert detail.work_vs_typical(store, "new", work, min_peers=4) == (None, 3)
+
+
+class TestPowerJudgedLaps:
+    def test_laps_carry_power_and_the_summary_shows_the_drift(self):
+        from odeda.analytics import detail
+
+        step = {"workout_index": 0, "step_index": 1, "intensity": "ACTIVE", "duration_type": "TIME",
+                "duration_value": 240.0, "target_type": None, "target_value": None,
+                "target_low": None, "target_high": None}
+        laps = [{"lap_index": i, "intensity": "ACTIVE", "wkt_step_index": 1, "duration_s": 240.0,
+                 "distance_m": 600.0, "avg_hr": 140, "avg_power_w": w, "gct_ms": 270.0 + i,
+                 "avg_speed_mps": 2.5, "start_offset_s": 0.0}
+                for i, w in ((1, 300.0), (2, 290.0), (3, 270.0))]
+        judged = detail.judge_laps(laps, [step], [])
+        assert judged[0]["avg_power_w"] == 300 and judged[1]["ground_contact_ms"] == 272
+        summary = detail.adherence_summary(judged, [step])
+        assert summary["hard_lap_power_w"] == 287
+        assert summary["hard_lap_power_first_to_last_pct"] == -10.0
+
+    def test_no_power_adds_nothing(self):
+        from odeda.analytics import detail
+
+        judged = detail.judge_laps([{"lap_index": 1, "intensity": "ACTIVE", "wkt_step_index": None,
+                                     "duration_s": 60.0, "distance_m": 200.0, "avg_hr": 130}], [], [])
+        assert "avg_power_w" not in judged[0]
+        assert "hard_lap_power_w" not in detail.adherence_summary(judged, [])

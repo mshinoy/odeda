@@ -1,5 +1,6 @@
 import type { RunningForm } from "@/api/adapters";
-import { formTiles, powerZoneShares } from "@/features/activity/runningForm";
+import { cn } from "@/lib/utils";
+import { economyLine, fadeLines, formTiles, powerZoneShares } from "@/features/activity/runningForm";
 
 // Zone 1 is the easiest; the ramp deepens with the zone, in the page's own accent.
 const ZONE_OPACITY = [0.3, 0.45, 0.6, 0.8, 1];
@@ -11,6 +12,8 @@ const ZONE_OPACITY = [0.3, 0.45, 0.6, 0.8, 1];
 export function RunningFormPanel({ form }: { form: RunningForm }) {
   const tiles = formTiles(form);
   const zones = powerZoneShares(form.powerZoneS);
+  const fade = fadeLines(form.formFade);
+  const economy = economyLine(form);
   return (
     <section className="bg-card shadow-card flex flex-col gap-4 rounded-2xl border p-5">
       <h2 className="text-lg font-semibold">Power and form</h2>
@@ -23,6 +26,34 @@ export function RunningFormPanel({ form }: { form: RunningForm }) {
           </div>
         ))}
       </dl>
+      {economy && <p className="text-sm">{economy}</p>}
+      {fade.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <h3 className="text-muted-foreground text-xs">
+            Through the run: first half of the running against the second
+          </h3>
+          <ul className="flex flex-wrap gap-x-8 gap-y-1 text-sm">
+            {fade.map((f) => (
+              <li key={f.key} className="flex items-baseline gap-2">
+                <span className="text-muted-foreground">{f.label}</span>
+                <span className="tabular-nums">
+                  {f.value}{" "}
+                  <span
+                    className={cn(
+                      "text-xs font-medium",
+                      f.tone === "worse" && "text-status-warning",
+                      f.tone === "better" && "text-status-good",
+                      f.tone === "steady" && "text-muted-foreground",
+                    )}
+                  >
+                    {f.change}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {zones && (
         <div className="flex flex-col gap-1.5">
           <h3 className="text-muted-foreground text-xs">Time in power zones</h3>

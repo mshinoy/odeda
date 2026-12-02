@@ -244,6 +244,11 @@ def judge_laps(
             if lap.get("duration_s") and lap.get("distance_m") else None,
             "avg_hr": None if lap.get("avg_hr") is None else round(lap["avg_hr"]),
         }
+        # From a watch that records power and form; absent otherwise, never zero.
+        if lap.get("avg_power_w") is not None:
+            row["avg_power_w"] = round(lap["avg_power_w"])
+        if lap.get("gct_ms") is not None:
+            row["ground_contact_ms"] = round(lap["gct_ms"])
         if step is not None:
             kind = str(step.get("target_type") or "")
             rng = _range(step)
@@ -274,7 +279,16 @@ def adherence_summary(judged: Sequence[Mapping[str, Any]], steps: Sequence[Mappi
     planned_reps = sum(
         planned_count(steps, s["step_index"]) for s in steps if not is_repeat(s) and s.get("intensity") in ("ACTIVE", "INTERVAL")
     )
+    hard_power = [j["avg_power_w"] for j in judged
+                  if j.get("intensity") in ("ACTIVE", "INTERVAL") and j.get("avg_power_w")]
+    power = {}
+    if len(hard_power) >= 2:
+        power = {
+            "hard_lap_power_w": round(statistics.fmean(hard_power)),
+            "hard_lap_power_first_to_last_pct": round(100.0 * (hard_power[-1] - hard_power[0]) / hard_power[0], 1),
+        }
     return {
+        **power,
         "laps": len(judged),
         "laps_with_target": len(targeted),
         "laps_on_target": len(on),
@@ -438,6 +452,14 @@ def running_summary(row: dict[str, Any] | None, store, activity_id: str) -> dict
     if row is None and not stamina:
         return None
     row = row or {}
+    act = store.query(
+        "SELECT moving_time_s, distance_m FROM v_activities_included WHERE activity_id = ?", (activity_id,))
+    work = work_per_km_kj(row.get("avg_power_w"), act[0]["moving_time_s"] if act else None,
+                          act[0]["distance_m"] if act else None)
+    vs, peers = work_vs_typical(store, activity_id, work)
+    dyn = store.query(
+        "SELECT elapsed_s, gct_ms, vert_osc_cm, vert_ratio, stride_cm, power_w FROM activity_samples "
+        "WHERE activity_id = ? AND gct_ms IS NOT NULL ORDER BY elapsed_s", (activity_id,))
     zones = [row.get(f"power_z{n}_s") for n in range(1, 6)]
     return {
         "avg_power_w": row.get("avg_power_w"),
@@ -455,4 +477,79 @@ def running_summary(row: dict[str, Any] | None, store, activity_id: str) -> dict
         "stamina_start_pct": stamina[0] if stamina else None,
         "stamina_end_pct": stamina[-1] if stamina else None,
         "stamina_min_pct": min(stamina) if stamina else None,
+        "work_kj_per_km": None if work is None else round(work, 2),
+        "work_vs_typical_pct": vs,
+        "work_peers": peers,
+        "form_fade": form_fade([dict(r) for r in dyn]),
     }
+
+
+#: The form measures compared first half against second half, with their unit labels.
+_FADE_MEASURES = (
+    ("gct_ms", "Ground contact", "ms"),
+    ("vert_osc_cm", "Bounce", "cm"),
+    ("vert_ratio", "Bounce per stride", "%"),
+    ("stride_cm", "Stride", "cm"),
+    ("power_w", "Power", "W"),
+)
+MIN_RUNNING_SAMPLES = 40
+
+
+def _median(values: list[float]) -> float:
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    return ordered[mid] if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2.0
+
+
+def form_fade(samples: list[dict[str, Any]]) -> list[dict[str, Any]] | None:
+    """How running form changed from the first half of the running to the second.
+
+    Only samples where the watch measured ground contact count as running, so the walk
+    breaks of a run/walk session do not drag the numbers; the halves are by running
+    time, not by clock. Medians, so a dropout does not move them. None when the run has
+    too few running samples to say anything (under `MIN_RUNNING_SAMPLES`).
+    """
+    run = [s for s in samples if s.get("gct_ms") is not None]
+    if len(run) < MIN_RUNNING_SAMPLES:
+        return None
+    half = len(run) // 2
+    out = []
+    for key, label, unit in _FADE_MEASURES:
+        first = [float(s[key]) for s in run[:half] if s.get(key) is not None and (key != "power_w" or s[key] > 0)]
+        second = [float(s[key]) for s in run[half:] if s.get(key) is not None and (key != "power_w" or s[key] > 0)]
+        if len(first) < MIN_RUNNING_SAMPLES // 2 or len(second) < MIN_RUNNING_SAMPLES // 2:
+            continue
+        a, b = _median(first), _median(second)
+        out.append({"measure": key, "label": label, "unit": unit, "first_half": round(a, 2),
+                    "second_half": round(b, 2),
+                    "change_pct": round(100.0 * (b - a) / a, 1) if a else None})
+    return out or None
+
+
+def work_per_km_kj(avg_power_w: float | None, moving_s: float | None, distance_m: float | None) -> float | None:
+    """Energy the legs delivered per kilometre, from average power: kJ per km. Lower for
+    the same course is more economical. Includes any walking, as the averages do."""
+    if not avg_power_w or not moving_s or not distance_m or distance_m < 1000:
+        return None
+    return float(avg_power_w) * float(moving_s) / (float(distance_m) / 1000.0) / 1000.0
+
+
+def work_vs_typical(store, activity_id: str, work: float | None, min_peers: int = 3) -> tuple[float | None, int]:
+    """This run's kJ per km against the median of the athlete's other runs with power.
+    Returns (percent above the typical, number of other runs); None until `min_peers`."""
+    if work is None:
+        return None, 0
+    peers = []
+    for r in store.query(
+        "SELECT s.avg_power_w, a.moving_time_s, a.distance_m FROM activity_running_summary s "
+        "JOIN v_activities_included a ON a.activity_id = s.activity_id "
+        "WHERE a.activity_type IN ('running', 'treadmill_running', 'trail_running') "
+        "AND s.activity_id != ? AND s.avg_power_w IS NOT NULL", (activity_id,),
+    ):
+        w = work_per_km_kj(r["avg_power_w"], r["moving_time_s"], r["distance_m"])
+        if w:
+            peers.append(w)
+    if len(peers) < min_peers:
+        return None, len(peers)
+    typical = _median(peers)
+    return round(100.0 * (work - typical) / typical, 1), len(peers)

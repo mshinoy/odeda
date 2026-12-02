@@ -1,7 +1,7 @@
 // What a watch that records running power and form says about one run, as the tiles the
 // page shows. Pure, so what is shown and what is left out can be tested: a tile appears
 // only when the watch recorded the measure (a Forerunner leaves them all out).
-import type { RunningForm } from "@/api/adapters";
+import type { FormFadeItem, RunningForm } from "@/api/adapters";
 import { formatDuration } from "@/lib/format";
 
 export interface FormTile {
@@ -108,4 +108,54 @@ export function powerZoneShares(zones: readonly (number | null)[] | null | undef
 /** Whether the run has anything worth a panel. */
 export function hasForm(r: RunningForm | null | undefined): r is RunningForm {
   return !!r && (formTiles(r).length > 0 || powerZoneShares(r.powerZoneS) !== null);
+}
+
+export interface FadeLine {
+  key: string;
+  label: string;
+  /** "270 → 281 ms". */
+  value: string;
+  /** "+4 %", "−2 %"; "no change" inside a percent. */
+  change: string;
+  /** Tone: the measure moved the costly way by enough to notice. */
+  tone: "worse" | "better" | "steady";
+}
+
+// For these, a rise is the costly direction; for stride and power a fall is.
+const RISE_IS_WORSE = new Set(["gct_ms", "vert_osc_cm", "vert_ratio"]);
+const NOTICEABLE_PCT = 2;
+
+function decimals(unit: string): number {
+  return unit === "cm" || unit === "%" ? 1 : 0;
+}
+
+/** First half against second half, as lines; steady inside two percent. */
+export function fadeLines(fade: readonly FormFadeItem[] | null | undefined): FadeLine[] {
+  if (!fade) return [];
+  return fade.map((f) => {
+    const d = decimals(f.unit);
+    const change = f.changePct;
+    const steady = change === null || Math.abs(change) < NOTICEABLE_PCT;
+    const rose = (change ?? 0) > 0;
+    const worse = RISE_IS_WORSE.has(f.measure) ? rose : !rose;
+    return {
+      key: f.measure,
+      label: f.label,
+      value: `${f.firstHalf.toFixed(d)} → ${f.secondHalf.toFixed(d)} ${f.unit}`,
+      change: steady
+        ? "steady"
+        : `${rose ? "+" : "−"}${Math.abs(Math.round(change ?? 0))} %`,
+      tone: steady ? "steady" : worse ? "worse" : "better",
+    };
+  });
+}
+
+/** "3.9 kJ per km, 5 % less than your usual" or null until there is something to compare. */
+export function economyLine(r: RunningForm): string | null {
+  if (r.workKjPerKm == null) return null;
+  const base = `${r.workKjPerKm.toFixed(1)} kJ per km`;
+  const vs = r.workVsTypicalPct;
+  if (vs == null) return `${base} (the first runs with power: nothing to compare with yet)`;
+  if (Math.abs(vs) < 1) return `${base}, the same as your usual`;
+  return `${base}, ${Math.abs(Math.round(vs))} % ${vs < 0 ? "less" : "more"} than your usual over ${r.workPeers ?? 0} runs`;
 }

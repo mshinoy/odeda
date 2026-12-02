@@ -3797,6 +3797,24 @@ export interface components {
             ctl: number;
         };
         /**
+         * FormFade
+         * @description One form measure, first half of the running against the second (medians).
+         */
+        FormFade: {
+            /** Measure */
+            measure: string;
+            /** Label */
+            label: string;
+            /** Unit */
+            unit: string;
+            /** First Half */
+            first_half: number;
+            /** Second Half */
+            second_half: number;
+            /** Change Pct */
+            change_pct: number | null;
+        };
+        /**
          * FormForecast
          * @description Fitness, fatigue and form from today to race morning, under the plan.
          */
@@ -7026,6 +7044,29 @@ export interface components {
             stamina_end_pct: number | null;
             /** Stamina Min Pct */
             stamina_min_pct: number | null;
+            /**
+             * Work Kj Per Km
+             * @description Energy per kilometre from average power (kJ/km); lower is more economical.
+             */
+            work_kj_per_km?: number | null;
+            /**
+             * Work Vs Typical Pct
+             * @description This run's kJ/km against the median of your other runs with power; null until there
+             *     are at least three of those.
+             */
+            work_vs_typical_pct?: number | null;
+            /**
+             * Work Peers
+             * @description How many other runs with power that comparison used.
+             * @default 0
+             */
+            work_peers: number;
+            /**
+             * Form Fade
+             * @description First half of the running against the second, for each form measure recorded; null
+             *     when the run has too little running to say.
+             */
+            form_fade?: components["schemas"]["FormFade"][] | null;
         };
         /**
          * SetupStatus

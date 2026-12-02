@@ -205,7 +205,7 @@ def activity_intervals(store, args: Mapping[str, Any]) -> dict[str, Any]:
     aid = r["activity_id"]
     laps = store.query(
         "SELECT lap_index, start_offset_s, duration_s, distance_m, intensity, wkt_step_index, avg_hr, "
-        "max_hr, avg_speed_mps, avg_cadence_spm FROM activity_laps WHERE activity_id = ? ORDER BY lap_index",
+        "max_hr, avg_speed_mps, avg_cadence_spm, avg_power_w, gct_ms FROM activity_laps WHERE activity_id = ? ORDER BY lap_index",
         (aid,),
     )
     steps = store.query(
@@ -260,7 +260,7 @@ def interval_history(store, args: Mapping[str, Any]) -> dict[str, Any]:
     for a in ids:
         laps = store.query(
             "SELECT lap_index, start_offset_s, duration_s, distance_m, intensity, wkt_step_index, avg_hr, "
-            "max_hr, avg_speed_mps, avg_cadence_spm FROM activity_laps WHERE activity_id = ?", (a["activity_id"],),
+            "max_hr, avg_speed_mps, avg_cadence_spm, avg_power_w, gct_ms FROM activity_laps WHERE activity_id = ?", (a["activity_id"],),
         )
         steps = store.query(
             "SELECT workout_index, step_index, intensity, duration_type, duration_value, target_type, "
@@ -383,6 +383,15 @@ def activity_series(store, args: Mapping[str, Any]) -> dict[str, Any]:
         r["activity_id"]: r for r in store.query(
             "SELECT activity_id, avg_power_w, gct_ms, vert_osc_cm FROM activity_running_summary")
     }
+    drop = {
+        r["activity_id"]: float(r["first"]) - float(r["last"]) for r in store.query(
+            "SELECT s.activity_id, "
+            "(SELECT stamina_pct FROM activity_samples a WHERE a.activity_id = s.activity_id "
+            " AND a.stamina_pct IS NOT NULL ORDER BY a.elapsed_s LIMIT 1) AS first, "
+            "(SELECT stamina_pct FROM activity_samples a WHERE a.activity_id = s.activity_id "
+            " AND a.stamina_pct IS NOT NULL ORDER BY a.elapsed_s DESC LIMIT 1) AS last "
+            "FROM (SELECT DISTINCT activity_id FROM activity_samples WHERE stamina_pct IS NOT NULL) s")
+    }
     rows = []
     for key in sorted(groups):
         g = groups[key]
@@ -404,6 +413,7 @@ def activity_series(store, args: Mapping[str, Any]) -> dict[str, Any]:
             "avg_power_w": _round(_avg([f["avg_power_w"] for f in forms if f["avg_power_w"]]), 0),
             "avg_ground_contact_ms": _round(_avg([f["gct_ms"] for f in forms if f["gct_ms"]]), 0),
             "avg_bounce_cm": _round(_avg([f["vert_osc_cm"] for f in forms if f["vert_osc_cm"]]), 1),
+            "avg_stamina_drop_pct": _round(_avg([drop[a["activity_id"]] for a in g if a["activity_id"] in drop]), 0),
             "runs_with_power_and_form": sum(1 for f in forms if f["avg_power_w"] or f["gct_ms"]),
         })
     shown = rows[-MAX_ROWS:]

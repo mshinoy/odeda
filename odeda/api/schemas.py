@@ -240,6 +240,17 @@ class RouteAssignment(_Model):
     name: str
 
 
+class FormFade(_Model):
+    """One form measure, first half of the running against the second (medians)."""
+
+    measure: str
+    label: str
+    unit: str
+    first_half: float
+    second_half: float
+    change_pct: float | None
+
+
 class RunningSummary(_Model):
     """Power and form for a run, from a watch that records them (a Fenix 8 does; a
     Forerunner 255 does not). Every field is null when the watch did not record it."""
@@ -267,6 +278,16 @@ class RunningSummary(_Model):
     stamina_start_pct: float | None
     stamina_end_pct: float | None
     stamina_min_pct: float | None
+    work_kj_per_km: float | None = None
+    """Energy per kilometre from average power (kJ/km); lower is more economical."""
+    work_vs_typical_pct: float | None = None
+    """This run's kJ/km against the median of your other runs with power; null until there
+    are at least three of those."""
+    work_peers: int = 0
+    """How many other runs with power that comparison used."""
+    form_fade: list[FormFade] | None = None
+    """First half of the running against the second, for each form measure recorded; null
+    when the run has too little running to say."""
 
 
 class ActivityDetail(_Model):

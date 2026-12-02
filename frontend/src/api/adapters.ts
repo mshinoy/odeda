@@ -168,6 +168,22 @@ export interface RunningForm {
   staminaStartPct: number | null;
   staminaEndPct: number | null;
   staminaMinPct: number | null;
+  /** Energy per kilometre from average power, kJ/km; lower is more economical. */
+  workKjPerKm?: number | null;
+  /** Against the median of your other runs with power; null until there are three. */
+  workVsTypicalPct?: number | null;
+  workPeers?: number;
+  /** First half of the running against the second, per form measure; null when too little. */
+  formFade?: FormFadeItem[] | null;
+}
+
+export interface FormFadeItem {
+  measure: string;
+  label: string;
+  unit: string;
+  firstHalf: number;
+  secondHalf: number;
+  changePct: number | null;
 }
 
 /** One step of the workout plan an activity followed. Units are Garmin's (see the API). */
@@ -802,6 +818,19 @@ function toRunningForm(r: Schemas["RunningSummary"]): RunningForm {
     staminaStartPct: r.stamina_start_pct,
     staminaEndPct: r.stamina_end_pct,
     staminaMinPct: r.stamina_min_pct,
+    workKjPerKm: r.work_kj_per_km ?? null,
+    workVsTypicalPct: r.work_vs_typical_pct ?? null,
+    workPeers: r.work_peers ?? 0,
+    formFade: r.form_fade
+      ? r.form_fade.map((f) => ({
+          measure: f.measure,
+          label: f.label,
+          unit: f.unit,
+          firstHalf: f.first_half,
+          secondHalf: f.second_half,
+          changePct: f.change_pct,
+        }))
+      : null,
   };
 }
 
