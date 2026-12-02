@@ -145,3 +145,68 @@ export function factors(r: GarminScores["readiness"]): FactorLine[] {
     return typeof pct === "number" && pct > 0 ? [{ label, pct: Math.round(pct) }] : [];
   });
 }
+
+const hm = (min: number) => `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, "0")} min`;
+const clockOf = (mins: number) =>
+  `${String(Math.floor(mins / 60) % 24).padStart(2, "0")}:${String(Math.round(mins % 60)).padStart(2, "0")}`;
+
+type Sleep = NonNullable<GarminScores["sleep"]>;
+
+export interface SleepNeedView {
+  /** "7 h 50 min". */
+  need: string;
+  /** "6 h 48 min last night, 1 h 02 min short"; null without a recorded night. */
+  lastNight: string | null;
+  /** "20:50 to 21:10", null while Garmin gives none. */
+  bedtime: string | null;
+  /** Why the need moved, in words; null when it did not or Garmin gave no reason. */
+  why: string | null;
+  /** True while Garmin is still learning the athlete's window. */
+  learning: boolean;
+}
+
+/** How long Garmin says tonight should be, against what the last recorded night was. */
+export function sleepNeed(s: Sleep | null | undefined): SleepNeedView | null {
+  if (!s) return null;
+  const diff = s.slept_min === null || s.slept_min === undefined ? null : s.need_min - s.slept_min;
+  const lastNight =
+    s.slept_min === null || s.slept_min === undefined || diff === null
+      ? null
+      : Math.abs(diff) < 10
+        ? `${hm(s.slept_min)} last night, about what it asks`
+        : `${hm(s.slept_min)} last night, ${hm(Math.abs(diff))} ${diff > 0 ? "short" : "over"}`;
+  const why =
+    s.feedback && !s.feedback.startsWith("NO_CHANGE") ? humanize(s.feedback) : null;
+  return {
+    need: hm(s.need_min),
+    lastNight,
+    bedtime:
+      typeof s.bedtime_from_min === "number" && typeof s.bedtime_to_min === "number"
+        ? `${clockOf(s.bedtime_from_min)} to ${clockOf(s.bedtime_to_min)}`
+        : null,
+    why,
+    learning: s.window_status === "ONBOARDING",
+  };
+}
+
+export interface BatteryLine {
+  title: string;
+  /** "−8" or "+12". */
+  impact: string;
+  feedback: string | null;
+  day: string;
+}
+
+/** What Garmin lists as moving Body Battery, newest first. */
+export function batteryLines(b: GarminScores["battery"]): BatteryLine[] {
+  if (!b) return [];
+  return b.events.map((e) => ({
+    title: e.activity_name ?? "Event",
+    impact:
+      e.impact === null || e.impact === undefined
+        ? "–"
+        : `${e.impact > 0 ? "+" : e.impact < 0 ? "−" : ""}${Math.abs(Math.round(e.impact))}`,
+    feedback: humanize(e.feedback),
+    day: e.day,
+  }));
+}

@@ -3,11 +3,13 @@ import { EmptyState } from "@/components/EmptyState";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   balanceRows,
+  batteryLines,
   factors,
   humanize,
   raceRows,
   readings,
   recovery,
+  sleepNeed,
 } from "@/features/train/garminView";
 import { formatDate, formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -40,6 +42,8 @@ export function GarminTab() {
     typeof v.readiness?.recovery_time_min === "number" ? v.readiness.recovery_time_min : null,
   );
   const proj = v.odeda_projection;
+  const sleep = sleepNeed(v.sleep);
+  const battery = batteryLines(v.battery);
 
   return (
     <div className="flex flex-col gap-6">
@@ -156,6 +160,44 @@ export function GarminTab() {
           </p>
         </section>
       </div>
+
+      {(sleep || battery.length > 0) && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {sleep && (
+            <section className={card}>
+              <h2 className="text-lg font-semibold">Sleep need</h2>
+              <div className="text-lg font-semibold">{sleep.need} tonight</div>
+              {sleep.lastNight && <p className="text-sm">{sleep.lastNight}.</p>}
+              {sleep.bedtime && (
+                <p className="text-muted-foreground text-sm">Bedtime Garmin suggests: {sleep.bedtime}.</p>
+              )}
+              {sleep.why && <p className="text-muted-foreground text-sm">Moved by: {sleep.why}.</p>}
+              {sleep.learning && (
+                <p className="text-muted-foreground text-xs">
+                  Garmin is still learning your best sleep window, so it gives no ideal bedtime yet.
+                </p>
+              )}
+            </section>
+          )}
+          {battery.length > 0 && (
+            <section className={card}>
+              <h2 className="text-lg font-semibold">What moved Body Battery</h2>
+              <ul className="flex flex-col gap-1.5 text-sm">
+                {battery.map((b) => (
+                  <li key={`${b.day}-${b.title}`} className="flex items-baseline justify-between gap-3">
+                    <span>
+                      {b.title}
+                      <span className="text-muted-foreground text-xs"> · {formatDate(b.day)}</span>
+                      {b.feedback && <span className="text-muted-foreground text-xs"> · {b.feedback}</span>}
+                    </span>
+                    <span className="font-medium tabular-nums">{b.impact}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
 
       {reads.length > 0 && (
         <section className={card}>

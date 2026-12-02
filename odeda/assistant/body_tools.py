@@ -227,6 +227,7 @@ def garmin_scores(store, args: Mapping[str, Any]) -> dict[str, Any]:
         "odeda_projection": None if not proj else {**proj, "time": _clock(proj["seconds"])},
         "readiness": {"garmin": v["readiness"], "odeda": v["odeda_readiness"]},
         "load_balance": v["load_balance"], "latest_readings": v["latest"],
+        "sleep_need": v["sleep"], "body_battery": v["battery"],
         "note": ("These are Garmin's numbers, not Odeda's. Garmin's race predictions come from its VO2max "
                  "estimate and can be far faster than a runner's actual best efforts (compare 'your_best'); "
                  "Odeda's projection comes from real efforts. Report both and say they disagree when they do. "

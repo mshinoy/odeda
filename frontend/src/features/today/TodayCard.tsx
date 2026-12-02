@@ -4,6 +4,7 @@ import { bandDisplay } from "@/features/status/readiness";
 import type { Headline, SleepNight } from "@/features/today/todayView";
 import { longRunNote, type LongRun } from "@/features/today/longRun";
 import { recordedNights, sleepAverage, sleepBarHeights } from "@/features/today/todayView";
+import type { SleepNeedView } from "@/features/train/garminView";
 import { formatLongDate, formatWeekday, formatWithUnit } from "@/lib/format";
 
 type Readiness = components["schemas"]["Readiness"];
@@ -17,6 +18,8 @@ interface TodayCardProps {
   longRun?: LongRun | null;
   /** What the published plan calls for today, when one is on. */
   planCall?: string | null;
+  /** Garmin's sleep need for tonight against last night; null without one. */
+  sleepNeed?: SleepNeedView | null;
 }
 
 /** The page's answer: what to do today, how ready you are, and how you slept. */
@@ -27,6 +30,7 @@ export function TodayCard({
   nights,
   longRun = null,
   planCall = null,
+  sleepNeed = null,
 }: TodayCardProps) {
   const band = readiness.band ? bandDisplay[readiness.band] : null;
   const last = nights.at(-1);
@@ -82,6 +86,13 @@ export function TodayCard({
               </>
             )}
           </span>
+          {sleepNeed && (
+            <span className="text-muted-foreground text-xs">
+              Garmin asks for{" "}
+              <span className="text-foreground font-medium">{sleepNeed.need}</span> tonight
+              {sleepNeed.bedtime && <> · bed {sleepNeed.bedtime}</>}
+            </span>
+          )}
           <ul className="flex h-10 items-end gap-1.5" aria-label="Sleep, last seven nights">
             {nights.map((n, i) => {
               const h = heights[i];

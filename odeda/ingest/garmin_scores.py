@@ -153,6 +153,54 @@ def training_status(payload: Any) -> dict[str, Any] | None:
     return {"day": day, **row} if day and row else None
 
 
+def sleep_need(payload: Any) -> dict[str, Any] | None:
+    """Sleep need and bedtime window, from a night's `/dailySleepData` document.
+
+    `nextSleepNeed` is for the night to come; `sleepAlignment` says whether Garmin has
+    learned the athlete's best window yet (it says ONBOARDING for the first weeks).
+    """
+    d = (payload or {}).get("dailySleepDTO") if isinstance(payload, Mapping) else None
+    if not isinstance(d, Mapping):
+        return None
+    need = d.get("nextSleepNeed") if isinstance(d.get("nextSleepNeed"), Mapping) else None
+    align = d.get("sleepAlignment") if isinstance(d.get("sleepAlignment"), Mapping) else None
+    day = str(d.get("calendarDate") or "")[:10]
+    if not day or not (need or align):
+        return None
+    row: dict[str, Any] = {"day": day}
+    if need:
+        row.update(sleep_need_min=_f(need.get("actual")), sleep_baseline_min=_f(need.get("baseline")),
+                   sleep_need_feedback=need.get("feedback"),
+                   bedtime_from_min=_f(need.get("recommendedBedtimeStartMins")),
+                   bedtime_to_min=_f(need.get("recommendedBedtimeEndMins")))
+    if align:
+        row["sleep_window_status"] = align.get("status")
+    return row
+
+
+def battery_events(payload: Any, day: str) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+    """The events Garmin lists as moving Body Battery for the day, and its end-of-day verdict
+    (from a day's `/usersummary` document)."""
+    if not isinstance(payload, Mapping):
+        return [], None
+    rows = []
+    for e in payload.get("bodyBatteryActivityEventList") or []:
+        if not isinstance(e, Mapping) or not e.get("eventStartTimeGmt"):
+            continue
+        ms = _f(e.get("durationInMilliseconds"))
+        rows.append({
+            "day": day, "event_start_utc": str(e["eventStartTimeGmt"]), "event_type": str(e.get("eventType") or "EVENT"),
+            "activity_id": None if e.get("activityId") is None else str(e["activityId"]),
+            "activity_name": e.get("activityName"), "impact": _f(e.get("bodyBatteryImpact")),
+            "duration_s": None if ms is None else ms / 1000.0, "feedback": e.get("shortFeedback"),
+        })
+    fb = payload.get("bodyBatteryDynamicFeedbackEvent")
+    verdict = None
+    if isinstance(fb, Mapping) and (fb.get("bodyBatteryLevel") or fb.get("feedbackShortType")):
+        verdict = {"day": day, "bb_level": fb.get("bodyBatteryLevel"), "bb_feedback": fb.get("feedbackShortType")}
+    return rows, verdict
+
+
 def store_row(store, row: dict[str, Any] | None) -> bool:
     if not row or not row.get("day"):
         return False
@@ -162,7 +210,7 @@ def store_row(store, row: dict[str, Any] | None) -> bool:
 
 def from_archive(store) -> dict[str, int]:
     """Rebuild what the archived readiness and training-status documents hold. No request."""
-    n = {"readiness": 0, "training_status": 0}
+    n = {"readiness": 0, "training_status": 0, "sleep_need": 0, "battery_events": 0, "battery_verdicts": 0}
     for r in store.query("SELECT payload FROM raw_documents WHERE endpoint = 'training_readiness' ORDER BY id"):
         if r["payload"] in ("[]", "{}", "null"):
             continue
@@ -172,6 +220,20 @@ def from_archive(store) -> dict[str, int]:
         "AND payload LIKE '%metricsTrainingLoadBalanceDTOMap%' ORDER BY id"
     ):
         n["training_status"] += store_row(store, training_status(json.loads(r["payload"])))
+    for r in store.query(
+        "SELECT payload FROM raw_documents WHERE endpoint = 'sleep' AND payload LIKE '%nextSleepNeed%' "
+        "OR endpoint = 'sleep' AND payload LIKE '%sleepAlignment%' ORDER BY id"
+    ):
+        n["sleep_need"] += store_row(store, sleep_need(json.loads(r["payload"])))
+    for r in store.query(
+        "SELECT ref_key, payload FROM raw_documents WHERE endpoint = 'wellness' "
+        "AND payload LIKE '%bodyBatteryActivityEventList%' ORDER BY id"
+    ):
+        events, verdict = battery_events(json.loads(r["payload"]), r["ref_key"])
+        for e in events:
+            store.upsert("body_battery_events", ["day", "event_start_utc", "event_type"], e)
+            n["battery_events"] += 1
+        n["battery_verdicts"] += store_row(store, verdict)
     store.conn.commit()
     return n
 

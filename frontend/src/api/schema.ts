@@ -3935,6 +3935,33 @@ export interface components {
             /** Lon */
             lon: number;
         };
+        /** GarminBattery */
+        GarminBattery: {
+            /** Verdict */
+            verdict: {
+                [key: string]: string | null;
+            } | null;
+            /** Events */
+            events: components["schemas"]["GarminBatteryEvent"][];
+        };
+        /** GarminBatteryEvent */
+        GarminBatteryEvent: {
+            /** Day */
+            day: string;
+            /** Activity Id */
+            activity_id: string | null;
+            /** Activity Name */
+            activity_name: string | null;
+            /**
+             * Impact
+             * @description Body Battery points: negative when it cost.
+             */
+            impact: number | null;
+            /** Duration S */
+            duration_s: number | null;
+            /** Feedback */
+            feedback: string | null;
+        };
         /**
          * GarminConnected
          * @description A finished sign-in, by any of the three routes. Carries the new status, so a
@@ -4091,6 +4118,8 @@ export interface components {
             races: components["schemas"]["GarminRace"][];
             odeda_projection: components["schemas"]["OdedaProjection"] | null;
             odeda_readiness: components["schemas"]["OdedaReadiness"] | null;
+            sleep?: components["schemas"]["GarminSleep"] | null;
+            battery?: components["schemas"]["GarminBattery"] | null;
         };
         /**
          * GarminSigninUrl
@@ -4099,6 +4128,43 @@ export interface components {
         GarminSigninUrl: {
             /** Url */
             url: string;
+        };
+        /**
+         * GarminSleep
+         * @description How long Garmin says the coming night should be, against the last recorded one.
+         */
+        GarminSleep: {
+            /**
+             * Night Day
+             * @description The day of the sleep document it came from (the night that ended on this day).
+             */
+            night_day: string;
+            /** Need Min */
+            need_min: number;
+            /** Baseline Min */
+            baseline_min: number | null;
+            /**
+             * Feedback
+             * @description Why the need moved from the baseline, as Garmin names it (NO_CHANGE_NO_ADJUSTMENTS...).
+             */
+            feedback: string | null;
+            /**
+             * Bedtime From Min
+             * @description Recommended bedtime window, minutes after local midnight.
+             */
+            bedtime_from_min: number | null;
+            /** Bedtime To Min */
+            bedtime_to_min: number | null;
+            /**
+             * Window Status
+             * @description ONBOARDING while Garmin is still learning the athlete's best window.
+             */
+            window_status: string | null;
+            /**
+             * Slept Min
+             * @description What that last recorded night was, minutes.
+             */
+            slept_min: number | null;
         };
         /**
          * GarminStatus

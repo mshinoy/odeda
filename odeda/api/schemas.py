@@ -3487,6 +3487,39 @@ class OdedaReadiness(_Model):
     band: str | None
 
 
+class GarminSleep(_Model):
+    """How long Garmin says the coming night should be, against the last recorded one."""
+
+    night_day: str
+    """The day of the sleep document it came from (the night that ended on this day)."""
+    need_min: float
+    baseline_min: float | None
+    feedback: str | None
+    """Why the need moved from the baseline, as Garmin names it (NO_CHANGE_NO_ADJUSTMENTS...)."""
+    bedtime_from_min: float | None
+    """Recommended bedtime window, minutes after local midnight."""
+    bedtime_to_min: float | None
+    window_status: str | None
+    """ONBOARDING while Garmin is still learning the athlete's best window."""
+    slept_min: float | None
+    """What that last recorded night was, minutes."""
+
+
+class GarminBatteryEvent(_Model):
+    day: str
+    activity_id: str | None
+    activity_name: str | None
+    impact: float | None
+    """Body Battery points: negative when it cost."""
+    duration_s: float | None
+    feedback: str | None
+
+
+class GarminBattery(_Model):
+    verdict: dict[str, str | None] | None
+    events: list[GarminBatteryEvent]
+
+
 class GarminScoresView(_Model):
     """`GET /api/garmin-scores`: what Garmin says about the athlete, next to what Odeda says."""
 
@@ -3503,3 +3536,5 @@ class GarminScoresView(_Model):
     races: list[GarminRace]
     odeda_projection: OdedaProjection | None
     odeda_readiness: OdedaReadiness | None
+    sleep: GarminSleep | None = None
+    battery: GarminBattery | None = None

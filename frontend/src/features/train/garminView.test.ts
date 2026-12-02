@@ -85,3 +85,37 @@ describe("garminView", () => {
     expect(recovery(null)).toBeNull();
   });
 });
+
+import { batteryLines, sleepNeed } from "@/features/train/garminView";
+
+describe("sleep and battery", () => {
+  const sleep = {
+    night_day: "2026-12-02", need_min: 470, baseline_min: 470, feedback: "NO_CHANGE_NO_ADJUSTMENTS",
+    bedtime_from_min: 1250, bedtime_to_min: 1270, window_status: "ONBOARDING", slept_min: 408,
+  };
+  it("sets the need against last night", () => {
+    expect(sleepNeed(sleep)).toEqual({
+      need: "7 h 50 min",
+      lastNight: "6 h 48 min last night, 1 h 02 min short",
+      bedtime: "20:50 to 21:10",
+      why: null,
+      learning: true,
+    });
+  });
+  it("says so when last night met it, and names a reason when the need moved", () => {
+    expect(sleepNeed({ ...sleep, slept_min: 465 })?.lastNight).toBe("7 h 45 min last night, about what it asks");
+    expect(sleepNeed({ ...sleep, feedback: "INCREASED_TRAINING", slept_min: null })).toMatchObject({
+      why: "Increased training",
+      lastNight: null,
+    });
+    expect(sleepNeed(null)).toBeNull();
+  });
+  it("lists battery events with their cost", () => {
+    const lines = batteryLines({
+      verdict: null,
+      events: [{ day: "2026-12-02", activity_id: "1", activity_name: "Doha Running", impact: -8, duration_s: 3240, feedback: "IMPROVING_AEROBIC_BASE" }],
+    });
+    expect(lines).toEqual([{ title: "Doha Running", impact: "−8", feedback: "Improving aerobic base", day: "2026-12-02" }]);
+    expect(batteryLines(null)).toEqual([]);
+  });
+});

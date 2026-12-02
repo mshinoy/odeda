@@ -84,6 +84,29 @@ def garmin_view(store, today: date | None = None) -> dict[str, Any]:
         out["odeda_readiness"] = {"day": r.get("day"), "score": r.get("score"), "band": r.get("band")}
     except Exception:  # noqa: BLE001
         out["odeda_readiness"] = None
+    # Sleep: how long Garmin says tonight should be, against what the last recorded night was.
+    need = store.query(
+        "SELECT day, sleep_need_min, sleep_baseline_min, sleep_need_feedback, bedtime_from_min, "
+        "bedtime_to_min, sleep_window_status FROM garmin_scores WHERE sleep_need_min IS NOT NULL "
+        "ORDER BY day DESC LIMIT 1")
+    out["sleep"] = None
+    if need:
+        n0 = need[0]
+        slept = store.scalar("SELECT total_sleep_s FROM sleep WHERE day = ?", (n0["day"],))
+        out["sleep"] = {
+            "night_day": n0["day"], "need_min": n0["sleep_need_min"], "baseline_min": n0["sleep_baseline_min"],
+            "feedback": n0["sleep_need_feedback"], "bedtime_from_min": n0["bedtime_from_min"],
+            "bedtime_to_min": n0["bedtime_to_min"], "window_status": n0["sleep_window_status"],
+            "slept_min": None if slept is None else round(float(slept) / 60.0),
+        }
+    verdict = store.query(
+        "SELECT day, bb_level, bb_feedback FROM garmin_scores WHERE bb_level IS NOT NULL ORDER BY day DESC LIMIT 1")
+    out["battery"] = {
+        "verdict": dict(verdict[0]) if verdict else None,
+        "events": [dict(r) for r in store.query(
+            "SELECT day, activity_id, activity_name, impact, duration_s, feedback FROM body_battery_events "
+            "ORDER BY day DESC, event_start_utc DESC LIMIT 10")],
+    }
     first = store.query("SELECT MIN(day) AS d FROM garmin_scores")
     out["first_day"] = first[0]["d"] if first and first[0]["d"] else None
     return out

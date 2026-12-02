@@ -103,7 +103,8 @@ class TestRefresh:
         store.store_raw("connect", "training_readiness", "2026-11-01", [])
         store.store_raw("connect", "training_status", "2026-12-02", STATUS)
         store.conn.commit()
-        assert G.from_archive(store) == {"readiness": 1, "training_status": 1}
+        assert G.from_archive(store) == {"readiness": 1, "training_status": 1, "sleep_need": 0,
+                                           "battery_events": 0, "battery_verdicts": 0}
         row = store.query("SELECT * FROM garmin_scores")[0]
         assert row["readiness_level"] == "MODERATE" and row["load_aero_low_max"] == 369.0
 
@@ -146,3 +147,38 @@ class TestAssistant:
         half = next(r for r in out["race_predictions"] if r["label"] == "Half marathon")
         assert half["garmin"] == "2:15:34" and half["garmin_first"] == "2:14:21"
         assert "can be far faster" in out["note"] and json.dumps(out)
+
+
+SLEEP = {"dailySleepDTO": {"calendarDate": "2026-12-02", "sleepTimeSeconds": 24480,
+                           "nextSleepNeed": {"actual": 470, "baseline": 470, "feedback": "NO_CHANGE_NO_ADJUSTMENTS",
+                                             "recommendedBedtimeStartMins": 1250, "recommendedBedtimeEndMins": 1270},
+                           "sleepAlignment": {"status": "ONBOARDING", "optimalSleepWindowStartMins": None}}}
+WELLNESS = {"bodyBatteryActivityEventList": [
+    {"activityId": 25271534462, "activityName": "Doha Running", "eventType": "ACTIVITY", "bodyBatteryImpact": -8,
+     "durationInMilliseconds": 3240000, "eventStartTimeGmt": "2026-12-02T18:12:39", "shortFeedback": "IMPROVING_AEROBIC_BASE"}],
+    "bodyBatteryDynamicFeedbackEvent": {"bodyBatteryLevel": "LOW", "feedbackShortType": "SLEEP_PREPARATION"}}
+
+
+class TestSleepAndBattery:
+    def test_parsers(self):
+        r = G.sleep_need(SLEEP)
+        assert r["day"] == "2026-12-02" and r["sleep_need_min"] == 470.0 and r["bedtime_from_min"] == 1250.0
+        assert r["sleep_window_status"] == "ONBOARDING"
+        assert G.sleep_need({"dailySleepDTO": {"calendarDate": "2026-12-01"}}) is None and G.sleep_need(None) is None
+        events, verdict = G.battery_events(WELLNESS, "2026-12-02")
+        assert events[0]["impact"] == -8.0 and events[0]["duration_s"] == 3240.0 and events[0]["activity_id"] == "25271534462"
+        assert verdict == {"day": "2026-12-02", "bb_level": "LOW", "bb_feedback": "SLEEP_PREPARATION"}
+        assert G.battery_events({}, "d") == ([], None)
+
+    def test_archive_rebuild_and_view(self, store):
+        store.store_raw("connect", "sleep", "2026-12-02", SLEEP)
+        store.store_raw("connect", "wellness", "2026-12-02", WELLNESS)
+        store.upsert("sleep", ["day"], {"day": "2026-12-02", "total_sleep_s": 24480})
+        store.conn.commit()
+        out = G.from_archive(store)
+        assert out["sleep_need"] == 1 and out["battery_events"] == 1 and out["battery_verdicts"] == 1
+        G.from_archive(store)  # idempotent
+        assert store.scalar("SELECT COUNT(*) FROM body_battery_events") == 1
+        v = GV.garmin_view(store, date(2026, 12, 3))
+        assert v["sleep"]["need_min"] == 470.0 and v["sleep"]["slept_min"] == 408
+        assert v["battery"]["events"][0]["impact"] == -8.0 and v["battery"]["verdict"]["bb_level"] == "LOW"

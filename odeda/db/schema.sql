@@ -668,5 +668,32 @@ CREATE TABLE IF NOT EXISTS garmin_scores (
     load_anaerobic_max     REAL,
     balance_feedback       TEXT,
     acwr                   REAL,
-    acwr_status            TEXT
+    acwr_status            TEXT,
+    -- Sleep, from the sleep document of the night that ended on `day`: how long Garmin says
+    -- the NEXT night should be (minutes), its baseline, why it moved, the bedtime it
+    -- recommends (minutes after midnight, local) and whether its optimal window is learned.
+    sleep_need_min         REAL,
+    sleep_baseline_min     REAL,
+    sleep_need_feedback    TEXT,
+    bedtime_from_min       REAL,
+    bedtime_to_min         REAL,
+    sleep_window_status    TEXT,
+    -- Body Battery's end-of-day verdict (its level and a short reason).
+    bb_level               TEXT,
+    bb_feedback            TEXT
+);
+
+
+-- What Garmin says moved Body Battery: one row per event it lists for a day (an activity,
+-- mostly), with the points it cost or gave. Only the Fenix 8 era lists these.
+CREATE TABLE IF NOT EXISTS body_battery_events (
+    day             TEXT NOT NULL,
+    event_start_utc TEXT NOT NULL,
+    event_type      TEXT NOT NULL,
+    activity_id     TEXT,
+    activity_name   TEXT,
+    impact          REAL,
+    duration_s      REAL,
+    feedback        TEXT,
+    PRIMARY KEY (day, event_start_utc, event_type)
 );
