@@ -111,6 +111,23 @@ bundled: you bring the table. It can also come as a file with a row per session,
 export, or typed into a grid, and a session can be a ride by time, a swim in metres or a brick:
 see [Bringing a plan in](importing-plans.md).
 
+## Power, form and Garmin's own numbers
+
+A watch that records running power and form (a Fenix 8 does; a Forerunner 245 does not)
+gives each run a **Power and form** panel: power (average, normalized, peak), ground
+contact, bounce, stride, stamina, Garmin's load and its power zones, with the first half of
+the running compared to the second and the energy per kilometre against your usual. The map
+and the chart can be coloured by any of them. A run from a watch without them shows none of
+this, never zeros.
+
+Garmin's run and walk detection gives a run without a recorded workout a **Run and walk**
+panel; at slow running paces it can cut one run into short stretches, so it says so, and a
+recorded workout's own laps always win. The **Garmin** tab under Train sets Garmin's race
+predictions, readiness, load balance and other scores beside your actual efforts and
+Odeda's own numbers without calling either right, and Today shows how long Garmin asks you
+to sleep tonight. Every activity remembers its watch, the health trend charts mark the day
+a new one took over, and the assistant says so when an answer spans the change.
+
 ## And the rest
 
 Training load (TRIMP → CTL/ATL/TSB with ramp-rate warnings), recovery trends against
