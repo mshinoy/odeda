@@ -1,5 +1,5 @@
 import type { RunWalkSummary } from "@/api/adapters";
-import { cn } from "@/lib/utils";
+import { useTokens } from "@/design/theme";
 import { driftLine, headline, steadiness, strip } from "@/features/activity/runWalk";
 
 /**
@@ -8,6 +8,7 @@ import { driftLine, headline, steadiness, strip } from "@/features/activity/runW
  * is a question for the athlete, or the plan).
  */
 export function RunWalkPanel({ data }: { data: RunWalkSummary }) {
+  const tokens = useTokens();
   const segments = strip(data);
   const drift = driftLine(data);
   return (
@@ -27,16 +28,17 @@ export function RunWalkPanel({ data }: { data: RunWalkSummary }) {
             // The stretches have no id and never reorder.
             key={i}
             title={s.title}
-            className={cn(
-              "h-full border-r border-r-[var(--color-card,#fff)] last:border-r-0",
-              s.kind === "run" ? "bg-primary" : "bg-muted-foreground/30",
-            )}
-            style={{ width: `${s.widthPct}%` }}
+            className="h-full border-r border-r-[var(--color-card,#fff)] last:border-r-0"
+            style={{
+              width: `${s.widthPct}%`,
+              // Running is the app's run colour everywhere; walking is the lightest zone blue.
+              backgroundColor: s.kind === "run" ? tokens.kind.run : tokens.hrZones[0],
+            }}
           />
         ))}
       </div>
       <p className="text-muted-foreground text-xs">
-        Dark for running, light for walking. Garmin works these out from how you moved, so at a slow
+        Orange for running, blue for walking. Garmin works these out from how you moved, so at a slow
         running pace it can cut one run into several short stretches.
       </p>
       <p className="text-sm">{steadiness(data)}</p>

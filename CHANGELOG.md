@@ -8,6 +8,7 @@ version, tagged `vMAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+- **Run and walk in colour:** the strip on the activity page shows running in the app's run orange and walking in light blue, instead of black and grey.
 - **Fixed: the sync status failed during the laps step.** The status page returned an error while a Sync was fetching laps and zones, because its response type only knew the details step. It now accepts both, and a test covers it.
 - **Ask answers are formatted and in a bubble:** the assistant's headings, bullet and numbered lists and **bold** now show as such instead of raw asterisks and dashes, and each answer sits in its own bubble opposite yours. The text is read into plain elements, never HTML.
 - **Which watch recorded what:** every activity remembers its watch. The health trend charts mark the day the Fenix 8 took over (the readings on either side are two instruments), an activity page names its watch once there is more than one in the history, and the assistant says so when a trend or comparison crosses the change.

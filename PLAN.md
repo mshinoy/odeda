@@ -347,6 +347,7 @@ ideas are in `FUTURE.md` section 15.
 | T157 | **Ask answers formatted, in a bubble.** The answer showed raw markdown (asterisks, dashes) with no bubble; headings, lists and bold now render, each answer in a card opposite the owner's bubble | done 2026-12-03 | T147 |
 | T158 | **Fix: sync status errored in the laps step.** `/api/sync/status` rejected the `laps` cursor phase added in T150; found when starting the first real Sync after the Fenix deploy | done 2026-12-03 | T150 |
 | T159 | **Garmin zone settings, with their history.** Fetch `/biometric-service/heartRateZones/v2` (method, max and resting heart rate, lactate threshold heart rate, zone floors, whether resting auto-updates) on each Sync and keep a dated row whenever it changes, so Odeda shows which zones each run used and how the threshold moves. Try the current sign-in first (same service as the other biometric calls); the official Personal API answers it with a key, so use that only if the current sign-in is refused. Found 2026-12-03: the account is on heart rate reserve, max 188, resting 53 (auto-update off), threshold 163, floors 121/134/148/161/175, unchanged since Nov 2023. The assistant can read it (`garmin_scores`) | open | T150 |
+| T160 | **Run and walk strip in colour.** Running in the app's run orange and walking in the light zone blue, from the design tokens, instead of black and grey | done 2026-12-03 | T153 |
 
 ### Open decisions
 
