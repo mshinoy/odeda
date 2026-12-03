@@ -8,7 +8,7 @@ version, tagged `vMAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
-- **Along the run, clearer on every tab:** heart rate is red, heart rate is shown as the watch recorded it (every 2 seconds on the Fenix), power and form are lightly smoothed (10 seconds), and pace stays smoothed at three minutes, and the selected tab is a white pill you can see.
+- **Along the run, clearer on every tab:** heart rate is red, heart rate is shown as the watch recorded it (every 2 seconds on the Fenix), power and form are lightly smoothed (10 seconds), and pace stays smoothed at three minutes, and the selected tab is a white pill you can see. The buttons no longer jump when you switch tabs (the note under the title has its own line).
 - **Fixed: the sync status failed during the laps step.** The status page returned an error while a Sync was fetching laps and zones, because its response type only knew the details step. It now accepts both, and a test covers it.
 - **Ask answers are formatted and in a bubble:** the assistant's headings, bullet and numbered lists and **bold** now show as such instead of raw asterisks and dashes, and each answer sits in its own bubble opposite yours. The text is read into plain elements, never HTML.
 - **Which watch recorded what:** every activity remembers its watch. The health trend charts mark the day the Fenix 8 took over (the readings on either side are two instruments), an activity page names its watch once there is more than one in the history, and the assistant says so when a trend or comparison crosses the change.

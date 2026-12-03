@@ -69,19 +69,9 @@ export function AlongTheRun({ activity, colorBy, onColorBy }: AlongTheRunProps) 
       className="bg-card shadow-card flex flex-col gap-2 rounded-2xl border p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h2 className="text-lg font-semibold">
-            Along the {summary.kind === "ride" ? "ride" : "run"}
-          </h2>
-          <span className="text-muted-foreground text-xs">
-            {metric.key === "pace"
-              ? "Smoothed over three minutes. "
-              : SHORT.has(metric.key)
-                ? "Smoothed over 10 seconds. "
-                : ""}
-            The control colours the map too.
-          </span>
-        </div>
+        <h2 className="text-lg font-semibold">
+          Along the {summary.kind === "ride" ? "ride" : "run"}
+        </h2>
         <MetricToggle
           options={options}
           value={metric.key}
@@ -90,6 +80,15 @@ export function AlongTheRun({ activity, colorBy, onColorBy }: AlongTheRunProps) 
           plain
         />
       </div>
+      {/* Its own line, so a longer note on one tab never moves the buttons. */}
+      <p className="text-muted-foreground min-h-4 text-xs">
+        {metric.key === "pace"
+          ? "Smoothed over three minutes. "
+          : SHORT.has(metric.key)
+            ? "Smoothed over 10 seconds. "
+            : ""}
+        The control colours the map too.
+      </p>
       <StreamChart
         label={metricLabel(metric, summary.kind)}
         option={option}
