@@ -10,13 +10,13 @@ import { useUiStore } from "@/store/ui";
 
 /**
  * Pace is averaged over three minutes here. A run and walk session turns over every couple of
- * minutes, and anything shorter draws that rhythm instead of the run. Heart rate, power and
- * form get a short window: enough to read, short enough to show each effort and recovery.
+ * minutes, and anything shorter draws that rhythm instead of the run. Power and form get a
+ * short window: enough to read, short enough to show each effort and recovery.
  */
 const PACE_WINDOW_S = 180;
-const BODY_WINDOW_S = 30;
+const BODY_WINDOW_S = 10;
 const CHART_HEIGHT = 200;
-const SHORT = new Set<MetricKey>(["hr", "power", "gct", "oscillation", "stride"]);
+const SHORT = new Set<MetricKey>(["power", "gct", "oscillation", "stride"]);
 
 interface AlongTheRunProps {
   activity: Activity;
@@ -77,7 +77,7 @@ export function AlongTheRun({ activity, colorBy, onColorBy }: AlongTheRunProps) 
             {metric.key === "pace"
               ? "Smoothed over three minutes. "
               : SHORT.has(metric.key)
-                ? "Smoothed over 30 seconds. "
+                ? "Smoothed over 10 seconds. "
                 : ""}
             The control colours the map too.
           </span>
