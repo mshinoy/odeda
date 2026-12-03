@@ -2666,12 +2666,12 @@ class GarminDisconnected(GarminStatus):
 class SyncCursor(_Model):
     """The backfill's resume point. Holds only the keys the last checkpoint wrote:
     `activity_offset` + `oldest_day` mid activity list, `oldest_day` after it,
-    `last_activity` + `phase` during details. `{}` before any run."""
+    `last_activity` + `phase` during details or laps. `{}` before any run."""
 
     activity_offset: int | None = None
     oldest_day: str | None = None
     last_activity: str | None = None
-    phase: Literal["details"] | None = None
+    phase: Literal["details", "laps"] | None = None
 
 
 class Watermark(_Model):

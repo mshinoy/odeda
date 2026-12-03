@@ -415,6 +415,10 @@ class TestPayloadsUnchangedExceptDrops:
         {"state": "running", "phase": "details", "done": 25, "total": 100,
          "eta_s": 90.0, "message": "3 with GPS, 0 failed",
          "cursor": json.dumps({"last_activity": "123", "phase": "details"})},
+        # Mid laps (a phase added with the Fenix work; its cursor once broke this endpoint).
+        {"state": "running", "phase": "laps", "done": 5, "total": 40,
+         "eta_s": 60.0, "message": "laps and zones",
+         "cursor": json.dumps({"last_activity": "123", "phase": "laps"})},
         # The activity walk finished and cleared its offset.
         {"state": "done", "phase": "derive", "done": 2, "total": 2, "eta_s": 0.0,
          "finished_at": "2026-09-20T06:00:00Z", "message": "backfill complete",

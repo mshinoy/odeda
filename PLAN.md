@@ -345,6 +345,7 @@ ideas are in `FUTURE.md` section 15.
 | T155 | **Sleep need and recovery cost.** Store sleep need, the ideal bedtime window and sleep alignment, and body-battery events with their feedback. Today shows Garmin's ask for tonight, the Garmin tab sets it against last night and lists the Body Battery events (the run page already shows what the run cost, from T151); `run_query` can read both tables | done 2026-12-03 | T154 |
 | T156 | **Two watches in one history.** Tag every activity and day with the watch that recorded it (device id and name, from the archive), mark the switch on trend charts, and flag comparisons that cross it (wrist heart rate, VO2max and load can read differently). The assistant states it when an answer spans both (`activity_series` and `similar_activities`). A watch counts as a switch when it has at least 10 activities or is the watch of the latest one, so a week on a borrowed watch in 2023 is not marked. Found on real data: the earlier watch is a Forerunner 245 Music | done 2026-12-03 | T150 |
 | T157 | **Ask answers formatted, in a bubble.** The answer showed raw markdown (asterisks, dashes) with no bubble; headings, lists and bold now render, each answer in a card opposite the owner's bubble | done 2026-12-03 | T147 |
+| T158 | **Fix: sync status errored in the laps step.** `/api/sync/status` rejected the `laps` cursor phase added in T150; found when starting the first real Sync after the Fenix deploy | done 2026-12-03 | T150 |
 
 ### Open decisions
 

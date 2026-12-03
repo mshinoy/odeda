@@ -8,6 +8,7 @@ version, tagged `vMAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+- **Fixed: the sync status failed during the laps step.** The status page returned an error while a Sync was fetching laps and zones, because its response type only knew the details step. It now accepts both, and a test covers it.
 - **Ask answers are formatted and in a bubble:** the assistant's headings, bullet and numbered lists and **bold** now show as such instead of raw asterisks and dashes, and each answer sits in its own bubble opposite yours. The text is read into plain elements, never HTML.
 - **Which watch recorded what:** every activity remembers its watch. The health trend charts mark the day the Fenix 8 took over (the readings on either side are two instruments), an activity page names its watch once there is more than one in the history, and the assistant says so when a trend or comparison crosses the change.
 - **Sleep need and what drained Body Battery:** Today shows how long Garmin asks you to sleep tonight and the bedtime it suggests, and the Garmin tab sets that against last night's sleep and lists what Garmin says moved Body Battery (a run's cost, for one). Garmin is still learning the ideal bedtime window on a new watch, and the page says so.
