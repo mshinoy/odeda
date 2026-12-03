@@ -59,3 +59,43 @@ export function driftLine(rw: RunWalkSummary): string | null {
   const sentence = parts.join(", ");
   return `First third against last: ${sentence}.`;
 }
+
+export interface Step {
+  kind: "run" | "walk";
+  /** Seconds from the start of the first stretch, and how long it lasted. */
+  startS: number;
+  seconds: number;
+  title: string;
+}
+
+/** The stretches on a time axis, for the step chart. */
+export function steps(rw: RunWalkSummary): Step[] {
+  let at = 0;
+  return strip(rw).map((seg, i) => {
+    const s = rw.stretches[i];
+    const step = { kind: seg.kind, startS: at, seconds: s?.seconds ?? 0, title: seg.title };
+    at += s?.seconds ?? 0;
+    return step;
+  });
+}
+
+/** Total time spent running and walking, and the length of the whole session. */
+export function totals(rw: RunWalkSummary): { runS: number; walkS: number; totalS: number } {
+  let runS = 0;
+  let walkS = 0;
+  for (const s of rw.stretches) {
+    if (s.kind === "run") runS += s.seconds;
+    else walkS += s.seconds;
+  }
+  return { runS, walkS, totalS: runS + walkS };
+}
+
+/** "34:11", or "1:02:05" past an hour. */
+export function duration(seconds: number): string {
+  const t = Math.round(seconds);
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const sec = t % 60;
+  const mm = h > 0 ? String(m).padStart(2, "0") : String(m);
+  return `${h > 0 ? `${h}:` : ""}${mm}:${String(sec).padStart(2, "0")}`;
+}
