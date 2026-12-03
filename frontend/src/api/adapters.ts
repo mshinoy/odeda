@@ -834,14 +834,14 @@ export function withPaceWindow(streams: ActivityStreams, windowS: number): Activ
 
 /**
  * The columns that are noisy second to second (heart rate, running power and form),
- * averaged over a window like pace, so every line on the chart reads at the same grain.
- * Every column keeps its length.
+ * averaged over a short window so the line is readable but still shows each effort and
+ * recovery. Pace has its own, longer window (`withPaceWindow`). Every column keeps its length.
  */
 export function withSmoothedColumns(streams: ActivityStreams, windowS: number): ActivityStreams {
   const smooth = (col: (number | null)[] | undefined) =>
     col ? rollingMean(col, streams.elapsedS, windowS) : col;
   return {
-    ...withPaceWindow(streams, windowS),
+    ...streams,
     hr: rollingMean(streams.hr, streams.elapsedS, windowS),
     powerW: smooth(streams.powerW),
     gctMs: smooth(streams.gctMs),
