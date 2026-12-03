@@ -30,7 +30,11 @@ export function MetricToggle({ options, value, kind, onChange, plain = false }: 
       }
     >
       {options.map((option) => (
-        <ToggleGroupItem key={option.key} value={option.key} className="px-3 text-xs">
+        <ToggleGroupItem
+          key={option.key}
+          value={option.key}
+          className="data-[state=on]:bg-card data-[state=on]:text-foreground text-muted-foreground px-3 text-xs data-[state=on]:font-semibold data-[state=on]:shadow-sm"
+        >
           {metricLabel(option, kind)}
         </ToggleGroupItem>
       ))}

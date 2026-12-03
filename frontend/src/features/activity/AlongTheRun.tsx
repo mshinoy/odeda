@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { withPaceWindow, type Activity } from "@/api/adapters";
+import { withPaceWindow, withSmoothedColumns, type Activity } from "@/api/adapters";
 import { buildStreamChartOption } from "@/charts/streamChart/buildStreamChartOption";
 import { StreamChart } from "@/charts/streamChart/StreamChart";
 import { streamXAxis } from "@/charts/streamChart/streamXAxis";
@@ -10,10 +10,13 @@ import { useUiStore } from "@/store/ui";
 
 /**
  * Pace is averaged over three minutes here. A run and walk session turns over every couple of
- * minutes, and anything shorter draws that rhythm instead of the run.
+ * minutes, and anything shorter draws that rhythm instead of the run. Power and form get a
+ * short window: enough to read, short enough to show each effort and recovery.
  */
 const PACE_WINDOW_S = 180;
+const BODY_WINDOW_S = 10;
 const CHART_HEIGHT = 200;
+const SHORT = new Set<MetricKey>(["power", "gct", "oscillation", "stride"]);
 
 interface AlongTheRunProps {
   activity: Activity;
@@ -38,16 +41,17 @@ export function AlongTheRun({ activity, colorBy, onColorBy }: AlongTheRunProps) 
   const options = availableMetrics(streams);
   const metric = options.find((m) => m.key === colorBy) ?? options[0] ?? metrics.pace;
   const xValues = useMemo(() => streamXAxis(streams).values, [streams]);
-  const calmed = useMemo(() => withPaceWindow(streams, PACE_WINDOW_S), [streams]);
+  const calmedPace = useMemo(() => withPaceWindow(streams, PACE_WINDOW_S), [streams]);
+  const calmedBody = useMemo(() => withSmoothedColumns(streams, BODY_WINDOW_S), [streams]);
   const option = useMemo(
     () =>
       buildStreamChartOption({
-        streams: metric.key === "pace" ? calmed : streams,
+        streams: metric.key === "pace" ? calmedPace : SHORT.has(metric.key) ? calmedBody : streams,
         metric,
         kind: summary.kind,
         tokens,
       }),
-    [calmed, streams, metric, summary.kind, tokens],
+    [calmedPace, calmedBody, streams, metric, summary.kind, tokens],
   );
 
   const onHoverIndex = useCallback(
@@ -65,15 +69,9 @@ export function AlongTheRun({ activity, colorBy, onColorBy }: AlongTheRunProps) 
       className="bg-card shadow-card flex flex-col gap-2 rounded-2xl border p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h2 className="text-lg font-semibold">
-            Along the {summary.kind === "ride" ? "ride" : "run"}
-          </h2>
-          <span className="text-muted-foreground text-xs">
-            {metric.key === "pace" ? "Smoothed over three minutes. " : ""}The control colours the
-            map too.
-          </span>
-        </div>
+        <h2 className="text-lg font-semibold">
+          Along the {summary.kind === "ride" ? "ride" : "run"}
+        </h2>
         <MetricToggle
           options={options}
           value={metric.key}
@@ -82,6 +80,15 @@ export function AlongTheRun({ activity, colorBy, onColorBy }: AlongTheRunProps) 
           plain
         />
       </div>
+      {/* Its own line, so a longer note on one tab never moves the buttons. */}
+      <p className="text-muted-foreground min-h-4 text-xs">
+        {metric.key === "pace"
+          ? "Smoothed over three minutes. "
+          : SHORT.has(metric.key)
+            ? "Smoothed over 10 seconds. "
+            : ""}
+        The control colours the map too.
+      </p>
       <StreamChart
         label={metricLabel(metric, summary.kind)}
         option={option}

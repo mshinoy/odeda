@@ -167,7 +167,12 @@ export interface RunWalkSummary {
     runPaceSPerKm: (number | null)[];
     runHr: (number | null)[];
   };
-  stretches: { kind: "run" | "walk"; seconds: number; paceSPerKm: number | null; hr: number | null }[];
+  stretches: {
+    kind: "run" | "walk";
+    seconds: number;
+    paceSPerKm: number | null;
+    hr: number | null;
+  }[];
 }
 
 /** What the watch recorded about a run's power and form; null fields were not recorded. */
@@ -825,6 +830,24 @@ export const SPEED_SMOOTHING_S = 30;
 export function withPaceWindow(streams: ActivityStreams, windowS: number): ActivityStreams {
   const smoothSpeedMps = rollingMean(streams.speedMps.map(movingSpeed), streams.elapsedS, windowS);
   return { ...streams, smoothSpeedMps, paceSPerKm: smoothSpeedMps.map(paceFromSpeed) };
+}
+
+/**
+ * The running power and form columns, which are noisy second to second, averaged over a
+ * short window so the line is readable but still shows each effort and recovery. Heart
+ * rate is left as the watch recorded it. Pace has its own, longer window (`withPaceWindow`). Every column keeps its length.
+ */
+export function withSmoothedColumns(streams: ActivityStreams, windowS: number): ActivityStreams {
+  const smooth = (col: (number | null)[] | undefined) =>
+    col ? rollingMean(col, streams.elapsedS, windowS) : col;
+  return {
+    ...streams,
+    powerW: smooth(streams.powerW),
+    gctMs: smooth(streams.gctMs),
+    vertOscCm: smooth(streams.vertOscCm),
+    vertRatio: smooth(streams.vertRatio),
+    strideCm: smooth(streams.strideCm),
+  };
 }
 
 function toRunningForm(r: Schemas["RunningSummary"]): RunningForm {
