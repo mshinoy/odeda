@@ -70,6 +70,9 @@ from ..edits import overrides as ov_mod
 from ..ingest import auto_sync as auto_mod
 from ..ingest import plan_ics as plan_ics_mod
 from ..analytics import detail as detail_mod
+from ..analytics import devices as devices_mod
+from ..analytics import garmin_view as garmin_view_mod
+from ..analytics import runwalk as runwalk_mod
 from ..assistant import chat as chat_mod
 from ..assistant import config as assistant_cfg
 from ..assistant import llm as llm_mod
@@ -131,9 +134,11 @@ from .schemas import (
     GarminLoginResult,
     GarminMfaRequest,
     GarminSigninUrl,
+    GarminScoresView,
     GarminStatus,
     GarminTicketRequest,
     GearItem,
+    Watches,
     GearList,
     Health,
     Heatmap,
@@ -816,6 +821,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         with store() as st:
             return {"days": days, "series": ready_mod.readiness_history(st, days)}
 
+    @app.get("/api/watches", response_model=Watches)
+    def api_watches() -> dict[str, Any]:
+        """The watches behind the history and the days one took over from another."""
+        with store() as st:
+            return {"watches": devices_mod.watches(st), "switches": devices_mod.switches(st)}
+
+    @app.get("/api/garmin-scores", response_model=GarminScoresView)
+    def api_garmin_scores() -> dict[str, Any]:
+        """Garmin's own scores next to Odeda's: readiness, race predictions, load balance."""
+        with store() as st:
+            return garmin_view_mod.garmin_view(st)
+
     @app.get("/api/performance", response_model=Performance)
     def api_performance() -> dict[str, Any]:
         with store() as st:
@@ -1255,7 +1272,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             laps = st.query(
                 "SELECT lap_index, start_offset_s, duration_s, distance_m, intensity, "
                 "wkt_step_index, avg_hr, max_hr, avg_speed_mps, avg_cadence_spm, "
-                "elevation_gain_m FROM activity_laps WHERE activity_id = ? ORDER BY lap_index",
+                "elevation_gain_m, avg_power_w, norm_power_w, gct_ms, vert_osc_cm, stride_cm, "
+                "vert_ratio FROM activity_laps WHERE activity_id = ? ORDER BY lap_index",
                 (activity_id,),
             )
             plan_steps = st.query(
@@ -1268,6 +1286,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "SELECT m.route_id, m.match_score, m.assigned, r.name FROM route_members m "
                 "JOIN routes r ON r.route_id = m.route_id WHERE m.activity_id = ?",
                 (activity_id,),
+            )
+            running_rows = st.query(
+                "SELECT * FROM activity_running_summary WHERE activity_id = ?", (activity_id,)
+            )
+            rw_rows = st.query(
+                "SELECT split_type, start_offset_s, duration_s, distance_m, avg_speed_mps, avg_hr "
+                "FROM activity_run_walk WHERE activity_id = ? ORDER BY split_index", (activity_id,)
             )
             return {
                 "activity": act,
@@ -1284,10 +1309,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "gear": gear_mod.for_activity(st, activity_id),
                 "overrides": ov_mod.list_overrides(st, activity_id),
                 "route": route[0] if route else None,
+                "running": detail_mod.running_summary(
+                    running_rows[0] if running_rows else None, st, activity_id),
+                "run_walk": runwalk_mod.summarize(rw_rows),
+                "watch": devices_mod.watch_for(st, activity_id),
                 "has_gps": any(r.get("lat") is not None for r in sample_rows),
             }
 
-    @app.get("/api/activities/{activity_id}/streams", response_model=ActivityStreams)
+    @app.get("/api/activities/{activity_id}/streams", response_model=ActivityStreams,
+             response_model_exclude_none=True)
     def api_activity_streams(activity_id: str) -> dict[str, Any]:
         """Every sample of the activity, columnar, ordered by elapsed time.
 
@@ -1295,16 +1325,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """
         cols = ("elapsed_s", "distance_m", "hr", "speed_mps", "cadence_spm",
                 "altitude_m", "lat", "lon")
+        # Running power and dynamics: sent only when the watch recorded them, so an
+        # activity from one that did not carries no empty columns.
+        extra = ("power_w", "gct_ms", "vert_osc_cm", "vert_ratio", "stride_cm", "impact_factor",
+                 "stamina_pct", "gap_mps")
         with store() as st:
             if not ov_mod.activity_exists(st, activity_id):
                 raise HTTPException(404, f"no activity {activity_id!r}")
+            have = [
+                c for c in extra if st.scalar(
+                    f"SELECT 1 FROM activity_samples WHERE activity_id = ? AND "
+                    f"{'power_w > 0' if c == 'power_w' else c + ' IS NOT NULL'} LIMIT 1",
+                    (activity_id,))
+            ]
+            wanted = cols + tuple(have)
             rows = st.conn.execute(
-                f"SELECT {', '.join(cols)} FROM activity_samples "
+                f"SELECT {', '.join(wanted)} FROM activity_samples "
                 "WHERE activity_id = ? ORDER BY elapsed_s",
                 (activity_id,),
             ).fetchall()
         out: dict[str, Any] = {"activity_id": activity_id, "sample_count": len(rows)}
-        for i, col in enumerate(cols):
+        for i, col in enumerate(wanted):
             out[col] = [r[i] for r in rows]
         return out
 

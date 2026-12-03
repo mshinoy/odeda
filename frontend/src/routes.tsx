@@ -10,6 +10,7 @@ import { MapPage } from "@/features/map/MapPage";
 import { PlanPage } from "@/features/plan/PlanPage";
 import { RoutesToMap } from "@/features/routes/RoutesToMap";
 import { Redirect } from "@/features/shell/Redirect";
+import { GarminTab } from "@/features/train/GarminTab";
 import { LoadTab } from "@/features/train/LoadTab";
 import { TrainLayout } from "@/features/train/TrainLayout";
 import { RoutePage } from "@/features/routes/RoutePage";
@@ -41,6 +42,7 @@ export const router = createBrowserRouter([
               { index: true, element: <PlanPage /> },
               { path: "race", element: <RacePage /> },
               { path: "load", element: <LoadTab /> },
+              { path: "garmin", element: <GarminTab /> },
               { path: "trends", element: <TrendsPage /> },
             ],
           },

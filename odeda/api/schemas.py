@@ -153,6 +153,15 @@ class Lap(_Model):
     avg_cadence_spm: float | None
     """Steps per minute."""
     elevation_gain_m: float | None
+    avg_power_w: float | None = None
+    """Running power for the lap; null from a watch that does not record it."""
+    norm_power_w: float | None = None
+    gct_ms: float | None = None
+    """Ground contact time, milliseconds."""
+    vert_osc_cm: float | None = None
+    stride_cm: float | None = None
+    vert_ratio: float | None = None
+    """Vertical oscillation as a percent of stride length."""
 
 
 class WorkoutStep(_Model):
@@ -231,6 +240,91 @@ class RouteAssignment(_Model):
     name: str
 
 
+class FormFade(_Model):
+    """One form measure, first half of the running against the second (medians)."""
+
+    measure: str
+    label: str
+    unit: str
+    first_half: float
+    second_half: float
+    change_pct: float | None
+
+
+class RunWalkStretch(_Model):
+    kind: Literal["run", "walk"]
+    seconds: int
+    pace_s_per_km: int | None
+    hr: int | None
+
+
+class RunWalkDrift(_Model):
+    """First third of the run stretches against the last third: [first, last]."""
+
+    run_seconds: list[float | None]
+    run_pace_s_per_km: list[float | None]
+    run_hr: list[float | None]
+
+
+class RunWalk(_Model):
+    """Garmin's run/walk detection for one run: what the athlete did, not what was meant."""
+
+    pattern: str
+    """The median stretches to the nearest five seconds, e.g. "4:00 run / 1:00 walk"."""
+    runs: int
+    walks: int
+    median_run_s: int
+    median_walk_s: int
+    run_pace_s_per_km: int | None
+    walk_pace_s_per_km: int | None
+    run_share_pct: int
+    """Share of the run/walk time spent running."""
+    runs_near_typical_pct: int
+    """Run stretches within 20 % of the median length."""
+    walks_near_typical_pct: int
+    drift: RunWalkDrift
+    stretches: list[RunWalkStretch]
+
+
+class RunningSummary(_Model):
+    """Power and form for a run, from a watch that records them (a Fenix 8 does; a
+    Forerunner 245 does not). Every field is null when the watch did not record it."""
+
+    avg_power_w: float | None
+    norm_power_w: float | None
+    max_power_w: float | None
+    gct_ms: float | None
+    """Average ground contact time, milliseconds."""
+    vert_osc_cm: float | None
+    """Average vertical oscillation, centimetres."""
+    vert_ratio: float | None
+    """Vertical oscillation as a percent of stride length."""
+    stride_cm: float | None
+    gap_mps: float | None
+    """Average grade-adjusted speed, m/s."""
+    training_load: float | None
+    """Garmin's load for this run (EPOC-based; its own scale, not Odeda's TRIMP)."""
+    te_label: str | None
+    """Garmin's training-effect label, e.g. AEROBIC_BASE."""
+    bb_change: float | None
+    """Body Battery change over the run, negative when it drained."""
+    power_zone_s: list[float | None] | None
+    """Seconds in Garmin's power zones 1 to 5; null when not recorded."""
+    stamina_start_pct: float | None
+    stamina_end_pct: float | None
+    stamina_min_pct: float | None
+    work_kj_per_km: float | None = None
+    """Energy per kilometre from average power (kJ/km); lower is more economical."""
+    work_vs_typical_pct: float | None = None
+    """This run's kJ/km against the median of your other runs with power; null until there
+    are at least three of those."""
+    work_peers: int = 0
+    """How many other runs with power that comparison used."""
+    form_fade: list[FormFade] | None = None
+    """First half of the running against the second, for each form measure recorded; null
+    when the run has too little running to say."""
+
+
 class ActivityDetail(_Model):
     activity: ActivityRow
     hr_zones: list[HrZone]
@@ -249,6 +343,12 @@ class ActivityDetail(_Model):
     gear: list[ActivityGear]
     overrides: list[Override]
     route: RouteAssignment | None
+    running: RunningSummary | None = None
+    """Power and form from the watch; null when it recorded none."""
+    run_walk: RunWalk | None = None
+    """Garmin's run and walk stretches; null for a run that was not run/walk."""
+    watch: ActivityWatch | None = None
+    """The watch that recorded it, when known."""
     has_gps: bool
     """True when any sample carries a latitude."""
 
@@ -270,6 +370,18 @@ class ActivityStreams(_Model):
     altitude_m: list[float | None]
     lat: list[float | None]
     lon: list[float | None]
+    power_w: list[float | None] | None = None
+    """Running or cycling power, watts. Present only when the watch recorded it."""
+    gct_ms: list[float | None] | None = None
+    """Ground contact time, ms. Present only from a watch with running dynamics, as are
+    the columns below."""
+    vert_osc_cm: list[float | None] | None = None
+    vert_ratio: list[float | None] | None = None
+    stride_cm: list[float | None] | None = None
+    impact_factor: list[float | None] | None = None
+    stamina_pct: list[float | None] | None = None
+    gap_mps: list[float | None] | None = None
+    """Grade-adjusted speed, m/s."""
 
 
 class Exercise(_Model):
@@ -1158,7 +1270,7 @@ FormLabel = Literal[
 ]
 
 #: `backfill.PHASES`, in run order.
-SyncPhase = Literal["activities", "details", "wellness", "derive"]
+SyncPhase = Literal["activities", "details", "laps", "scores", "wellness", "derive"]
 
 #: `sync_status.state`, as written by `ingest/backfill.py` ("idle" before any run).
 SyncState = Literal["idle", "running", "done", "cancelled", "error"]
@@ -3342,3 +3454,118 @@ class AssistantAnswer(_Model):
     tools_used: list[AssistantToolUse]
     model: str
     leaves_machine: bool
+
+
+class GarminReading(_Model):
+    value: float | str
+    day: str
+    """The day Garmin gave it: scores are not all given every day."""
+
+
+class GarminRace(_Model):
+    label: str
+    distance_m: float
+    garmin_s: float
+    garmin_day: str
+    garmin_first_s: float
+    garmin_first_day: str
+    """Garmin's first prediction we hold, to show how it moved."""
+    your_best_s: float | None
+    """Your best effort at this distance in the last year, from the activities."""
+    your_best_day: str | None
+
+
+class OdedaProjection(_Model):
+    distance_m: float | None
+    """The race distance the projection is to; null with no race in the calendar."""
+    seconds: float
+    from_label: str
+    from_day: str
+
+
+class OdedaReadiness(_Model):
+    day: str | None
+    score: float | None
+    band: str | None
+
+
+class GarminSleep(_Model):
+    """How long Garmin says the coming night should be, against the last recorded one."""
+
+    night_day: str
+    """The day of the sleep document it came from (the night that ended on this day)."""
+    need_min: float
+    baseline_min: float | None
+    feedback: str | None
+    """Why the need moved from the baseline, as Garmin names it (NO_CHANGE_NO_ADJUSTMENTS...)."""
+    bedtime_from_min: float | None
+    """Recommended bedtime window, minutes after local midnight."""
+    bedtime_to_min: float | None
+    window_status: str | None
+    """ONBOARDING while Garmin is still learning the athlete's best window."""
+    slept_min: float | None
+    """What that last recorded night was, minutes."""
+
+
+class GarminBatteryEvent(_Model):
+    day: str
+    activity_id: str | None
+    activity_name: str | None
+    impact: float | None
+    """Body Battery points: negative when it cost."""
+    duration_s: float | None
+    feedback: str | None
+
+
+class GarminBattery(_Model):
+    verdict: dict[str, str | None] | None
+    events: list[GarminBatteryEvent]
+
+
+class Watch(_Model):
+    device_id: int
+    name: str | None
+    """What Garmin calls it; null for a watch that is no longer registered."""
+    model: str | None = None
+    first_day: str | None = None
+    last_day: str | None = None
+    activities: int = 0
+
+
+class WatchSwitch(_Model):
+    day: str
+    """The first day an activity came from the newer watch."""
+    device_id: int
+    name: str | None
+
+
+class Watches(_Model):
+    """`GET /api/watches`: the watches in the history, oldest first, and the days one took over."""
+
+    watches: list[Watch]
+    switches: list[WatchSwitch]
+
+
+class ActivityWatch(_Model):
+    device_id: int
+    name: str | None
+
+
+class GarminScoresView(_Model):
+    """`GET /api/garmin-scores`: what Garmin says about the athlete, next to what Odeda says."""
+
+    has_data: bool
+    first_day: str | None
+    latest: dict[str, GarminReading]
+    """Each single reading by column name, with its day: endurance_score, ftp_run_w, lthr_bpm,
+    heat_accl_pct, fitness_age, impact_load, tolerance_load, acwr, balance_feedback..."""
+    readiness: dict[str, float | str | None] | None
+    """The newest day with Garmin's readiness factors (level, feedback, recovery time in
+    minutes, and the percent each factor weighs); includes `day`."""
+    load_balance: dict[str, float | str | None] | None
+    """Monthly load against Garmin's target range for aerobic low, aerobic high and anaerobic."""
+    races: list[GarminRace]
+    odeda_projection: OdedaProjection | None
+    odeda_readiness: OdedaReadiness | None
+    sleep: GarminSleep | None = None
+    battery: GarminBattery | None = None

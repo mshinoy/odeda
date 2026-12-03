@@ -455,6 +455,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/watches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Api Watches
+         * @description The watches behind the history and the days one took over from another.
+         */
+        get: operations["api_watches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/garmin-scores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Api Garmin Scores
+         * @description Garmin's own scores next to Odeda's: readiness, race predictions, load balance.
+         */
+        get: operations["api_garmin_scores"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/performance": {
         parameters: {
             query?: never;
@@ -1903,6 +1943,12 @@ export interface components {
             /** Overrides */
             overrides: components["schemas"]["Override"][];
             route: components["schemas"]["RouteAssignment"] | null;
+            /** @description Power and form from the watch; null when it recorded none. */
+            running?: components["schemas"]["RunningSummary"] | null;
+            /** @description Garmin's run and walk stretches; null for a run that was not run/walk. */
+            run_walk?: components["schemas"]["RunWalk"] | null;
+            /** @description The watch that recorded it, when known. */
+            watch?: components["schemas"]["ActivityWatch"] | null;
             /**
              * Has Gps
              * @description True when any sample carries a latitude.
@@ -2400,6 +2446,39 @@ export interface components {
             lat: (number | null)[];
             /** Lon */
             lon: (number | null)[];
+            /**
+             * Power W
+             * @description Running or cycling power, watts. Present only when the watch recorded it.
+             */
+            power_w?: (number | null)[] | null;
+            /**
+             * Gct Ms
+             * @description Ground contact time, ms. Present only from a watch with running dynamics, as are
+             *     the columns below.
+             */
+            gct_ms?: (number | null)[] | null;
+            /** Vert Osc Cm */
+            vert_osc_cm?: (number | null)[] | null;
+            /** Vert Ratio */
+            vert_ratio?: (number | null)[] | null;
+            /** Stride Cm */
+            stride_cm?: (number | null)[] | null;
+            /** Impact Factor */
+            impact_factor?: (number | null)[] | null;
+            /** Stamina Pct */
+            stamina_pct?: (number | null)[] | null;
+            /**
+             * Gap Mps
+             * @description Grade-adjusted speed, m/s.
+             */
+            gap_mps?: (number | null)[] | null;
+        };
+        /** ActivityWatch */
+        ActivityWatch: {
+            /** Device Id */
+            device_id: number;
+            /** Name */
+            name: string | null;
         };
         /**
          * ActivityWeather
@@ -3769,6 +3848,24 @@ export interface components {
             ctl: number;
         };
         /**
+         * FormFade
+         * @description One form measure, first half of the running against the second (medians).
+         */
+        FormFade: {
+            /** Measure */
+            measure: string;
+            /** Label */
+            label: string;
+            /** Unit */
+            unit: string;
+            /** First Half */
+            first_half: number;
+            /** Second Half */
+            second_half: number;
+            /** Change Pct */
+            change_pct: number | null;
+        };
+        /**
          * FormForecast
          * @description Fitness, fatigue and form from today to race morning, under the plan.
          */
@@ -3867,6 +3964,33 @@ export interface components {
             /** Lon */
             lon: number;
         };
+        /** GarminBattery */
+        GarminBattery: {
+            /** Verdict */
+            verdict: {
+                [key: string]: string | null;
+            } | null;
+            /** Events */
+            events: components["schemas"]["GarminBatteryEvent"][];
+        };
+        /** GarminBatteryEvent */
+        GarminBatteryEvent: {
+            /** Day */
+            day: string;
+            /** Activity Id */
+            activity_id: string | null;
+            /** Activity Name */
+            activity_name: string | null;
+            /**
+             * Impact
+             * @description Body Battery points: negative when it cost.
+             */
+            impact: number | null;
+            /** Duration S */
+            duration_s: number | null;
+            /** Feedback */
+            feedback: string | null;
+        };
         /**
          * GarminConnected
          * @description A finished sign-in, by any of the three routes. Carries the new status, so a
@@ -3952,6 +4076,80 @@ export interface components {
             /** Expires In S */
             expires_in_s: number;
         };
+        /** GarminRace */
+        GarminRace: {
+            /** Label */
+            label: string;
+            /** Distance M */
+            distance_m: number;
+            /** Garmin S */
+            garmin_s: number;
+            /** Garmin Day */
+            garmin_day: string;
+            /** Garmin First S */
+            garmin_first_s: number;
+            /**
+             * Garmin First Day
+             * @description Garmin's first prediction we hold, to show how it moved.
+             */
+            garmin_first_day: string;
+            /**
+             * Your Best S
+             * @description Your best effort at this distance in the last year, from the activities.
+             */
+            your_best_s: number | null;
+            /** Your Best Day */
+            your_best_day: string | null;
+        };
+        /** GarminReading */
+        GarminReading: {
+            /** Value */
+            value: number | string;
+            /**
+             * Day
+             * @description The day Garmin gave it: scores are not all given every day.
+             */
+            day: string;
+        };
+        /**
+         * GarminScoresView
+         * @description `GET /api/garmin-scores`: what Garmin says about the athlete, next to what Odeda says.
+         */
+        GarminScoresView: {
+            /** Has Data */
+            has_data: boolean;
+            /** First Day */
+            first_day: string | null;
+            /**
+             * Latest
+             * @description Each single reading by column name, with its day: endurance_score, ftp_run_w, lthr_bpm,
+             *     heat_accl_pct, fitness_age, impact_load, tolerance_load, acwr, balance_feedback...
+             */
+            latest: {
+                [key: string]: components["schemas"]["GarminReading"];
+            };
+            /**
+             * Readiness
+             * @description The newest day with Garmin's readiness factors (level, feedback, recovery time in
+             *     minutes, and the percent each factor weighs); includes `day`.
+             */
+            readiness: {
+                [key: string]: number | string | null;
+            } | null;
+            /**
+             * Load Balance
+             * @description Monthly load against Garmin's target range for aerobic low, aerobic high and anaerobic.
+             */
+            load_balance: {
+                [key: string]: number | string | null;
+            } | null;
+            /** Races */
+            races: components["schemas"]["GarminRace"][];
+            odeda_projection: components["schemas"]["OdedaProjection"] | null;
+            odeda_readiness: components["schemas"]["OdedaReadiness"] | null;
+            sleep?: components["schemas"]["GarminSleep"] | null;
+            battery?: components["schemas"]["GarminBattery"] | null;
+        };
         /**
          * GarminSigninUrl
          * @description The Garmin page a real browser has to open (D44).
@@ -3959,6 +4157,43 @@ export interface components {
         GarminSigninUrl: {
             /** Url */
             url: string;
+        };
+        /**
+         * GarminSleep
+         * @description How long Garmin says the coming night should be, against the last recorded one.
+         */
+        GarminSleep: {
+            /**
+             * Night Day
+             * @description The day of the sleep document it came from (the night that ended on this day).
+             */
+            night_day: string;
+            /** Need Min */
+            need_min: number;
+            /** Baseline Min */
+            baseline_min: number | null;
+            /**
+             * Feedback
+             * @description Why the need moved from the baseline, as Garmin names it (NO_CHANGE_NO_ADJUSTMENTS...).
+             */
+            feedback: string | null;
+            /**
+             * Bedtime From Min
+             * @description Recommended bedtime window, minutes after local midnight.
+             */
+            bedtime_from_min: number | null;
+            /** Bedtime To Min */
+            bedtime_to_min: number | null;
+            /**
+             * Window Status
+             * @description ONBOARDING while Garmin is still learning the athlete's best window.
+             */
+            window_status: string | null;
+            /**
+             * Slept Min
+             * @description What that last recorded night was, minutes.
+             */
+            slept_min: number | null;
         };
         /**
          * GarminStatus
@@ -4512,6 +4747,27 @@ export interface components {
             avg_cadence_spm: number | null;
             /** Elevation Gain M */
             elevation_gain_m: number | null;
+            /**
+             * Avg Power W
+             * @description Running power for the lap; null from a watch that does not record it.
+             */
+            avg_power_w?: number | null;
+            /** Norm Power W */
+            norm_power_w?: number | null;
+            /**
+             * Gct Ms
+             * @description Ground contact time, milliseconds.
+             */
+            gct_ms?: number | null;
+            /** Vert Osc Cm */
+            vert_osc_cm?: number | null;
+            /** Stride Cm */
+            stride_cm?: number | null;
+            /**
+             * Vert Ratio
+             * @description Vertical oscillation as a percent of stride length.
+             */
+            vert_ratio?: number | null;
         };
         /**
          * LifetimeTotals
@@ -4836,6 +5092,29 @@ export interface components {
             km_delta_pct: number | null;
             /** Trimp Delta Pct */
             trimp_delta_pct: number | null;
+        };
+        /** OdedaProjection */
+        OdedaProjection: {
+            /**
+             * Distance M
+             * @description The race distance the projection is to; null with no race in the calendar.
+             */
+            distance_m: number | null;
+            /** Seconds */
+            seconds: number;
+            /** From Label */
+            from_label: string;
+            /** From Day */
+            from_day: string;
+        };
+        /** OdedaReadiness */
+        OdedaReadiness: {
+            /** Day */
+            day: string | null;
+            /** Score */
+            score: number | null;
+            /** Band */
+            band: string | null;
         };
         /**
          * Override
@@ -6918,6 +7197,154 @@ export interface components {
             polyline?: string | null;
         };
         /**
+         * RunWalk
+         * @description Garmin's run/walk detection for one run: what the athlete did, not what was meant.
+         */
+        RunWalk: {
+            /**
+             * Pattern
+             * @description The median stretches to the nearest five seconds, e.g. "4:00 run / 1:00 walk".
+             */
+            pattern: string;
+            /** Runs */
+            runs: number;
+            /** Walks */
+            walks: number;
+            /** Median Run S */
+            median_run_s: number;
+            /** Median Walk S */
+            median_walk_s: number;
+            /** Run Pace S Per Km */
+            run_pace_s_per_km: number | null;
+            /** Walk Pace S Per Km */
+            walk_pace_s_per_km: number | null;
+            /**
+             * Run Share Pct
+             * @description Share of the run/walk time spent running.
+             */
+            run_share_pct: number;
+            /**
+             * Runs Near Typical Pct
+             * @description Run stretches within 20 % of the median length.
+             */
+            runs_near_typical_pct: number;
+            /** Walks Near Typical Pct */
+            walks_near_typical_pct: number;
+            drift: components["schemas"]["RunWalkDrift"];
+            /** Stretches */
+            stretches: components["schemas"]["RunWalkStretch"][];
+        };
+        /**
+         * RunWalkDrift
+         * @description First third of the run stretches against the last third: [first, last].
+         */
+        RunWalkDrift: {
+            /** Run Seconds */
+            run_seconds: (number | null)[];
+            /** Run Pace S Per Km */
+            run_pace_s_per_km: (number | null)[];
+            /** Run Hr */
+            run_hr: (number | null)[];
+        };
+        /** RunWalkStretch */
+        RunWalkStretch: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "run" | "walk";
+            /** Seconds */
+            seconds: number;
+            /** Pace S Per Km */
+            pace_s_per_km: number | null;
+            /** Hr */
+            hr: number | null;
+        };
+        /**
+         * RunningSummary
+         * @description Power and form for a run, from a watch that records them (a Fenix 8 does; a
+         *     Forerunner 245 does not). Every field is null when the watch did not record it.
+         */
+        RunningSummary: {
+            /** Avg Power W */
+            avg_power_w: number | null;
+            /** Norm Power W */
+            norm_power_w: number | null;
+            /** Max Power W */
+            max_power_w: number | null;
+            /**
+             * Gct Ms
+             * @description Average ground contact time, milliseconds.
+             */
+            gct_ms: number | null;
+            /**
+             * Vert Osc Cm
+             * @description Average vertical oscillation, centimetres.
+             */
+            vert_osc_cm: number | null;
+            /**
+             * Vert Ratio
+             * @description Vertical oscillation as a percent of stride length.
+             */
+            vert_ratio: number | null;
+            /** Stride Cm */
+            stride_cm: number | null;
+            /**
+             * Gap Mps
+             * @description Average grade-adjusted speed, m/s.
+             */
+            gap_mps: number | null;
+            /**
+             * Training Load
+             * @description Garmin's load for this run (EPOC-based; its own scale, not Odeda's TRIMP).
+             */
+            training_load: number | null;
+            /**
+             * Te Label
+             * @description Garmin's training-effect label, e.g. AEROBIC_BASE.
+             */
+            te_label: string | null;
+            /**
+             * Bb Change
+             * @description Body Battery change over the run, negative when it drained.
+             */
+            bb_change: number | null;
+            /**
+             * Power Zone S
+             * @description Seconds in Garmin's power zones 1 to 5; null when not recorded.
+             */
+            power_zone_s: (number | null)[] | null;
+            /** Stamina Start Pct */
+            stamina_start_pct: number | null;
+            /** Stamina End Pct */
+            stamina_end_pct: number | null;
+            /** Stamina Min Pct */
+            stamina_min_pct: number | null;
+            /**
+             * Work Kj Per Km
+             * @description Energy per kilometre from average power (kJ/km); lower is more economical.
+             */
+            work_kj_per_km?: number | null;
+            /**
+             * Work Vs Typical Pct
+             * @description This run's kJ/km against the median of your other runs with power; null until there
+             *     are at least three of those.
+             */
+            work_vs_typical_pct?: number | null;
+            /**
+             * Work Peers
+             * @description How many other runs with power that comparison used.
+             * @default 0
+             */
+            work_peers: number;
+            /**
+             * Form Fade
+             * @description First half of the running against the second, for each form measure recorded; null
+             *     when the run has too little running to say.
+             */
+            form_fade?: components["schemas"]["FormFade"][] | null;
+        };
+        /**
          * SetupStatus
          * @description `GET /api/setup`: what is left to do on a new install, so Today can say so.
          */
@@ -7114,7 +7541,7 @@ export interface components {
              * Phases
              * @description Phases to run; null or empty means all of them.
              */
-            phases?: ("activities" | "details" | "wellness" | "derive")[] | null;
+            phases?: ("activities" | "details" | "laps" | "scores" | "wellness" | "derive")[] | null;
             /**
              * Detail Limit
              * @description Cap on activity streams fetched this run; null or 0 means no cap.
@@ -7129,7 +7556,7 @@ export interface components {
              */
             status: "started";
             /** Phases */
-            phases: ("activities" | "details" | "wellness" | "derive")[];
+            phases: ("activities" | "details" | "laps" | "scores" | "wellness" | "derive")[];
         };
         /**
          * SyncStatus
@@ -7152,7 +7579,7 @@ export interface components {
              * @description The phase last checkpointed. "starting" before the first phase begins; ""
              *     when a run failed before reaching any phase; null before any run.
              */
-            phase: ("activities" | "details" | "wellness" | "derive") | ("starting" | "") | null;
+            phase: ("activities" | "details" | "laps" | "scores" | "wellness" | "derive") | ("starting" | "") | null;
             /** Done */
             done: number;
             /**
@@ -7183,7 +7610,7 @@ export interface components {
              * Phases
              * @description Every phase a full run goes through, in order.
              */
-            phases: ("activities" | "details" | "wellness" | "derive")[];
+            phases: ("activities" | "details" | "laps" | "scores" | "wellness" | "derive")[];
             /**
              * Thread Running
              * @description Whether this server process's worker thread is alive.
@@ -7466,6 +7893,49 @@ export interface components {
              * @description Garmin's running VO2max estimate for the day, ml/kg/min.
              */
             vo2max_run: number;
+        };
+        /** Watch */
+        Watch: {
+            /** Device Id */
+            device_id: number;
+            /**
+             * Name
+             * @description What Garmin calls it; null for a watch that is no longer registered.
+             */
+            name: string | null;
+            /** Model */
+            model?: string | null;
+            /** First Day */
+            first_day?: string | null;
+            /** Last Day */
+            last_day?: string | null;
+            /**
+             * Activities
+             * @default 0
+             */
+            activities: number;
+        };
+        /** WatchSwitch */
+        WatchSwitch: {
+            /**
+             * Day
+             * @description The first day an activity came from the newer watch.
+             */
+            day: string;
+            /** Device Id */
+            device_id: number;
+            /** Name */
+            name: string | null;
+        };
+        /**
+         * Watches
+         * @description `GET /api/watches`: the watches in the history, oldest first, and the days one took over.
+         */
+        Watches: {
+            /** Watches */
+            watches: components["schemas"]["Watch"][];
+            /** Switches */
+            switches: components["schemas"]["WatchSwitch"][];
         };
         /**
          * Watermark
@@ -8423,6 +8893,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_watches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Watches"];
+                };
+            };
+        };
+    };
+    api_garmin_scores: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GarminScoresView"];
                 };
             };
         };

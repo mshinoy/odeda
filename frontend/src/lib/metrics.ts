@@ -14,7 +14,16 @@ import {
   formatSportSpeed,
 } from "@/lib/format";
 
-export type MetricKey = "pace" | "hr" | "elevation" | "gradient" | "headwind";
+export type MetricKey =
+  | "pace"
+  | "hr"
+  | "power"
+  | "elevation"
+  | "gradient"
+  | "headwind"
+  | "gct"
+  | "oscillation"
+  | "stride";
 
 export interface MetricDefinition {
   key: MetricKey;
@@ -50,6 +59,14 @@ export const metrics: Record<MetricKey, MetricDefinition> = {
     invertAxis: false,
     formatScaleValue: (bpm) => formatHeartRate(bpm),
   },
+  power: {
+    key: "power",
+    label: "Power",
+    scaleValues: (s) => s.powerW ?? [],
+    plotValues: (s) => s.powerW ?? [],
+    invertAxis: false,
+    formatScaleValue: (w) => `${Math.round(w)} W`,
+  },
   elevation: {
     key: "elevation",
     label: "Elevation",
@@ -77,6 +94,32 @@ export const metrics: Record<MetricKey, MetricDefinition> = {
       Math.round(kmh) === 0
         ? formatKmh(0, 0)
         : `${formatKmh(Math.abs(kmh), 0)} ${kmh > 0 ? "head" : "tail"}`,
+  },
+  // Running form, from a watch that records it. Longer ground contact and more bounce are
+  // the costlier end, so the high end of the ramp is still the hard end.
+  gct: {
+    key: "gct",
+    label: "Ground contact",
+    scaleValues: (s) => s.gctMs ?? [],
+    plotValues: (s) => s.gctMs ?? [],
+    invertAxis: false,
+    formatScaleValue: (ms) => `${Math.round(ms)} ms`,
+  },
+  oscillation: {
+    key: "oscillation",
+    label: "Bounce",
+    scaleValues: (s) => s.vertOscCm ?? [],
+    plotValues: (s) => s.vertOscCm ?? [],
+    invertAxis: false,
+    formatScaleValue: (cm) => `${cm.toFixed(1)} cm`,
+  },
+  stride: {
+    key: "stride",
+    label: "Stride",
+    scaleValues: (s) => s.strideCm ?? [],
+    plotValues: (s) => s.strideCm ?? [],
+    invertAxis: false,
+    formatScaleValue: (cm) => `${(cm / 100).toFixed(2)} m`,
   },
 };
 

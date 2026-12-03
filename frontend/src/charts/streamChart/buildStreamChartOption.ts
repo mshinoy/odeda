@@ -51,6 +51,11 @@ const Y_QUANTILES: Record<MetricKey, [number, number]> = {
   elevation: [0, 1],
   gradient: [0.02, 0.98],
   headwind: [0.02, 0.98],
+  // Power and form are noisy second to second: leave out the extreme two percent.
+  power: [0.02, 0.98],
+  gct: [0.02, 0.98],
+  oscillation: [0.02, 0.98],
+  stride: [0.02, 0.98],
 };
 
 /**
@@ -63,6 +68,10 @@ const Y_MIN_SPAN: Partial<Record<MetricKey, number>> = {
   elevation: 10,
   gradient: 2,
   headwind: 4,
+  power: 40,
+  gct: 20,
+  oscillation: 1,
+  stride: 10,
 };
 
 /**
@@ -83,6 +92,10 @@ export function streamLineColor(
       return tokens.hrZones[3];
     case "gradient":
     case "headwind":
+    case "power":
+    case "gct":
+    case "oscillation":
+    case "stride":
       return metricColor(tokens, 0.5);
   }
 }

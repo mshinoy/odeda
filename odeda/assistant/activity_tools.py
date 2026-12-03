@@ -16,6 +16,8 @@ from datetime import date, timedelta
 from typing import Any, Mapping
 
 from ..analytics import detail as detail_mod
+from ..analytics import devices as devices_mod
+from ..analytics import runwalk as runwalk_mod
 from ..analytics import performance as perf
 from ..analytics import plan as plan_mod
 from ..edits import gear as gear_mod
@@ -121,6 +123,20 @@ def _context(store, r: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def _power_and_form(store, aid: str) -> dict[str, Any] | None:
+    """Power, ground contact, bounce, stride and stamina, when the watch recorded them."""
+    rows = store.query("SELECT * FROM activity_running_summary WHERE activity_id = ?", (aid,))
+    run = detail_mod.running_summary(rows[0] if rows else None, store, aid)
+    if run is None:
+        return None
+    zone_s = run.pop("power_zone_s")
+    out = {k: (_round(v, 1) if isinstance(v, float) else v) for k, v in run.items() if v is not None}
+    out["power_zone_minutes"] = None if zone_s is None else [_round((z or 0) / 60.0, 1) for z in zone_s]
+    out["units"] = ("watts; ground contact ms; bounce (vert_osc) and stride cm; vert_ratio percent; "
+                    "gap_mps grade-adjusted speed m/s; stamina percent; training_load is Garmin's own scale")
+    return out
+
+
 def activity_detail(store, args: Mapping[str, Any]) -> dict[str, Any]:
     """One activity in full. With no id, the latest (of a sport, when given)."""
     r = _row(store, args.get("activity_id"), args.get("sport"))
@@ -173,6 +189,7 @@ def activity_detail(store, args: Mapping[str, Any]) -> dict[str, Any]:
              "time": _clock(b["seconds"])} for b in bests
         ],
         "weather": weather[0] if weather else None,
+        "power_and_form": _power_and_form(store, aid),
         "gear": [g.get("display_name") for g in gear_mod.for_activity(store, aid)],
         "route": route[0] if route else None,
         "plan_session": plan,
@@ -190,7 +207,7 @@ def activity_intervals(store, args: Mapping[str, Any]) -> dict[str, Any]:
     aid = r["activity_id"]
     laps = store.query(
         "SELECT lap_index, start_offset_s, duration_s, distance_m, intensity, wkt_step_index, avg_hr, "
-        "max_hr, avg_speed_mps, avg_cadence_spm FROM activity_laps WHERE activity_id = ? ORDER BY lap_index",
+        "max_hr, avg_speed_mps, avg_cadence_spm, avg_power_w, gct_ms FROM activity_laps WHERE activity_id = ? ORDER BY lap_index",
         (aid,),
     )
     steps = store.query(
@@ -245,7 +262,7 @@ def interval_history(store, args: Mapping[str, Any]) -> dict[str, Any]:
     for a in ids:
         laps = store.query(
             "SELECT lap_index, start_offset_s, duration_s, distance_m, intensity, wkt_step_index, avg_hr, "
-            "max_hr, avg_speed_mps, avg_cadence_spm FROM activity_laps WHERE activity_id = ?", (a["activity_id"],),
+            "max_hr, avg_speed_mps, avg_cadence_spm, avg_power_w, gct_ms FROM activity_laps WHERE activity_id = ?", (a["activity_id"],),
         )
         steps = store.query(
             "SELECT workout_index, step_index, intensity, duration_type, duration_value, target_type, "
@@ -321,6 +338,7 @@ def similar_activities(store, args: Mapping[str, Any]) -> dict[str, Any]:
         "at_same_heart_rate": same_hr,
         "recent_similar": [view(a) for a in others[:8]],
         "thin_data": None if len(others) >= 5 else f"only {len(others)} similar activities, so read it loosely",
+        "watch_note": devices_mod.note_for_range(store, year, r["day"]),
     }
 
 
@@ -364,6 +382,19 @@ def activity_series(store, args: Mapping[str, Any]) -> dict[str, Any]:
     groups: dict[str, list[dict[str, Any]]] = {}
     for a in acts:
         groups.setdefault(_bucket(a["day"], by), []).append(a)
+    form = {
+        r["activity_id"]: r for r in store.query(
+            "SELECT activity_id, avg_power_w, gct_ms, vert_osc_cm FROM activity_running_summary")
+    }
+    drop = {
+        r["activity_id"]: float(r["first"]) - float(r["last"]) for r in store.query(
+            "SELECT s.activity_id, "
+            "(SELECT stamina_pct FROM activity_samples a WHERE a.activity_id = s.activity_id "
+            " AND a.stamina_pct IS NOT NULL ORDER BY a.elapsed_s LIMIT 1) AS first, "
+            "(SELECT stamina_pct FROM activity_samples a WHERE a.activity_id = s.activity_id "
+            " AND a.stamina_pct IS NOT NULL ORDER BY a.elapsed_s DESC LIMIT 1) AS last "
+            "FROM (SELECT DISTINCT activity_id FROM activity_samples WHERE stamina_pct IS NOT NULL) s")
+    }
     rows = []
     for key in sorted(groups):
         g = groups[key]
@@ -372,6 +403,7 @@ def activity_series(store, args: Mapping[str, Any]) -> dict[str, Any]:
         hr = [float(a["avg_hr"]) for a in g if a["avg_hr"]]
         cad = [float(a["avg_cadence_spm"]) for a in g if a["avg_cadence_spm"]]
         efs = [perf.efficiency_factor(float(a["distance_m"]), float(a["moving_time_s"]), float(a["avg_hr"])) for a in g if a["avg_hr"]]
+        forms = [form[a["activity_id"]] for a in g if a["activity_id"] in form]
         rows.append({
             "period": key, "sessions": len(g), "km": _round(metres / 1000.0), "hours": _round(seconds / 3600.0, 2),
             "pace_s_per_km": _pace(seconds, metres), "avg_hr": _round(_avg(hr)),
@@ -380,14 +412,24 @@ def activity_series(store, args: Mapping[str, Any]) -> dict[str, Any]:
             "climb_m": _round(sum(float(a["elevation_gain_m"] or 0) for a in g), 0),
             "load_trimp": _round(sum(float(a["trimp"] or 0) for a in g)),
             "longest_km": _round(max(float(a["distance_m"]) for a in g) / 1000.0, 1),
+            # Only from a watch that records them; null for the months before it.
+            "avg_power_w": _round(_avg([f["avg_power_w"] for f in forms if f["avg_power_w"]]), 0),
+            "avg_ground_contact_ms": _round(_avg([f["gct_ms"] for f in forms if f["gct_ms"]]), 0),
+            "avg_bounce_cm": _round(_avg([f["vert_osc_cm"] for f in forms if f["vert_osc_cm"]]), 1),
+            "avg_stamina_drop_pct": _round(_avg([drop[a["activity_id"]] for a in g if a["activity_id"] in drop]), 0),
+            "runs_with_power_and_form": sum(1 for f in forms if f["avg_power_w"] or f["gct_ms"]),
         })
     shown = rows[-MAX_ROWS:]
     return {
         "source": "activities", "sport": str(args.get("sport", "running")), "by": by,
         "filters": {k: args[k] for k in ("start", "end", "min_km", "max_km", "min_hr", "max_hr") if args.get(k) is not None},
+        "watch_note": devices_mod.note_for_range(
+            store, args.get("start") or (acts[0]["day"] if acts else None), args.get("end") or (acts[-1]["day"] if acts else None)),
         "periods": shown, "truncated": len(rows) > len(shown), "activities_counted": len(acts),
         "note": "pace is total time over total distance. efficiency_factor is speed per heartbeat: higher "
-                "is fitter. Filter by min_hr/max_hr to compare pace at the same effort.",
+                "is fitter. Filter by min_hr/max_hr to compare pace at the same effort. Power and form columns "
+                "(avg_power_w, avg_ground_contact_ms, avg_bounce_cm) exist only for runs on a watch that "
+                "records them (from December 2026); earlier months are null, not zero.",
     }
 
 
@@ -427,6 +469,75 @@ def hr_zone_mix(store, args: Mapping[str, Any]) -> dict[str, Any]:
             "note": "Zones are the watch's own, from the heart-rate settings it holds."}
 
 
+def run_walk(store, args: Mapping[str, Any]) -> dict[str, Any]:
+    """Garmin's run and walk stretches for one run, and whether they held an intended pattern."""
+    r = _row(store, args.get("activity_id"), args.get("sport") or "running")
+    aid = r["activity_id"]
+    rows = store.query(
+        "SELECT split_type, start_offset_s, duration_s, distance_m, avg_speed_mps, avg_hr FROM "
+        "activity_run_walk WHERE activity_id = ? ORDER BY split_index", (aid,))
+    out: dict[str, Any] = {"source": "Garmin's run/walk detection", "activity": _summary(r)}
+    if not rows:
+        out["pattern"] = None
+        out["note"] = ("No run/walk stretches are stored for this activity: it has not been fetched yet "
+                       "(press Sync), or Garmin found no run/walk pattern in it.")
+        return out
+    summary = runwalk_mod.summarize(rows)
+    if summary is None:
+        out["pattern"] = None
+        out["note"] = "Fewer than two run and two walk stretches: this was not a run/walk session."
+        return out
+    stretches, cut = _capped(summary.pop("stretches"))
+    out.update(summary, stretches=stretches, stretches_truncated=cut)
+    out["reliability"] = ("Garmin judges run against walk from how the athlete moved, so at a slow running "
+                          "pace (about 7:30 /km or slower) it can cut one run into several short stretches. "
+                          "Treat stretch counts and lengths as rough, and say so.")
+    laps = store.scalar(
+        "SELECT COUNT(*) FROM activity_laps WHERE activity_id = ? AND wkt_step_index IS NOT NULL", (aid,))
+    if laps:
+        out["caution"] = (
+            f"The watch recorded a structured workout with {laps} laps for this run, and those laps are "
+            "the truth: call activity_intervals. Garmin's run/walk detection works from the recording "
+            "and can split slow running into many short stretches, so do not judge the athlete by it.")
+    run_s, walk_s = args.get("run_seconds"), args.get("walk_seconds")
+    if run_s and walk_s:
+        out["against_intended"] = runwalk_mod.faithful(
+            rows, float(run_s), float(walk_s), float(args.get("tolerance_pct", 15)) / 100.0)
+    else:
+        out["hint"] = ("Garmin records what was done, not what was meant. Ask the athlete what the "
+                       "pattern was (or read the plan), then call again with run_seconds and walk_seconds "
+                       "to see how many stretches held it.")
+    return out
+
+
+def run_walk_history(store, args: Mapping[str, Any]) -> dict[str, Any]:
+    """Run/walk sessions over time: the pattern of each, newest last."""
+    start = _day(args["start"], "start") if args.get("start") else "2000-01-01"
+    end = _day(args["end"], "end") if args.get("end") else "2999-12-31"
+    limit = int(args.get("limit") or 30)
+    ids = store.query(
+        "SELECT DISTINCT v.activity_id, v.day, v.distance_m, v.activity_name FROM v_activities_included v "
+        "JOIN activity_run_walk w ON w.activity_id = v.activity_id WHERE v.day BETWEEN ? AND ? "
+        "ORDER BY v.day DESC LIMIT ?", (start, end, limit))
+    rows = []
+    for a in ids:
+        sp = store.query(
+            "SELECT split_type, start_offset_s, duration_s, distance_m, avg_speed_mps, avg_hr FROM "
+            "activity_run_walk WHERE activity_id = ? ORDER BY split_index", (a["activity_id"],))
+        sm = runwalk_mod.summarize(sp)
+        if sm is None:
+            continue
+        sm.pop("stretches")
+        rows.append({"id": a["activity_id"], "day": a["day"], "km": _round(float(a["distance_m"] or 0) / 1000.0, 1),
+                     **{k: sm[k] for k in ("pattern", "runs", "walks", "run_share_pct", "run_pace_s_per_km",
+                                            "runs_near_typical_pct")},
+                     "run_seconds_first_to_last_third": sm["drift"]["run_seconds"]})
+    rows.reverse()
+    return {"source": "Garmin's run/walk detection", "sessions": rows,
+            "note": "Only runs with at least two run and two walk stretches. Run stretches that lengthen over "
+                    "the weeks, with a rising run share, are the run/walk progression working."}
+
+
 _OPT = {"type": "number", "minimum": 0}
 TOOLS: tuple[Tool, ...] = (
     Tool("activity_detail",
@@ -459,6 +570,19 @@ TOOLS: tuple[Tool, ...] = (
          "effort. Use for any 'how has X changed' question.",
          _schema({"sport": _SPORT, "by": _BY, "start": _DATE, "end": _DATE, "min_km": _OPT, "max_km": _OPT,
                   "min_hr": _OPT, "max_hr": _OPT}), activity_series),
+    Tool("run_walk",
+         "Garmin's own run and walk stretches for one run: the pattern it did (median run and walk "
+         "length, share of time running, how steady, how it drifted). Give run_seconds and walk_seconds "
+         "(what the athlete meant to do) to see how many stretches held that pattern. Use for 'did I "
+         "keep to my 4 minutes run, 1 walk' when no workout was recorded. With no id, the latest run.",
+         _schema({"activity_id": _ID, "sport": _SPORT, "run_seconds": {"type": "number", "minimum": 10},
+                  "walk_seconds": {"type": "number", "minimum": 10},
+                  "tolerance_pct": {"type": "number", "minimum": 5, "maximum": 50}}), run_walk),
+    Tool("run_walk_history",
+         "Run/walk sessions over time, each with its pattern, share of time running and how steady. Use "
+         "for 'is my run/walk progressing'.",
+         _schema({"start": _DATE, "end": _DATE, "limit": {"type": "integer", "minimum": 1, "maximum": 60}}),
+         run_walk_history),
     Tool("hr_zone_mix",
          "Time in each heart-rate zone by period and the share that was easy (zones 1-2). Use to judge "
          "whether training is too hard or too easy.",

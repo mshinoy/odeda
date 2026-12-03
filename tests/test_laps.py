@@ -237,6 +237,9 @@ class TestApi:
             "distance_m": 508.0, "intensity": "ACTIVE", "wkt_step_index": 1,
             "avg_hr": 127.0, "max_hr": 139.0, "avg_speed_mps": 2.12,
             "avg_cadence_spm": 160.0, "elevation_gain_m": 0.0,
+            # a watch with no running power or dynamics leaves these null
+            "avg_power_w": None, "norm_power_w": None, "gct_ms": None, "vert_osc_cm": None,
+            "stride_cm": None, "vert_ratio": None,
         }
 
     def test_no_laps_is_an_empty_list(self, store, settings):

@@ -31,12 +31,16 @@ import json
 import logging
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable
 
 from . import connect as connect_mod
 from . import details as details_mod
 from . import laps as laps_mod
+from . import devices as devices_mod
+from . import garmin_scores as scores_mod
+from . import runwalk as runwalk_mod
+from . import zones as zones_mod
 
 log = logging.getLogger("odeda.auto_sync")
 
@@ -133,6 +137,26 @@ def sync_garmin(
             laps_mod.sync_activity_workout(store, aid, fetcher)
         except connect_mod.ConnectError as exc:
             log.warning("auto-sync: workout plan failed for %s: %s", aid, exc)
+
+    # Time in HR zones, which the list sync only fetches for activities it pages past.
+    for aid in zones_mod.activities_missing_zones(store, DETAIL_LIMIT):
+        try:
+            zones_mod.sync_activity_zones(store, aid, fetcher)
+        except connect_mod.ConnectError as exc:
+            log.warning("auto-sync: zones failed for %s: %s", aid, exc)
+
+    for aid in runwalk_mod.activities_missing(store, DETAIL_LIMIT):
+        try:
+            runwalk_mod.sync_activity(store, aid, fetcher)
+        except connect_mod.ConnectError as exc:
+            log.warning("auto-sync: run/walk stretches failed for %s: %s", aid, exc)
+
+    try:
+        # Garmin's own scores: the last week of race predictions and today's other scores.
+        scores_mod.refresh(store, fetcher, user, races_since=date.today() - timedelta(days=7))
+        devices_mod.refresh_names(store, fetcher)
+    except Exception as exc:  # noqa: BLE001 - never lose the sync to a score
+        log.warning("auto-sync: garmin scores failed: %s", exc)
 
     if new or streams:
         from ..analytics import performance as perf_mod

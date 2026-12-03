@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pencil, Route as RouteIcon, Tag } from "lucide-react";
+import { Pencil, Route as RouteIcon, Tag, Watch } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { ActivityRoute, ActivitySummary, FieldEdit, GearItem } from "@/api/adapters";
 import { KindBadge } from "@/components/KindBadge";
@@ -14,11 +14,20 @@ interface ActivityHeaderProps {
   /** The gear worn and the route it is filed under; each shown only when set. */
   gear: readonly GearItem[];
   route: ActivityRoute | null;
+  /** The watch that recorded it; shown only when more than one watch is in the history. */
+  watch?: string | null;
   /** Buttons on the right, e.g. Edit. */
   actions?: ReactNode;
 }
 
-export function ActivityHeader({ summary, edits, gear, route, actions }: ActivityHeaderProps) {
+export function ActivityHeader({
+  summary,
+  edits,
+  gear,
+  route,
+  watch = null,
+  actions,
+}: ActivityHeaderProps) {
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="flex flex-col gap-1">
@@ -26,6 +35,7 @@ export function ActivityHeader({ summary, edits, gear, route, actions }: Activit
         <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <span>{formatDateTime(summary.startLocal)}</span>
           <KindBadge kind={summary.kind} label={activityTypeLabel(summary.type)} />
+          {watch && <Mark icon={<Watch className="size-3" aria-hidden />}>{watch}</Mark>}
           {gear.length > 0 && (
             <Mark icon={<Tag className="size-3" aria-hidden />}>
               {gear.map((item) => item.name).join(", ")}

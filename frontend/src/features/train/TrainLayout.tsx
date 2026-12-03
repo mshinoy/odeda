@@ -2,11 +2,12 @@ import { NavLink, Outlet } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 // Where the training pages live, one tab each: the plan, the race, the load behind both,
-// and how the running has been going. Plan is the page `/train` itself.
+// Garmin's own numbers beside ours, and how the running has been going. Plan is the page `/train` itself.
 const tabs = [
   { to: "/train", label: "Plan", end: true },
   { to: "/train/race", label: "Race", end: false },
   { to: "/train/load", label: "Load", end: false },
+  { to: "/train/garmin", label: "Garmin", end: false },
   { to: "/train/trends", label: "Trends", end: false },
 ] as const;
 

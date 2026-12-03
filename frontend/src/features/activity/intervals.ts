@@ -29,6 +29,8 @@ export interface IntervalRow {
   hrIn: number | null;
   hrOut: number | null;
   cadenceSpm: number | null;
+  /** The lap's average running power, W; absent from a watch that does not record it. */
+  powerW?: number | null;
   /** A run rep whose peak passed the Zone 2 ceiling. */
   overCeiling: boolean;
   /** Held the planned time or distance; without a plan, within a few seconds of the usual. */
@@ -398,6 +400,7 @@ export function intervals(
       hrIn: start === null ? null : hrAt(streams.elapsedS, streams.hr, start),
       hrOut: start === null ? null : hrAt(streams.elapsedS, streams.hr, start + lap.durationS),
       cadenceSpm: lap.avgCadenceSpm,
+      powerW: lap.avgPowerW ?? null,
       overCeiling: kind === "run" && ceiling !== null && (lap.maxHr ?? 0) > ceiling,
       // An open step (to the lap button) has nothing to hold, so it is never flagged.
       onTime: judged

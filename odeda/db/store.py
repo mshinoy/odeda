@@ -16,7 +16,7 @@ from typing import Any, Iterable, Iterator, Mapping, Sequence
 from ..config import Settings, load_settings
 from . import fields as fields_mod
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 15
 
 #: What each version did, for the `schema_migrations` row. The newest is what a database
 #: reaching the current version is stamped with.
@@ -29,6 +29,11 @@ MIGRATION_NAMES: dict[int, str] = {
     8: "v8: the weather each activity was done in",
     9: "v9: the owner's edits to the plan",
     10: "v10: a plan followed from a pasted table",
+    11: "v11: running power and dynamics from a watch that records them",
+    12: "v12: Garmin's run and walk stretches",
+    13: "v13: Garmin's own scores beside Odeda's",
+    14: "v14: sleep need and Body Battery events",
+    15: "v15: which watch recorded what",
 }
 
 #: Columns added to existing tables after v1 shipped. Applied with ALTER TABLE only
@@ -49,6 +54,16 @@ ADDED_COLUMNS: tuple[tuple[str, str, str], ...] = (
     # session may stand in for a run ("3.2 km run or cross").
     ("plan_sessions", "plan_id", "INTEGER"),
     ("plan_sessions", "alt_cross", "INTEGER NOT NULL DEFAULT 0"),
+    # v14. Sleep need and Body Battery on a table that shipped at v13 inside this branch.
+    *(("garmin_scores", c, t) for c, t in (
+        ("sleep_need_min", "REAL"), ("sleep_baseline_min", "REAL"), ("sleep_need_feedback", "TEXT"),
+        ("bedtime_from_min", "REAL"), ("bedtime_to_min", "REAL"), ("sleep_window_status", "TEXT"),
+        ("bb_level", "TEXT"), ("bb_feedback", "TEXT"))),
+    # v11. Running dynamics: per sample, and per lap.
+    *(("activity_samples", c, "REAL") for c in (
+        "gct_ms", "vert_osc_cm", "vert_ratio", "stride_cm", "impact_factor", "stamina_pct", "gap_mps")),
+    *(("activity_laps", c, "REAL") for c in (
+        "avg_power_w", "norm_power_w", "gct_ms", "vert_osc_cm", "stride_cm", "vert_ratio")),
 )
 
 

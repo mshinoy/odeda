@@ -33,6 +33,12 @@ from typing import Any, Callable, Sequence
 
 from . import connect as connect_mod
 from . import details as details_mod
+from . import devices as devices_mod
+from . import garmin_scores as scores_mod
+from . import laps as laps_mod
+from . import running as running_mod
+from . import runwalk as runwalk_mod
+from . import zones as zones_mod
 
 log = logging.getLogger(__name__)
 
@@ -45,7 +51,7 @@ PHASE_PAUSE_S = 2.0
 #: endpoints back past this is guaranteed-empty request volume.
 EARLIEST_PLAUSIBLE = date(2008, 1, 1)
 
-PHASES = ("activities", "details", "wellness", "derive")
+PHASES = ("activities", "details", "laps", "scores", "wellness", "derive")
 
 
 class Cancelled(RuntimeError):
@@ -239,9 +245,19 @@ def backfill_activities(
             if not aid or not day:
                 continue
             raw_id = store.store_raw("connect", "activities", aid, entry)
-            row["trimp"] = load_mod.activity_trimp(row, {}, store.settings)
+            # Zones already stored keep the load honest: without them every Sync would
+            # replace a zone-based load with an average-heart-rate one.
+            stored = {
+                int(z["zone"]): float(z["seconds"] or 0.0)
+                for z in store.query(
+                    "SELECT zone, seconds FROM activity_hr_zones WHERE activity_id = ?", (aid,)
+                )
+            }
+            row["trimp"] = load_mod.activity_trimp(row, stored, store.settings)
             row["raw_id"] = raw_id
             store.upsert("activities", ["activity_id"], row)
+            running_mod.store_summary(store, entry)
+            devices_mod.store_device(store, entry)
             written += 1
             if oldest is None or day < oldest:
                 oldest = day
@@ -311,6 +327,63 @@ def backfill_details(
     }
 
 
+def backfill_laps(
+    store,
+    fetcher: Callable[[str], Any],
+    progress: Progress,
+    limit: int | None = None,
+    should_stop: Callable[[], bool] | None = None,
+) -> dict[str, Any]:
+    """The watch's laps, the workout each run followed, and the time in HR zones.
+
+    Everything the activity page and the assistant need to judge an interval session,
+    and the part of an activity the list and the stream do not carry. The queues come
+    from the database (what is not yet archived), newest first, and each activity is
+    committed on its own, so an interrupted run resumes exactly.
+    """
+    laps_queue = laps_mod.activities_missing_laps(store, limit)
+    zone_queue = zones_mod.activities_missing_zones(store, limit)
+    rw_queue = runwalk_mod.activities_missing(store, limit)
+    progress.start("laps", len(laps_queue) + len(zone_queue) + len(rw_queue),
+                   "laps, workouts, zones and run/walk stretches")
+    laps = zones = stretches = failed = 0
+    jobs = ([(aid, "laps") for aid in laps_queue] + [(aid, "zones") for aid in zone_queue]
+            + [(aid, "runwalk") for aid in rw_queue])
+    for i, (aid, kind) in enumerate(jobs, 1):
+        if should_stop and should_stop():
+            raise Cancelled(f"stopped after {i - 1} of {len(jobs)} laps and zones")
+        try:
+            if kind == "laps":
+                laps_mod.sync_activity_laps(store, aid, fetcher)
+                laps += 1
+            elif kind == "zones":
+                zones_mod.sync_activity_zones(store, aid, fetcher)
+                zones += 1
+            else:
+                runwalk_mod.sync_activity(store, aid, fetcher)
+                stretches += 1
+        except connect_mod.ConnectError as exc:
+            failed += 1
+            log.warning("%s failed for %s: %s", kind, aid, exc)
+        store.set_sync_status(JOB, cursor=json.dumps({"last_activity": aid, "phase": "laps"}))
+        progress.step(1, f"{laps} laps, {zones} zones, {stretches} run/walk, {failed} failed")
+    # Plans for runs whose laps came before plans were fetched, or whose plan failed.
+    for aid in laps_mod.activities_missing_workout(store, limit):
+        if should_stop and should_stop():
+            raise Cancelled("stopped while fetching workout plans")
+        try:
+            laps_mod.sync_activity_workout(store, aid, fetcher)
+        except connect_mod.ConnectError as exc:
+            failed += 1
+            log.warning("workout plan failed for %s: %s", aid, exc)
+    return {
+        "laps": laps, "zones": zones, "run_walk": stretches, "failed": failed,
+        "laps_missing": len(laps_mod.activities_missing_laps(store)),
+        "zones_missing": len(zones_mod.activities_missing_zones(store)),
+        "run_walk_missing": len(runwalk_mod.activities_missing(store)),
+    }
+
+
 def backfill_wellness(
     store,
     user: str,
@@ -368,7 +441,12 @@ def derive(store, progress: Progress) -> dict[str, Any]:
         store, progress=lambda msg: progress._say(f"[derive] {msg}")
     )
     progress.step(1, f"{clustered['routes']} routes")
-    return {"best_efforts": efforts, **clustered}
+    # Running power and dynamics the archive holds but the tables do not yet (a watch that
+    # records them arrived after the streams were stored). Local, and a no-op when current.
+    rebuilt = running_mod.reparse(store)
+    kept = scores_mod.from_archive(store)
+    watches = devices_mod.reparse(store)
+    return {"best_efforts": efforts, **clustered, "running": rebuilt, "garmin_scores": kept, "watches": watches}
 
 
 # ---------------------------------------------------------------------------
@@ -399,7 +477,7 @@ def run(
 
     out: dict[str, Any] = {"phases": {}}
     try:
-        if user is None and ("wellness" in phases):
+        if user is None and ("wellness" in phases or "scores" in phases):
             user = connect_mod.resume(settings.token_dir)
 
         if "activities" in phases:
@@ -414,6 +492,19 @@ def run(
             )
             time.sleep(PHASE_PAUSE_S)
 
+        if "laps" in phases:
+            out["phases"]["laps"] = backfill_laps(
+                store, fetcher, progress, detail_limit, should_stop=should_stop
+            )
+            time.sleep(PHASE_PAUSE_S)
+
+        if "scores" in phases:
+            progress.start("scores", 1, "Garmin's own scores")
+            out["phases"]["scores"] = scores_mod.refresh(store, fetcher, user or "", end)
+            devices_mod.refresh_names(store, fetcher)
+            progress.step(1, "Garmin's scores")
+            time.sleep(PHASE_PAUSE_S)
+
         if "wellness" in phases:
             start = since or account_start(store, end)
             out["phases"]["wellness"] = backfill_wellness(
@@ -424,7 +515,14 @@ def run(
         if "derive" in phases:
             out["phases"]["derive"] = derive(store, progress)
 
-        progress.finish("done", "backfill complete")
+        gaps = out["phases"].get("laps") or {}
+        left = [
+            f"{gaps[k]} activities still without {name}"
+            for k, name in (("laps_missing", "laps"), ("zones_missing", "heart-rate zones"),
+                            ("run_walk_missing", "run/walk stretches"))
+            if gaps.get(k)
+        ]
+        progress.finish("done", "backfill complete" + (f"; {', '.join(left)}" if left else ""))
         out["state"] = "done"
     except Cancelled as exc:
         progress.finish("cancelled", str(exc))

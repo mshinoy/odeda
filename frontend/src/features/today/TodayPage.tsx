@@ -1,5 +1,7 @@
 import { useSetup } from "@/api/queries/useBasics";
 import { useDaily } from "@/api/queries/useHealth";
+import { useGarminScores } from "@/api/queries/useGarminScores";
+import { sleepNeed } from "@/features/train/garminView";
 import { useActivities } from "@/api/queries/useActivities";
 import {
   useDigest,
@@ -57,6 +59,7 @@ export function TodayPage() {
   const setup = useSetup();
   const digest = useDigest();
   const review = useRaceReview();
+  const garminScores = useGarminScores();
 
   const thisStart = plan.data?.this_week?.start ?? plan.data?.today ?? null;
   const thisWeek = usePlanWeek(thisStart);
@@ -98,6 +101,7 @@ export function TodayPage() {
               nights={sleepNights(daily.data?.rows ?? [])}
               longRun={forecast.data?.long_run ?? null}
               planCall={planCall}
+              sleepNeed={sleepNeed(garminScores.data?.sleep)}
             />
             {raceSummary && <RaceCard race={raceSummary} forecast={forecast.data} />}
           </div>

@@ -374,3 +374,72 @@ class TestFullResync:
         )
         days = {p.split("date=")[1][:10] for p in seen if "date=" in p}
         assert min(days) == (date(2026, 9, 23) - timedelta(days=400)).isoformat()
+
+
+class TestLapsPhase:
+    """The Sync button fetches laps, the workout plan and HR zones, not just streams."""
+
+    def _fake(self):
+        base = FakeGarmin(activities=3)
+
+        def fetch(path):
+            if path.endswith("/splits"):
+                return {"lapDTOs": [{"lapIndex": 1, "startTimeGMT": "2026-01-01T06:30:00.0",
+                                     "duration": 300.0, "distance": 900.0, "intensityType": "ACTIVE",
+                                     "wktStepIndex": None, "averageHR": 150.0}]}
+            if path.endswith("/hrTimeInZones"):
+                return [{"zoneNumber": z, "secsInZone": 600.0, "zoneLowBoundary": 100 + z}
+                        for z in range(1, 6)]
+            return base(path)
+
+        return fetch
+
+    def test_laps_and_zones_are_fetched_and_the_load_uses_the_zones(self, store, settings):
+        out = B.run(store, settings, fetcher=self._fake(), user="u",
+                    phases=("activities", "details", "laps"), echo=None)
+        laps = out["phases"]["laps"]
+        assert laps["laps"] == 3 and laps["zones"] == 3 and laps["failed"] == 0
+        assert laps["laps_missing"] == 0 and laps["zones_missing"] == 0
+        assert store.scalar("SELECT COUNT(*) FROM activity_laps") == 3
+        assert store.scalar("SELECT COUNT(DISTINCT activity_id) FROM activity_hr_zones") == 3
+        from odeda.analytics import load as load_mod
+        want = load_mod.trimp_from_zones({z: 600.0 for z in range(1, 6)}, settings.hr_rest,
+                                         settings.hr_max, settings.sex)
+        assert store.scalar("SELECT trimp FROM activities WHERE activity_id = 'act-0000'") == pytest.approx(want)
+
+    def test_a_second_run_asks_for_nothing_and_keeps_the_zone_load(self, store, settings):
+        fake = self._fake()
+        B.run(store, settings, fetcher=fake, user="u",
+              phases=("activities", "details", "laps"), echo=None)
+        before = store.scalar("SELECT trimp FROM activities WHERE activity_id = 'act-0001'")
+        calls: list[str] = []
+
+        def counting(path):
+            calls.append(path)
+            return fake(path)
+
+        out = B.run(store, settings, fetcher=counting, user="u",
+                    phases=("activities", "laps"), echo=None)
+        assert out["phases"]["laps"]["laps"] == 0 and out["phases"]["laps"]["zones"] == 0
+        assert not [c for c in calls if c.endswith("/splits") or c.endswith("/hrTimeInZones")]
+        # re-listing the activities must not replace the zone-based load
+        assert store.scalar("SELECT trimp FROM activities WHERE activity_id = 'act-0001'") == pytest.approx(before)
+
+    def test_a_failed_activity_is_counted_and_reported_not_fatal(self, store, settings):
+        from odeda.ingest.connect import ConnectError
+        good = self._fake()
+
+        def flaky(path):
+            if "act-0001" in path and path.endswith("/splits"):
+                raise ConnectError("boom")
+            return good(path)
+
+        out = B.run(store, settings, fetcher=flaky, user="u",
+                    phases=("activities", "details", "laps"), echo=None)
+        assert out["phases"]["laps"]["failed"] == 1
+        assert out["phases"]["laps"]["laps_missing"] == 1
+        assert "1 activities still without laps" in B.status(store)["message"]
+
+    def test_the_phase_is_part_of_a_full_run(self):
+        assert "laps" in B.PHASES
+        assert B.PHASES.index("details") < B.PHASES.index("laps") < B.PHASES.index("wellness")

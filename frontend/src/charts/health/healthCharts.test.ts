@@ -10,6 +10,7 @@ import {
   buildMetricTrendOption,
   metricTrendScale,
   metricTrendTooltip,
+  switchMarkers,
 } from "@/charts/health/buildMetricTrendOption";
 import { buildReadinessOption, readinessTooltip } from "@/charts/health/buildReadinessOption";
 import {
@@ -296,5 +297,34 @@ describe("zoom and selection", () => {
     }).grid as { left: number; right: number };
     expect(grid.left).toBe(HEALTH_GUTTERS.left);
     expect(grid.right).toBe(HEALTH_GUTTERS.right);
+  });
+});
+
+describe("watch switch markers", () => {
+  const days = ["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02"];
+
+  it("lands a switch on the first plotted day on or after it", () => {
+    expect(switchMarkers(days, [{ day: "2026-12-01", label: "Fenix 8" }])).toEqual([
+      { axisDay: "2026-12-01", label: "Fenix 8" },
+    ]);
+    // a week point is the week's first day: the switch falls between two of them
+    expect(switchMarkers(["2026-11-23", "2026-11-30", "2026-12-07"], [{ day: "2026-12-02", label: null }])).toEqual([
+      { axisDay: "2026-12-07", label: "New watch" },
+    ]);
+  });
+
+  it("leaves out a switch outside the plotted span", () => {
+    expect(switchMarkers(days, [{ day: "2026-01-01", label: "x" }, { day: "2027-01-01", label: "y" }])).toEqual([]);
+    expect(switchMarkers([], [{ day: "2026-12-01", label: "x" }])).toEqual([]);
+  });
+
+  it("draws a dashed line on the baseline only when there is one to draw", () => {
+    const base = { trend: restingHrTrend, metric: RESTING_HR_METRIC, tokens, today };
+    const none = seriesOf(buildMetricTrendOption(base))[1];
+    expect(none?.markLine).toBeUndefined();
+    const withMark = seriesOf(
+      buildMetricTrendOption({ ...base, switches: [{ day: restingHrTrend.days[1] ?? "", label: "Fenix 8" }] }),
+    )[1];
+    expect((withMark?.markLine as { data?: unknown } | undefined)?.data).toEqual([{ name: "Fenix 8", xAxis: restingHrTrend.days[1] }]);
   });
 });

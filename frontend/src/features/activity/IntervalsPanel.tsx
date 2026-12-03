@@ -72,7 +72,7 @@ function RunRow({
 }) {
   return (
     <li className="flex flex-col gap-0.5">
-      <div className="grid grid-cols-[5rem_2.5rem_minmax(0,1fr)_4.5rem] items-center gap-2 text-sm">
+      <div className="grid grid-cols-[5rem_2.5rem_minmax(0,1fr)_7rem] items-center gap-2 text-sm">
         <span className="font-medium">{row.label}</span>
         <span
           className={cn("tabular-nums", !row.onTime && "text-status-warning")}
@@ -82,6 +82,11 @@ function RunRow({
         </span>
         <HrBar maxHr={row.maxHr} over={row.overCeiling} ceilingPct={ceilingPct} at={at} />
         <span className="text-right whitespace-nowrap tabular-nums">
+          {row.powerW != null && (
+            <span className="text-muted-foreground mr-2 text-xs" title="Average running power">
+              {Math.round(row.powerW)} W
+            </span>
+          )}
           <span className="text-muted-foreground text-xs">peak </span>
           <span className={cn(row.overCeiling && "font-medium")}>{row.maxHr ?? "–"}</span>
         </span>

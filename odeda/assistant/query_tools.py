@@ -31,7 +31,8 @@ READABLE = (
     "activity_samples", "activity_laps", "activity_workout_steps", "best_efforts", "sleep",
     "daily_wellness", "hrv_daily", "fitness", "body_composition", "gear", "activity_gear",
     "routes", "route_members", "route_segment_efforts", "plan_sessions", "plans", "plan_links",
-    "activity_weather", "overrides",
+    "activity_weather", "overrides", "activity_running_summary",
+    "activity_run_walk", "garmin_scores", "body_battery_events",
 )
 #: Columns never readable, by (table, column); None for the table means any table.
 HIDDEN_COLUMNS = {
@@ -146,6 +147,16 @@ _ABOUT = {
     "plan_sessions": "sessions the plan(s) and calendar prescribed: day, sport, kind, planned_min_m; plan_id NULL is the calendar; skip withdrawn_at NOT NULL",
     "plans": "plans followed from a table, with week1_monday, goal and status",
     "activity_weather": "temperature, humidity, wind per outdoor activity",
+    "activity_run_walk": "Garmin's run/walk stretches per run: split_type RWD_RUN, RWD_WALK or RWD_STAND, "
+                         "start_offset_s, duration_s, distance_m, avg_speed_mps, avg_hr",
+    "garmin_scores": "Garmin's own daily scores (race predictions in seconds, endurance score, readiness and "
+                     "its factors, load balance with target ranges, sleep need in minutes, Body Battery "
+                     "verdict); NULL where Garmin gave none. Not Odeda's numbers.",
+    "body_battery_events": "what Garmin lists as moving Body Battery: day, activity_id, impact (negative cost), "
+                           "duration_s, feedback",
+    "activity_running_summary": "power and running form per run, only from a watch that records them: "
+                                "avg_power_w, norm_power_w, gct_ms, vert_osc_cm, vert_ratio, stride_cm, "
+                                "training_load, te_label, power_z1_s..power_z5_s, bb_change",
 }
 
 

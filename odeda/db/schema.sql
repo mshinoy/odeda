@@ -93,6 +93,17 @@ CREATE TABLE IF NOT EXISTS activity_samples (
     altitude_m    REAL,
     lat           REAL,
     lon           REAL,
+    -- Running dynamics, from a watch that records them (a Fenix 8 does, a Forerunner 245
+    -- does not): NULL everywhere on an activity from one that does not. Units are
+    -- Garmin's: milliseconds, centimetres, percent, a dimensionless factor, and metres
+    -- per second for the grade-adjusted speed.
+    gct_ms        REAL,
+    vert_osc_cm   REAL,
+    vert_ratio    REAL,
+    stride_cm     REAL,
+    impact_factor REAL,
+    stamina_pct   REAL,
+    gap_mps       REAL,
     PRIMARY KEY (activity_id, elapsed_s)
 );
 CREATE INDEX IF NOT EXISTS idx_samples_gps
@@ -118,6 +129,13 @@ CREATE TABLE IF NOT EXISTS activity_laps (
     avg_speed_mps    REAL,
     avg_cadence_spm  REAL,
     elevation_gain_m REAL,
+    -- Per-lap power and running dynamics; NULL from a watch that does not record them.
+    avg_power_w      REAL,
+    norm_power_w     REAL,
+    gct_ms           REAL,
+    vert_osc_cm      REAL,
+    stride_cm        REAL,
+    vert_ratio       REAL,
     PRIMARY KEY (activity_id, lap_index)
 );
 
@@ -568,4 +586,128 @@ CREATE TABLE IF NOT EXISTS activity_weather (
     gust_kmh       REAL,
     precip_mm      REAL,
     cloud_pct      REAL
+);
+
+
+-- What a watch with running power and dynamics says about a whole run: one row per
+-- activity, written only when the summary carries at least one of these. The stream
+-- holds the same measures second by second. Power time in zone is seconds in Garmin's
+-- own power zones 1-5; `te_label` is Garmin's classification ("AEROBIC_BASE").
+CREATE TABLE IF NOT EXISTS activity_running_summary (
+    activity_id   TEXT PRIMARY KEY REFERENCES activities (activity_id) ON DELETE CASCADE,
+    avg_power_w   REAL,
+    norm_power_w  REAL,
+    max_power_w   REAL,
+    gct_ms        REAL,
+    vert_osc_cm   REAL,
+    vert_ratio    REAL,
+    stride_cm     REAL,
+    gap_mps       REAL,
+    training_load REAL,
+    te_label      TEXT,
+    power_z1_s    REAL,
+    power_z2_s    REAL,
+    power_z3_s    REAL,
+    power_z4_s    REAL,
+    power_z5_s    REAL,
+    bb_change     REAL
+);
+
+
+-- Garmin's run/walk detection: the stretches of a run it labels RWD_RUN, RWD_WALK or
+-- RWD_STAND, from its typed-splits document. Exists for runs from every watch. Offsets are
+-- seconds from the activity start, so a stretch lines up with `activity_samples.elapsed_s`.
+CREATE TABLE IF NOT EXISTS activity_run_walk (
+    activity_id     TEXT NOT NULL REFERENCES activities (activity_id) ON DELETE CASCADE,
+    split_index     INTEGER NOT NULL,
+    split_type      TEXT NOT NULL,
+    start_offset_s  REAL,
+    duration_s      REAL,
+    distance_m      REAL,
+    avg_speed_mps   REAL,
+    avg_hr          REAL,
+    avg_cadence_spm REAL,
+    avg_power_w     REAL,
+    PRIMARY KEY (activity_id, split_index)
+);
+
+
+-- Garmin's own scores, one row per day, kept apart from Odeda's so the two can be compared.
+-- Every column is NULL when Garmin did not give it that day or the watch does not produce
+-- it. Race predictions are seconds; load figures are Garmin's own scale.
+CREATE TABLE IF NOT EXISTS garmin_scores (
+    day                    TEXT PRIMARY KEY,
+    race_5k_s              REAL,
+    race_10k_s             REAL,
+    race_half_s            REAL,
+    race_marathon_s        REAL,
+    endurance_score        INTEGER,
+    endurance_class        INTEGER,
+    ftp_run_w              REAL,
+    lthr_bpm               REAL,
+    heat_accl_pct          REAL,
+    fitness_age            REAL,
+    impact_load            REAL,
+    tolerance_load         REAL,
+    readiness_level        TEXT,
+    readiness_feedback     TEXT,
+    recovery_time_min      REAL,
+    readiness_sleep_pct    REAL,
+    readiness_hrv_pct      REAL,
+    readiness_stress_pct   REAL,
+    readiness_acwr_pct     REAL,
+    readiness_recovery_pct REAL,
+    load_aero_low          REAL,
+    load_aero_low_min      REAL,
+    load_aero_low_max      REAL,
+    load_aero_high         REAL,
+    load_aero_high_min     REAL,
+    load_aero_high_max     REAL,
+    load_anaerobic         REAL,
+    load_anaerobic_min     REAL,
+    load_anaerobic_max     REAL,
+    balance_feedback       TEXT,
+    acwr                   REAL,
+    acwr_status            TEXT,
+    -- Sleep, from the sleep document of the night that ended on `day`: how long Garmin says
+    -- the NEXT night should be (minutes), its baseline, why it moved, the bedtime it
+    -- recommends (minutes after midnight, local) and whether its optimal window is learned.
+    sleep_need_min         REAL,
+    sleep_baseline_min     REAL,
+    sleep_need_feedback    TEXT,
+    bedtime_from_min       REAL,
+    bedtime_to_min         REAL,
+    sleep_window_status    TEXT,
+    -- Body Battery's end-of-day verdict (its level and a short reason).
+    bb_level               TEXT,
+    bb_feedback            TEXT
+);
+
+
+-- What Garmin says moved Body Battery: one row per event it lists for a day (an activity,
+-- mostly), with the points it cost or gave. Only the Fenix 8 era lists these.
+CREATE TABLE IF NOT EXISTS body_battery_events (
+    day             TEXT NOT NULL,
+    event_start_utc TEXT NOT NULL,
+    event_type      TEXT NOT NULL,
+    activity_id     TEXT,
+    activity_name   TEXT,
+    impact          REAL,
+    duration_s      REAL,
+    feedback        TEXT,
+    PRIMARY KEY (day, event_start_utc, event_type)
+);
+
+
+-- Which watch recorded each activity (Garmin's `deviceId`), and what each watch is called.
+-- A watch that is no longer registered keeps its id and has no name.
+CREATE TABLE IF NOT EXISTS activity_devices (
+    activity_id TEXT PRIMARY KEY REFERENCES activities (activity_id) ON DELETE CASCADE,
+    device_id   INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_activity_devices_device ON activity_devices (device_id);
+CREATE TABLE IF NOT EXISTS devices (
+    device_id INTEGER PRIMARY KEY,
+    name      TEXT,
+    model     TEXT
 );
