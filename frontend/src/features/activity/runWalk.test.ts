@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RunWalkSummary } from "@/api/adapters";
-import { driftLine, headline, steadiness, strip } from "@/features/activity/runWalk";
+import { driftLine, duration, headline, steadiness, steps, strip, totals } from "@/features/activity/runWalk";
 
 const RW: RunWalkSummary = {
   pattern: "4:00 run / 1:00 walk",
@@ -43,5 +43,28 @@ describe("runWalk", () => {
     expect(s.map((x) => x.kind)).toEqual(["run", "walk"]);
     expect(s[0]?.widthPct).toBeCloseTo(80);
     expect(s[1]?.title).toBe("Walk 1: 1:00 at 10:25 /km, 110 bpm");
+  });
+});
+
+describe("steps, totals and duration", () => {
+  const rw = {
+    stretches: [
+      { kind: "run", seconds: 240, paceSPerKm: 480, hr: 140 },
+      { kind: "walk", seconds: 60, paceSPerKm: null, hr: null },
+      { kind: "run", seconds: 230, paceSPerKm: 490, hr: 145 },
+    ],
+  } as unknown as Parameters<typeof steps>[0];
+  it("puts each stretch on a time axis", () => {
+    expect(steps(rw).map((s) => [s.kind, s.startS, s.seconds])).toEqual([
+      ["run", 0, 240], ["walk", 240, 60], ["run", 300, 230],
+    ]);
+  });
+  it("adds up run and walk time", () => {
+    expect(totals(rw)).toEqual({ runS: 470, walkS: 60, totalS: 530 });
+  });
+  it("writes a duration", () => {
+    expect(duration(2051)).toBe("34:11");
+    expect(duration(3725)).toBe("1:02:05");
+    expect(duration(59)).toBe("0:59");
   });
 });
