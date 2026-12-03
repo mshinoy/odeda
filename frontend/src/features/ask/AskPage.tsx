@@ -1,3 +1,4 @@
+import { AnswerText } from "@/features/ask/AnswerText";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -87,13 +88,17 @@ export function AskPage() {
               key={i}
               className={
                 t.role === "user"
-                  ? "bg-muted self-end rounded-xl px-4 py-2.5 text-sm"
+                  ? "bg-muted self-end rounded-2xl px-4 py-2.5 text-sm"
                   : t.error
-                    ? "text-destructive text-sm"
-                    : "text-sm"
+                    ? "text-destructive bg-destructive/10 max-w-[95%] self-start rounded-2xl px-4 py-3 text-sm"
+                    : "bg-card w-full max-w-[95%] self-start rounded-2xl border px-4 py-3 text-sm shadow-xs"
               }
             >
-              <p className="whitespace-pre-wrap">{t.content}</p>
+              {t.role === "user" || t.error ? (
+                <p className="whitespace-pre-wrap">{t.content}</p>
+              ) : (
+                <AnswerText text={t.content} />
+              )}
               {t.looked && <p className="text-muted-foreground mt-2 text-xs">{t.looked}</p>}
             </li>
           ))}
