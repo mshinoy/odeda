@@ -76,7 +76,7 @@ const Y_MIN_SPAN: Partial<Record<MetricKey, number>> = {
 
 /**
  * The line colour rule: pace and elevation take the activity kind's colour (the same one
- * as the route and the badge), HR takes zone 4 of the HR ramp (the HR hue family), and
+ * as the route and the badge), heart rate is red (it is the colour people expect for it), and
  * grade the middle of the metric ramp.
  */
 export function streamLineColor(
@@ -89,7 +89,7 @@ export function streamLineColor(
     case "elevation":
       return kindColor(tokens, kind);
     case "hr":
-      return tokens.hrZones[3];
+      return tokens.status.critical;
     case "gradient":
     case "headwind":
     case "power":

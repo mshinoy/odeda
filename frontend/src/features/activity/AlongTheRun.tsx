@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { withPaceWindow, type Activity } from "@/api/adapters";
+import { withSmoothedColumns, type Activity } from "@/api/adapters";
 import { buildStreamChartOption } from "@/charts/streamChart/buildStreamChartOption";
 import { StreamChart } from "@/charts/streamChart/StreamChart";
 import { streamXAxis } from "@/charts/streamChart/streamXAxis";
@@ -9,11 +9,13 @@ import { availableMetrics, metricLabel, type MetricKey, metrics } from "@/lib/me
 import { useUiStore } from "@/store/ui";
 
 /**
- * Pace is averaged over three minutes here. A run and walk session turns over every couple of
- * minutes, and anything shorter draws that rhythm instead of the run.
+ * Pace, heart rate, power and form are averaged over three minutes here. A run and walk
+ * session turns over every couple of minutes, and anything shorter draws that rhythm instead
+ * of the run; one grain for every line keeps the tabs looking alike.
  */
 const PACE_WINDOW_S = 180;
 const CHART_HEIGHT = 200;
+const SMOOTHED = new Set<MetricKey>(["pace", "hr", "power", "gct", "oscillation", "stride"]);
 
 interface AlongTheRunProps {
   activity: Activity;
@@ -38,11 +40,11 @@ export function AlongTheRun({ activity, colorBy, onColorBy }: AlongTheRunProps) 
   const options = availableMetrics(streams);
   const metric = options.find((m) => m.key === colorBy) ?? options[0] ?? metrics.pace;
   const xValues = useMemo(() => streamXAxis(streams).values, [streams]);
-  const calmed = useMemo(() => withPaceWindow(streams, PACE_WINDOW_S), [streams]);
+  const calmed = useMemo(() => withSmoothedColumns(streams, PACE_WINDOW_S), [streams]);
   const option = useMemo(
     () =>
       buildStreamChartOption({
-        streams: metric.key === "pace" ? calmed : streams,
+        streams: SMOOTHED.has(metric.key) ? calmed : streams,
         metric,
         kind: summary.kind,
         tokens,
@@ -70,7 +72,7 @@ export function AlongTheRun({ activity, colorBy, onColorBy }: AlongTheRunProps) 
             Along the {summary.kind === "ride" ? "ride" : "run"}
           </h2>
           <span className="text-muted-foreground text-xs">
-            {metric.key === "pace" ? "Smoothed over three minutes. " : ""}The control colours the
+            {SMOOTHED.has(metric.key) ? "Smoothed over three minutes. " : ""}The control colours the
             map too.
           </span>
         </div>

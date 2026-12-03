@@ -121,7 +121,7 @@ describe("buildStreamChartOption", () => {
     const hr = build(streams, "hr");
 
     expect(lineSeriesOf(pace).lineStyle?.color).toBe("token-kind-run");
-    expect(lineSeriesOf(hr).lineStyle?.color).toBe("token-z4");
+    expect(lineSeriesOf(hr).lineStyle?.color).toBe(tokens.status.critical);
     expect(yAxisOf(pace).splitLine?.lineStyle?.color).toBe("token-gridline");
     expect(yAxisOf(pace).axisLabel?.color).toBe("token-ink-muted");
     expect(xAxisOf(pace).axisLabel?.color).toBe("token-ink-muted");
@@ -308,7 +308,7 @@ describe("streamLineColor", () => {
   it("uses the kind colour for pace and elevation, HR zone 4 for HR", () => {
     expect(streamLineColor("pace", "ride", tokens)).toBe("token-kind-ride");
     expect(streamLineColor("elevation", "run", tokens)).toBe("token-kind-run");
-    expect(streamLineColor("hr", "ride", tokens)).toBe("token-z4");
+    expect(streamLineColor("hr", "ride", tokens)).toBe(tokens.status.critical);
   });
 });
 
