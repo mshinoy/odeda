@@ -8,6 +8,7 @@ version, tagged `vMAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+- **Know who visits the demo:** the demo's edge writes a private visit log (real visitor address, country, path, referrer) and `scripts/demo-stats.py` summarises it on the machine: visitors, page loads and explorers per day, countries, referrers, what people opened. Bots, scanners and map requests are left out; no cookies, nothing sent to anyone.
 - **The public demo stays current:** `scripts/demo-refresh.sh` reseeds the demo so its newest activity is today and its plan is always mid-build, swapping it in with a few seconds of downtime; run it from cron every other day. The demo plan's dates now roll with today instead of being fixed.
 - **Done optional sessions show green:** on the week list, an optional session you completed (a 5 km race, an easy spin) is now marked green like the others; skipped optional sessions stay neutral.
 - **Along the run, clearer on every tab:** heart rate is red, heart rate is shown as the watch recorded it (every 2 seconds on the Fenix), power and form are lightly smoothed (10 seconds), and pace stays smoothed at three minutes, and the selected tab is a white pill you can see. The buttons no longer jump when you switch tabs (the note under the title has its own line).

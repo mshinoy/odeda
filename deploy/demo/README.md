@@ -46,3 +46,23 @@ The seed ends on the day it runs, so an untouched demo goes stale and every page
 ```
 
 `DRY=1` builds and checks the data without touching the live demo.
+
+## Who visits
+
+Two views, neither sends anything to a third party and neither sets a cookie.
+
+- **Cloudflare analytics** (free, nothing to install): Cloudflare dashboard, the domain, Analytics
+  and Logs, Traffic. Visitors, page views, countries, referrers. It counts some bots.
+- **Our own summary of the edge's visit log:** the edge writes one line per request (real visitor
+  address from `CF-Connecting-IP`, country, path without its query, status, referrer, user agent)
+  to `EDGE_LOG_DIR` (default `./logs` next to the compose file; `mkdir logs` before `docker compose
+  up -d`). The refresh script rotates it and keeps 90 days. Read it with:
+
+  ```
+  python3 scripts/demo-stats.py --days 14 --exclude-ip <your own address>
+  ```
+
+  It leaves out bots, scanners (wp-admin and the like), failed requests, maps and static files,
+  and shows visitors and page loads per day, how many of them explored (opened five or more
+  different data endpoints), countries, referrers and what people opened most. The log holds
+  visitor addresses, so keep the folder private (it is git-ignored).

@@ -44,3 +44,13 @@ docker run --rm -v "$LIVE_VOL":/live -v "$NEW_VOL":/new alpine sh -c \
 docker start "$CONTAINER" >/dev/null
 for _ in $(seq 1 60); do curl -fs http://127.0.0.1:8002/api/config >/dev/null && break; sleep 1; done
 log "done: $(curl -fs http://127.0.0.1:8002/api/config >/dev/null && echo serving || echo NOT SERVING)"
+
+# Rotate the edge's visit log (see scripts/demo-stats.py): keep each refresh's worth, drop 90 days on.
+# Done inside the container because nginx writes the files as root.
+if docker ps --format '{{.Names}}' | grep -qx odeda-edge; then
+  docker exec odeda-edge sh -c '
+    cd /var/log/odeda 2>/dev/null || exit 0
+    [ -s access.log ] && mv access.log "access.log.$(date +%Y%m%d-%H%M)"
+    find . -name "access.log.*" -mtime +90 -delete
+    nginx -s reopen' || log "log rotation failed (not fatal)"
+fi
