@@ -49,3 +49,4 @@ htmlcov/
 
 # Local agent/editor settings — may contain absolute paths
 .claude/
+deploy/demo/logs/

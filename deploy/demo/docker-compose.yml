@@ -54,6 +54,8 @@ services:
       # nginx fills in ${MAPBOX_TOKEN} from the template when it starts.
       - ./nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ${EDGE_CERT_DIR:?set EDGE_CERT_DIR in .env}:/etc/nginx/certs:ro
+      # The visit log (read by scripts/demo-stats.py). Make the folder first; nginx writes as root.
+      - ${EDGE_LOG_DIR:-./logs}:/var/log/odeda
 
 volumes:
   odeda-demo-data:
