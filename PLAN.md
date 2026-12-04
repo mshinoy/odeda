@@ -350,6 +350,7 @@ ideas are in `FUTURE.md` section 15.
 | T160 | **Run and walk panel like Garmin Connect's, in colour.** Run time and walk time totals, and a step chart over the session (run lower, walk higher) with a legend, in the run orange and the lightest zone blue from the design tokens, instead of a black and grey strip | done 2026-12-03 | T153 |
 | T161 | **Along the run: red heart rate, one grain, visible tab.** Heart rate drawn red (was blue); heart rate shown raw as recorded (2 s on the Fenix), power and form lightly smoothed (10 s), pace smoothed over three minutes; the chosen tab stands out as a white pill, and the buttons stay put when the tab changes. Zone-coloured heart rate waits for T159 (zone floors) | done 2026-12-03 | T151 |
 | T162 | **A done optional session shows green.** On the week list, a day whose only session was optional (a race, an easy spin) stayed grey after it was done; it now turns green, and a skipped optional one still stays neutral. `todayView.ts`. | done |
+| T163 | **The demo stays current.** `scripts/demo-refresh.sh` reseeds the demo into a scratch volume so its newest activity is today, loads the plan, then swaps it in (a few seconds down). `scripts/demo-plan.py` now rolls with today (four weeks done, a half marathon eight weeks ahead) instead of fixed November dates. Host cron runs it every other day at 04:00 (`~/garmin-work/logs/demo-refresh.log`). Live demo reseeded to 2026-12-04 | done (2026-12-04) | T126 |
 
 ### Open decisions
 

@@ -36,3 +36,13 @@ visitor -> Cloudflare (odeda.run) -> this machine, IPv6, port 443 (nginx) -> ode
 
 The edge refuses any request not addressed to the demo's own name, caps uploads at 64 KB and
 limits each visitor to ten requests a second. The demo itself refuses every change.
+
+## Keeping it current
+
+The seed ends on the day it runs, so an untouched demo goes stale and every page turns red. `scripts/demo-refresh.sh` reseeds into a scratch volume, loads the rolling plan and swaps it in. Run it from the host's cron every other day:
+
+```
+0 4 */2 * * /path/to/scripts/demo-refresh.sh >> ~/garmin-work/logs/demo-refresh.log 2>&1
+```
+
+`DRY=1` builds and checks the data without touching the live demo.
