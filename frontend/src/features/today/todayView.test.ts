@@ -97,6 +97,12 @@ describe("weekDays", () => {
       "2026-11-05",
     );
     expect(optional[0]?.tone).toBeNull();
+    const done = weekDays(
+      "2026-11-02",
+      [session({ verdict: "done", optional: true })],
+      "2026-11-02",
+    );
+    expect(done[0]?.tone).toBe("good");
   });
 
   it("types a session by its sport", () => {

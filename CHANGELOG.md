@@ -8,6 +8,7 @@ version, tagged `vMAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+- **Done optional sessions show green:** on the week list, an optional session you completed (a 5 km race, an easy spin) is now marked green like the others; skipped optional sessions stay neutral.
 - **Along the run, clearer on every tab:** heart rate is red, heart rate is shown as the watch recorded it (every 2 seconds on the Fenix), power and form are lightly smoothed (10 seconds), and pace stays smoothed at three minutes, and the selected tab is a white pill you can see. The buttons no longer jump when you switch tabs (the note under the title has its own line).
 - **Run and walk, laid out like Garmin Connect's:** the panel now shows the run time and walk time as two totals and a step chart over the session (a run is the lower step, a walk the higher one), in the app's run orange and a light blue, instead of a black and grey strip.
 - **Fixed: the sync status failed during the laps step.** The status page returned an error while a Sync was fetching laps and zones, because its response type only knew the details step. It now accepts both, and a test covers it.
