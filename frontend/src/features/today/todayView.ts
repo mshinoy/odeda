@@ -61,13 +61,17 @@ function outcomeLine(session: PlanSession): string {
 
 /**
  * The tile's tint: the worst thing that happened, and only for sessions that count. An
- * optional session skipped is not a miss, and a day still to come has no tint at all.
+ * optional session skipped is not a miss, one done turns a day green when nothing else counts,
+ * and a day still to come has no tint at all.
  */
 function dayTone(sessions: readonly PlanSession[]): DayView["tone"] {
   const counted = sessions.filter(
     (s) => !s.optional && !s.ignored && s.verdict !== "upcoming" && s.verdict !== "rest-kept",
   );
-  if (counted.length === 0) return null;
+  // An optional session that was done is good news; one skipped is not held against the day.
+  if (counted.length === 0) {
+    return sessions.some((s) => s.optional && !s.ignored && s.verdict === "done") ? "good" : null;
+  }
   if (counted.some((s) => s.verdict === "missed")) return "critical";
   if (counted.some((s) => s.verdict === "short" || s.verdict === "rest-broken")) return "warning";
   return "good";
