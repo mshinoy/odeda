@@ -20,6 +20,7 @@ import logging
 import os
 import statistics
 import tempfile
+import zipfile
 import threading
 import time
 import urllib.parse
@@ -80,6 +81,7 @@ from ..assistant import mcp as assistant_mcp
 from ..ingest import plan_table as plan_table_mod
 from ..ingest import plan_upload as plan_upload_mod
 from ..ingest import backfill as backfill_mod
+from ..ingest import export_zip as export_zip_mod
 from ..ingest import weather as weather_mod
 from ..seed import synthetic
 from .. import basics as basics_mod
@@ -174,6 +176,7 @@ from .schemas import (
     Digest,
     Reports,
     ReclusterResult,
+    GarminExportStatus,
     ReclusterStatus,
     Readiness,
     ReadinessHistory,
@@ -311,6 +314,37 @@ class ReclusterJob:
         self.thread.start()
 
 
+class ExportImportJob(ReclusterJob):
+    """Reading an uploaded Garmin export ZIP, in a worker thread, with a progress count.
+
+    Same shape as the re-clustering (one thread, result in memory, the data itself in the
+    database), plus how far through the ZIP it is."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.filename: str | None = None
+        self.done = 0
+        self.total = 0
+
+    def status(self) -> dict[str, Any]:
+        return {**super().status(), "filename": self.filename, "done": self.done, "total": self.total}
+
+    def start(self, run: Callable[[Callable[[int, int], None]], dict[str, Any]], filename: str = "") -> None:  # type: ignore[override]
+        if self.running:
+            raise RuntimeError("an import is already running")
+        self.filename, self.done, self.total = filename, 0, 0
+
+        def progress(done: int, total: int) -> None:
+            self.done, self.total = done, total
+
+        super().start(lambda: run(progress))
+
+
+#: The biggest export ZIP the upload accepts. A multi-year export with every FIT file is a
+#: few hundred MB; this leaves room without letting a stray upload fill the disk.
+MAX_EXPORT_BYTES = 6 * 1024**3
+
+
 def _table_args(payload: PlanTableRequest) -> dict[str, Any]:
     return {
         "text": payload.text,
@@ -375,10 +409,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     job = BackgroundJob()
     assistant_limit = assistant_cfg.HourlyLimit(60)
     recluster = ReclusterJob()
+    export_import = ExportImportJob()
     # Waits for a manual backfill rather than running alongside it; the manual routes
     # below return 409 while this runs, for the same reason.
     auto = auto_mod.AutoSync(
-        settings, settings.auto_sync_hours, is_busy=lambda: job.running or recluster.running
+        settings, settings.auto_sync_hours, is_busy=lambda: job.running or recluster.running or export_import.running
     )
     warmer = CacheWarmer(
         settings,
@@ -1828,6 +1863,52 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def api_recluster_status() -> dict[str, Any]:
         return recluster.status()
 
+    # -- import a Garmin export ZIP -------------------------------------------
+
+    @app.put("/api/import/garmin-export", response_model=GarminExportStatus, status_code=202)
+    async def api_import_garmin_export(
+        request: Request, filename: str = Query("garmin-export.zip", max_length=200)
+    ) -> dict[str, Any]:
+        """Take Garmin's "Export Your Data" ZIP as the raw request body and read it in the
+        background. No sign-in to Garmin is involved.
+
+        The body is streamed to a file in the data folder (not held in memory, and not
+        multipart, so a few hundred MB is fine), checked to be a ZIP, then read by
+        `ingest/export_zip.py`. Poll `GET /api/import/garmin-export/status`. Reading the same
+        export twice is safe. Refused while a sync or another import is running."""
+        if job.running or auto.running or recluster.running or export_import.running:
+            raise HTTPException(409, "A sync or an import is already running.")
+        folder = settings.data_dir / "imports"
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / f"upload-{int(time.time())}.zip"
+        size = 0
+        try:
+            with open(target, "wb") as fh:
+                async for chunk in request.stream():
+                    size += len(chunk)
+                    if size > MAX_EXPORT_BYTES:
+                        raise HTTPException(413, "That file is larger than 6 GB, so it is not a Garmin export.")
+                    fh.write(chunk)
+            if size < 22 or not zipfile.is_zipfile(target):
+                raise HTTPException(400, "That is not a ZIP file. Upload the ZIP Garmin emailed you, as it is.")
+        except BaseException:
+            target.unlink(missing_ok=True)
+            raise
+
+        def run(progress: Callable[[int, int], None]) -> dict[str, Any]:
+            try:
+                with Store.open(settings) as st:
+                    return export_zip_mod.import_zip(st, target, progress=progress)
+            finally:
+                target.unlink(missing_ok=True)  # the data is in the database; do not keep a second copy
+
+        export_import.start(run, filename=os.path.basename(filename))
+        return export_import.status()
+
+    @app.get("/api/import/garmin-export/status", response_model=GarminExportStatus)
+    def api_import_garmin_export_status() -> dict[str, Any]:
+        return export_import.status()
+
     # -- sync ----------------------------------------------------------------
 
     # exclude_unset: the resume cursor only ever holds the keys its phase wrote.
@@ -1855,8 +1936,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(
                 409, "no Garmin account connected; run `odeda login` first"
             )
-        if job.running:
-            raise HTTPException(409, "a sync is already running")
+        if job.running or export_import.running:
+            raise HTTPException(409, "a sync or an import is already running")
         if auto.running:
             raise HTTPException(409, "an automatic sync is running")
 

@@ -1193,6 +1193,34 @@ class ReclusterStatus(_Model):
     error: str | None = None
 
 
+class GarminExportResult(_Model):
+    """What reading a Garmin data-export ZIP found."""
+
+    zip: str
+    members_scanned: int
+    written: dict[str, int]
+    """Rows written by kind: activities, sleep, hrv, wellness, body."""
+    unrecognised_count: int
+    undecodable_count: int
+
+
+class GarminExportStatus(_Model):
+    """`PUT /api/import/garmin-export` answers with this at once; poll
+    `GET /api/import/garmin-export/status` until `done` or `error`. The last finished import
+    stays until the next one starts."""
+
+    state: Literal["idle", "running", "done", "error"]
+    filename: str | None = None
+    done: int = 0
+    """JSON documents read so far."""
+    total: int = 0
+    """JSON documents in the ZIP."""
+    started_at: str | None = None
+    finished_at: str | None = None
+    result: GarminExportResult | None = None
+    error: str | None = None
+
+
 class ReclusterResult(_Model):
     """What a re-run of the clustering did, counted by what happened to each activity."""
 

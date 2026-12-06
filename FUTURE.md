@@ -21,7 +21,7 @@ building it. When one is started, move it into `PLAN.md` as tasks and leave a po
 | 3 | The plan against what the club did | not built |
 | 4, 4b | Weather analytics (T94); snap GPS to roads | T94 built (heat and pace, weather-adjusted pace); snapping to roads is not |
 | 5 | GitHub publishing | mostly done, see its status; the repo is public. Announcing and a container image are left |
-| 6 | Garmin export import as the front door | core exists (`import-zip`); the upload screen is not built |
+| 6 | Garmin export import as the front door | upload in Settings built (T165: progress, safe re-import); a first-run screen, FIT-file linking and real-export test cases are not |
 | 7 | Goals and race planning | not built |
 | 8 | Summaries that come to you | the weekly digest is built (T85); sending it to the owner is not |
 | 9 | Training insights | partly: the plan steer (T104) says ahead or behind and what is at risk |

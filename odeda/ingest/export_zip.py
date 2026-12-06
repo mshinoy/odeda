@@ -134,8 +134,22 @@ def detect_shape(records: list[Mapping[str, Any]]) -> Shape | None:
     return None
 
 
-def import_zip(store, zip_path: Path | str, limit_members: int | None = None) -> dict[str, Any]:
-    """Load an export ZIP: archive every document raw, then normalise what we recognise."""
+def count_json_members(zip_path: Path | str) -> int:
+    """How many JSON documents the archive holds: the total a progress bar counts against."""
+    with zipfile.ZipFile(zip_path) as zf:
+        return sum(1 for i in zf.infolist() if not i.is_dir() and i.filename.lower().endswith(".json"))
+
+
+def import_zip(
+    store,
+    zip_path: Path | str,
+    limit_members: int | None = None,
+    progress: Callable[[int, int], None] | None = None,
+) -> dict[str, Any]:
+    """Load an export ZIP: archive every document raw, then normalise what we recognise.
+
+    `progress(done, total)` is called after each JSON document, for a progress bar. A re-import
+    of the same export is safe: raw documents are de-duplicated by content and rows are upserts."""
     from ..analytics import load as load_mod
 
     zip_path = Path(zip_path)
@@ -146,10 +160,13 @@ def import_zip(store, zip_path: Path | str, limit_members: int | None = None) ->
     unrecognised: list[str] = []
     skipped: list[str] = []
     members = 0
+    total = count_json_members(zip_path) if progress else 0
 
     with store.tx():
         for member, doc in iter_json_documents(zip_path, skipped):
             members += 1
+            if progress:
+                progress(members, total)
             if limit_members and members > limit_members:
                 break
 
