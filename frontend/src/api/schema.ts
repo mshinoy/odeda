@@ -1673,6 +1673,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/import/garmin-export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Api Import Garmin Export
+         * @description Take Garmin's "Export Your Data" ZIP as the raw request body and read it in the
+         *     background. No sign-in to Garmin is involved.
+         *
+         *     The body is streamed to a file in the data folder (not held in memory, and not
+         *     multipart, so a few hundred MB is fine), checked to be a ZIP, then read by
+         *     `ingest/export_zip.py`. Poll `GET /api/import/garmin-export/status`. Reading the same
+         *     export twice is safe. Refused while a sync or another import is running.
+         */
+        put: operations["api_import_garmin_export"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/import/garmin-export/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Import Garmin Export Status */
+        get: operations["api_import_garmin_export_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sync/status": {
         parameters: {
             query?: never;
@@ -4038,6 +4081,61 @@ export interface components {
              * @description 0 when there was no token cache to delete.
              */
             removed_files: number;
+        };
+        /**
+         * GarminExportResult
+         * @description What reading a Garmin data-export ZIP found.
+         */
+        GarminExportResult: {
+            /** Zip */
+            zip: string;
+            /** Members Scanned */
+            members_scanned: number;
+            /**
+             * Written
+             * @description Rows written by kind: activities, sleep, hrv, wellness, body.
+             */
+            written: {
+                [key: string]: number;
+            };
+            /** Unrecognised Count */
+            unrecognised_count: number;
+            /** Undecodable Count */
+            undecodable_count: number;
+        };
+        /**
+         * GarminExportStatus
+         * @description `PUT /api/import/garmin-export` answers with this at once; poll
+         *     `GET /api/import/garmin-export/status` until `done` or `error`. The last finished import
+         *     stays until the next one starts.
+         */
+        GarminExportStatus: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "idle" | "running" | "done" | "error";
+            /** Filename */
+            filename?: string | null;
+            /**
+             * Done
+             * @description JSON documents read so far.
+             * @default 0
+             */
+            done: number;
+            /**
+             * Total
+             * @description JSON documents in the ZIP.
+             * @default 0
+             */
+            total: number;
+            /** Started At */
+            started_at?: string | null;
+            /** Finished At */
+            finished_at?: string | null;
+            result?: components["schemas"]["GarminExportResult"] | null;
+            /** Error */
+            error?: string | null;
         };
         /**
          * GarminLoginRequest
@@ -7487,7 +7585,7 @@ export interface components {
          * SyncCursor
          * @description The backfill's resume point. Holds only the keys the last checkpoint wrote:
          *     `activity_offset` + `oldest_day` mid activity list, `oldest_day` after it,
-         *     `last_activity` + `phase` during details. `{}` before any run.
+         *     `last_activity` + `phase` during details or laps. `{}` before any run.
          */
         SyncCursor: {
             /** Activity Offset */
@@ -7497,7 +7595,7 @@ export interface components {
             /** Last Activity */
             last_activity?: string | null;
             /** Phase */
-            phase?: "details" | null;
+            phase?: ("details" | "laps") | null;
         };
         /**
          * SyncEstimate
@@ -11235,6 +11333,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReclusterStatus"];
+                };
+            };
+        };
+    };
+    api_import_garmin_export: {
+        parameters: {
+            query?: {
+                filename?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GarminExportStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_import_garmin_export_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GarminExportStatus"];
                 };
             };
         };

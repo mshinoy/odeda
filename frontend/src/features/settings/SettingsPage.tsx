@@ -4,6 +4,7 @@ import { AssistantPanel } from "@/features/settings/AssistantPanel";
 import { AboutPanel } from "@/features/settings/AboutPanel";
 import { BackupPanel } from "@/features/settings/BackupPanel";
 import { EditsPanel } from "@/features/settings/EditsPanel";
+import { GarminExportPanel } from "@/features/settings/GarminExportPanel";
 import { FitbitPanel } from "@/features/settings/FitbitPanel";
 import { GarminPanel } from "@/features/settings/GarminPanel";
 import { PlanPanel } from "@/features/settings/PlanPanel";
@@ -20,6 +21,8 @@ export function SettingsPage() {
         {/* First, because a new install has to get these right before anything is read. */}
         <BasicsPanel />
         <GarminPanel />
+        {/* The way in that needs no sign-in: Garmin's own export ZIP. */}
+        <GarminExportPanel />
         {/* The second source, beside the first: Garmin brings the training, Fitbit the scale. */}
         <FitbitPanel />
         {/* The third source. It brings no measurements, only what was meant to happen. */}

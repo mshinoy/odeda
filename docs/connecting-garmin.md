@@ -74,8 +74,13 @@ Over HTTP: `GET /api/garmin/signin-url`, then `POST /api/garmin/ticket` with
 `scripts/install-tokens.sh <dir>` copies it into the running container's volume. A
 token cache from the old `garth` client is a different format and will not work.
 
-Needing no login at all: request Garmin's official data export in your account
-settings and `odeda import-zip` it. That gets history, not ongoing sync.
+Needing no login at all: request Garmin's official data export (Garmin Connect, Account, Data
+Management, Export Your Data; the ZIP arrives by email within a few days). Then either upload it
+in the app (Settings, "Import your Garmin export": the ZIP as it is, no unpacking, with a
+progress count) or run `odeda import-zip <file>`. Reading the same export twice is safe. That
+gets history, not ongoing sync; connect Garmin or import a fresh export every few months to
+stay current. Over HTTP: `PUT /api/import/garmin-export` with the ZIP as the body, then poll
+`GET /api/import/garmin-export/status`.
 
 
 ## A scale that writes to Fitbit
