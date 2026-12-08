@@ -1,4 +1,3 @@
-import { useUiStore } from "@/store/ui";
 import { Toggle } from "@/components/ui/toggle";
 import { DateRangeFields } from "@/features/activities/DateRangeFields";
 import type { FilterPatch, ListState } from "@/features/activities/listState";
@@ -15,11 +14,10 @@ interface ActivityFiltersProps {
 
 /** Type, date range, races, edited and name search, in one row above the list. */
 export function ActivityFilters({ state, types, onChange, onSearch }: ActivityFiltersProps) {
-  const allTime = useUiStore((s) => s.timeRange);
   return (
     <div className="flex flex-wrap items-center gap-3">
       <TypeSelect types={types} value={state.type} onChange={(type) => onChange({ type })} />
-      <DateRangeFields start={state.start} end={state.end} onChange={onChange} allTime={allTime} />
+      <DateRangeFields start={state.start} end={state.end} onChange={onChange} />
       <Toggle
         variant="outline"
         pressed={state.race}

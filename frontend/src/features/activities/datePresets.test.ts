@@ -28,6 +28,13 @@ describe("presetRange", () => {
 });
 
 describe("activePreset", () => {
+  it("keeps All time and 30 days apart when the page opens on 30 days", () => {
+    // The Activities page once passed its 30-day default as "all time", so the chip showed 11 rows.
+    const thirty = presetRange("30d", TODAY);
+    expect(activePreset(thirty, TODAY)).toBe("30d");
+    expect(activePreset({ start: null, end: null }, TODAY)).toBe("all");
+  });
+
   it("lights the preset whose range it is", () => {
     expect(activePreset({ start: null, end: null }, TODAY)).toBe("all");
     expect(activePreset(presetRange("90d", TODAY), TODAY)).toBe("90d");

@@ -8,6 +8,7 @@ version, tagged `vMAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+- **Fixed: "All time" on Activities showed only the last 30 days.** The chip was wired to the page's 30-day default, so choosing it changed nothing and the list stopped at about a month (11 activities) while 514 were stored. It now removes the date limit.
 - **Upload your Garmin export in the app:** Settings has a new "Import your Garmin export" card. Ask Garmin for your data export, then upload the ZIP as it arrives: no Garmin sign-in, a progress count while it reads, a plain summary after, and loading the same export twice is safe. The old `odeda import-zip` still works.
 - **Know who visits the demo:** the demo's edge writes a private visit log (real visitor address, country, path, referrer) and `scripts/demo-stats.py` summarises it on the machine: visitors, page loads and explorers per day, countries, referrers, what people opened. Bots, scanners and map requests are left out; no cookies, nothing sent to anyone.
 - **The public demo stays current:** `scripts/demo-refresh.sh` reseeds the demo so its newest activity is today and its plan is always mid-build, swapping it in with a few seconds of downtime; run it from cron every other day. The demo plan's dates now roll with today instead of being fixed.
