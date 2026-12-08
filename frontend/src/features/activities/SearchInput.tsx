@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { cn } from "cn";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
@@ -11,9 +12,11 @@ interface SearchInputProps {
   value: string;
   /** Called with the trimmed text once typing pauses. */
   onCommit: (q: string) => void;
+  /** Sizing for the box around it; a fixed width by default. */
+  className?: string;
 }
 
-export function SearchInput({ value, onCommit }: SearchInputProps) {
+export function SearchInput({ value, onCommit, className }: SearchInputProps) {
   const [text, setText] = useState(value);
   const [seenValue, setSeenValue] = useState(value);
   const commit = useDebouncedCallback(onCommit, SEARCH_DEBOUNCE_MS);
@@ -26,7 +29,7 @@ export function SearchInput({ value, onCommit }: SearchInputProps) {
   }
 
   return (
-    <div className="relative">
+    <div className={cn("relative", className)}>
       <Search
         className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
         aria-hidden
@@ -40,7 +43,7 @@ export function SearchInput({ value, onCommit }: SearchInputProps) {
           setText(event.target.value);
           commit(event.target.value.trim());
         }}
-        className="w-56 pl-8"
+        className="w-full pl-8"
       />
     </div>
   );

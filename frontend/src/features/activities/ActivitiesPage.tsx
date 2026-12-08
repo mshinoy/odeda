@@ -69,6 +69,7 @@ export function ActivitiesPage() {
         types={data?.types ?? []}
         onChange={(patch) => update(withFilters(state, patch))}
         onSearch={(q) => update(withFilters(state, { q }), { replace: true })}
+        onClear={() => update(clearFilters(state))}
       />
       <CompareBar selected={selectedIds} onClear={clearSelected} />
       <div className="flex items-center gap-3">

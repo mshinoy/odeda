@@ -8,7 +8,7 @@
 import type { ActivityListParams } from "@/api/queryClient";
 import type { DateRange } from "@/lib/time";
 
-export const PAGE_SIZE = 50;
+export const PAGE_SIZE = 100;
 
 export type SortColumn = "date" | "type" | "distance" | "pace" | "time" | "hr";
 export type SortOrder = "asc" | "desc";
