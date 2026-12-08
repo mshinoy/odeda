@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { activePreset, customStart, isoDay, presetRange } from "@/features/activities/datePresets";
+import {
+  activePreset,
+  customStart,
+  isoDay,
+  presetRange,
+  rangeLabel,
+} from "@/features/activities/datePresets";
 
 const TODAY = new Date(2026, 10, 29); // 29 Nov 2026, local
 
@@ -66,5 +72,16 @@ describe("customStart and isoDay", () => {
 
   it("formats the local day, not the UTC one", () => {
     expect(isoDay(new Date(2026, 0, 1, 0, 30))).toBe("2026-01-01");
+  });
+});
+
+describe("rangeLabel", () => {
+  it("names a preset and spells out any other range", () => {
+    expect(rangeLabel(presetRange("90d", TODAY), TODAY)).toBe("90 days");
+    expect(rangeLabel({ start: null, end: null }, TODAY)).toBe("All time");
+    expect(rangeLabel({ start: "2026-03-01", end: "2026-03-31" }, TODAY)).toBe(
+      "1 Mar 26 – 31 Mar 26",
+    );
+    expect(rangeLabel({ start: "2026-03-01", end: null }, TODAY)).toBe("From 1 Mar 26");
   });
 });

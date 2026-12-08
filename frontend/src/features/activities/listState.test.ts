@@ -120,8 +120,8 @@ describe("serializeListState", () => {
 describe("toApiParams", () => {
   it("maps columns to API fields and pages to offsets, leaving absent filters out", () => {
     expect(toApiParams({ ...defaults, start: null, end: null, page: 3 })).toEqual({
-      limit: 50,
-      offset: 100,
+      limit: 100,
+      offset: 200,
       sort: "day",
       order: "desc",
     });
@@ -131,7 +131,7 @@ describe("toApiParams", () => {
     expect(
       toApiParams({ ...defaults, type: "running", q: "tempo", sort: "hr", order: "asc" }),
     ).toEqual({
-      limit: 50,
+      limit: 100,
       offset: 0,
       sort: "avg_hr",
       order: "asc",
@@ -197,9 +197,9 @@ describe("filters", () => {
 describe("pageCount", () => {
   it("rounds up and never goes below one page", () => {
     expect(pageCount(0)).toBe(1);
-    expect(pageCount(50)).toBe(1);
-    expect(pageCount(51)).toBe(2);
-    expect(pageCount(488)).toBe(10);
+    expect(pageCount(100)).toBe(1);
+    expect(pageCount(101)).toBe(2);
+    expect(pageCount(488)).toBe(5);
   });
 });
 

@@ -65,3 +65,25 @@ export function activePreset(range: Range, today: Date, allTime?: Range): Preset
 export function customStart(today: Date): Range {
   return presetRange("30d", today);
 }
+
+const SHORT_DAY = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "2-digit",
+});
+
+function shortDay(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return SHORT_DAY.format(new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1));
+}
+
+/** What a range is called on a button or chip: its preset's name, else the dates themselves. */
+export function rangeLabel(range: Range, today: Date): string {
+  const id = activePreset(range, today);
+  const preset = PRESETS.find((p) => p.id === id);
+  if (preset) return preset.label;
+  if (range.start && range.end) return `${shortDay(range.start)} – ${shortDay(range.end)}`;
+  if (range.start) return `From ${shortDay(range.start)}`;
+  if (range.end) return `Until ${shortDay(range.end)}`;
+  return "All time";
+}
