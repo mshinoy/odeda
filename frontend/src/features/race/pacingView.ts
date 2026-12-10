@@ -1,10 +1,17 @@
 // The pacing plan as the page and the wristband text show it. Pure, so the table holds no
 // logic and the rules for what a row says are tested without rendering anything.
 import type { RacePacing } from "@/api/queries/usePlan";
-import { formatDuration, formatPaceClock } from "@/lib/format";
+import {
+  distanceUnit,
+  distanceValue,
+  formatDecimal,
+  formatDuration,
+  formatPaceBare,
+  kmValue,
+} from "@/lib/format";
 
 export interface PacingRow {
-  /** "1" to "21", then "21.1" for the last, partial kilometre. */
+  /** "1" to "21", then "21.1" for the last, partial kilometre (miles: "13.1"). */
   km: string;
   split: string;
   total: string;
@@ -13,7 +20,8 @@ export interface PacingRow {
   note: string | null;
 }
 
-const MARKS: Readonly<Record<number, string>> = { 10: "10 km", 15: "15 km", 20: "20 km" };
+const MARKS_KM: Readonly<Record<number, string>> = { 10: "10 km", 15: "15 km", 20: "20 km" };
+const MARKS_MI: Readonly<Record<number, string>> = { 5: "5 mi", 10: "10 mi" };
 
 /**
  * One row a kilometre. A turn goes on the kilometre it falls in, because that is the one
@@ -22,10 +30,16 @@ const MARKS: Readonly<Record<number, string>> = { 10: "10 km", 15: "15 km", 20: 
  */
 export function pacingRows(plan: RacePacing): PacingRow[] {
   const turnNotes = new Map<number, string[]>();
+  const marks = distanceUnit() === "mi" ? MARKS_MI : MARKS_KM;
   for (const turn of plan.course.turns) {
-    const index = Math.floor(turn.km) + 1;
+    // The course's turns are in kilometres; the split they fall in is a kilometre or a mile.
+    const along = kmValue(turn.km);
+    const index = Math.floor(along) + 1;
     const label = turn.kind === "turnaround" ? "U-turn" : "Turn";
-    turnNotes.set(index, [...(turnNotes.get(index) ?? []), `${label} at ${turn.km.toFixed(1)} km`]);
+    turnNotes.set(index, [
+      ...(turnNotes.get(index) ?? []),
+      `${label} at ${formatDecimal(along, 1)} ${distanceUnit()}`,
+    ]);
   }
 
   return plan.splits.map((split, i) => {
@@ -33,14 +47,14 @@ export function pacingRows(plan: RacePacing): PacingRow[] {
     const notes: string[] = [];
     if (split.km === 1) notes.push("Start: hold back a little");
     notes.push(...(turnNotes.get(split.km) ?? []));
-    const mark = MARKS[split.km];
+    const mark = marks[split.km];
     if (mark !== undefined) notes.push(mark);
     if (last) notes.push("Finish");
     return {
-      km: last && split.distance_m < 1000 ? "21.1" : String(split.km),
+      km: last && split.distance_m < plan.split_m ? formatDecimal(distanceValue(split.end_m), 1) : String(split.km),
       split: formatDuration(split.split_s),
       total: formatDuration(split.cum_s),
-      pace: formatPaceClock(split.pace_s_per_km),
+      pace: formatPaceBare(split.pace_s_per_km),
       note: notes.length === 0 ? null : notes.join(" · "),
     };
   });
@@ -71,5 +85,5 @@ export function pacingText(plan: RacePacing): string {
   );
   const head = plan.race ? `${plan.race.name}, ${plan.race.date}` : "Race";
   const target = plan.target_s === null ? "" : `, target ${formatDuration(plan.target_s)}`;
-  return [`${head}${target}`, "  km  split    total", ...lines].join("\n");
+  return [`${head}${target}`, `${distanceUnit().padStart(4)}  split    total`, ...lines].join("\n");
 }

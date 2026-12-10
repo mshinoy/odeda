@@ -2,7 +2,7 @@
 // page shows. Pure, so what is shown and what is left out can be tested: a tile appears
 // only when the watch recorded the measure (a Forerunner leaves them all out).
 import type { FormFadeItem, RunningForm } from "@/api/adapters";
-import { formatDuration } from "@/lib/format";
+import { distanceUnit, formatDuration, formatStride, kmValue } from "@/lib/format";
 
 export interface FormTile {
   key: string;
@@ -52,7 +52,7 @@ export function formTiles(r: RunningForm): FormTile[] {
     });
   }
   if (has(r.strideCm)) {
-    tiles.push({ key: "stride", label: "Stride", value: `${(r.strideCm / 100).toFixed(2)} m`, note: null });
+    tiles.push({ key: "stride", label: "Stride", value: formatStride(r.strideCm), note: null });
   }
   if (has(r.staminaStartPct) && has(r.staminaEndPct)) {
     tiles.push({
@@ -153,7 +153,7 @@ export function fadeLines(fade: readonly FormFadeItem[] | null | undefined): Fad
 /** "3.9 kJ per km, 5 % less than your usual" or null until there is something to compare. */
 export function economyLine(r: RunningForm): string | null {
   if (r.workKjPerKm == null) return null;
-  const base = `${r.workKjPerKm.toFixed(1)} kJ per km`;
+  const base = `${(r.workKjPerKm / kmValue(1)).toFixed(1)} kJ per ${distanceUnit()}`;
   const vs = r.workVsTypicalPct;
   if (vs == null) return `${base} (the first runs with power: nothing to compare with yet)`;
   if (Math.abs(vs) < 1) return `${base}, the same as your usual`;

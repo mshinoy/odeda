@@ -8,7 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { pacingRows, pacingText, parseTarget } from "@/features/race/pacingView";
-import { formatDate, formatDuration, formatPace } from "@/lib/format";
+import {
+  distanceUnit,
+  formatDate,
+  formatDuration,
+  formatKm,
+  formatPace,
+  paceUnit,
+} from "@/lib/format";
 
 type Strategy = "even" | "negative";
 
@@ -33,6 +40,8 @@ export function RacePage() {
   }
 
   const rows = pacingRows(plan);
+  const miles = distanceUnit() === "mi";
+  const unitWord = miles ? "mile" : "kilometre";
   const chosen = plan.target_s;
   const averagePace =
     chosen !== null && plan.race.distance_m ? chosen / (plan.race.distance_m / 1000) : null;
@@ -146,7 +155,7 @@ export function RacePage() {
         <EmptyState message="There is not enough running on record to project a finish. Type a target time above." />
       ) : (
         <SectionCard
-          title="Kilometre by kilometre"
+          title={miles ? "Mile by mile" : "Kilometre by kilometre"}
           question="What should each split be, and where do the turns slow me?"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -164,15 +173,15 @@ export function RacePage() {
                 title="How this is worked out"
                 trigger={{ kind: "link", label: "How this is worked out" }}
               >
-                <p>The splits add up to your target exactly, over the official 21.1 km.</p>
+                <p>The splits add up to your target exactly, over the official {formatKm(plan.race.distance_m, 1)}.</p>
                 <p>
-                  The first kilometre is about 2% slower: the crowd, and legs that have not warmed
+                  The first {unitWord} is about 2% slower: the crowd, and legs that have not warmed
                   up. The rest is even. Choose Negative for a second half about 1% faster than the
                   first.
                 </p>
                 <p>
                   Each turn on the course costs about 5 seconds of slowing and getting going again,
-                  added to the kilometre it falls in.
+                  added to the {unitWord} it falls in.
                 </p>
                 <p className="text-muted-foreground">
                   The plan is flat: a course file carries no hills, which is right for Doha and
@@ -193,10 +202,10 @@ export function RacePage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-muted-foreground border-b text-left text-xs">
-                <th className="py-2 pr-3 font-normal">Km</th>
+                <th className="py-2 pr-3 font-normal">{miles ? "Mile" : "Km"}</th>
                 <th className="py-2 pr-3 text-right font-normal">Split</th>
                 <th className="py-2 pr-3 text-right font-normal">Total</th>
-                <th className="py-2 pr-3 text-right font-normal">Pace</th>
+                <th className="py-2 pr-3 text-right font-normal">Pace {paceUnit()}</th>
                 <th className="py-2 font-normal">Note</th>
               </tr>
             </thead>

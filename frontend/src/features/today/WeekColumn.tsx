@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import type { Plan, PlanWeekDetail } from "@/api/queries/usePlan";
 import { DayLine, DayRow } from "@/features/today/DayRow";
 import { weekDays } from "@/features/today/todayView";
-import { formatDecimal } from "@/lib/format";
+import { distanceUnit, formatKmBare } from "@/lib/format";
 
 interface WeekColumnProps {
   plan: Plan;
@@ -36,7 +36,7 @@ export function WeekColumn({ plan, thisWeek, lastWeek, notes = [] }: WeekColumnP
         {summary && (
           <span className="text-ink-secondary text-xs">
             {summary.sessions_done} of {summary.sessions_prescribed} ·{" "}
-            {formatDecimal(summary.actual_km)} of {formatDecimal(summary.planned_km)} km
+            {formatKmBare(summary.actual_km)} of {formatKmBare(summary.planned_km)} {distanceUnit()}
           </span>
         )}
       </div>
@@ -56,7 +56,7 @@ export function WeekColumn({ plan, thisWeek, lastWeek, notes = [] }: WeekColumnP
             {previous && (
               <span className="text-ink-secondary text-xs">
                 {previous.sessions_done} of {previous.sessions_prescribed} ·{" "}
-                {formatDecimal(previous.actual_km)} of {formatDecimal(previous.planned_km)} km
+                {formatKmBare(previous.actual_km)} of {formatKmBare(previous.planned_km)} {distanceUnit()}
               </span>
             )}
           </div>

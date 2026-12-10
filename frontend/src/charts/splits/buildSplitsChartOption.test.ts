@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { setUnitSystem } from "@/lib/format";
 import type { Split } from "@/api/adapters";
 import type { ChartOption } from "@/charts/echarts";
 import {
@@ -18,9 +19,9 @@ const tokens: ColorTokens = {
 
 // 5:00, 5:30 and 4:50 per km.
 const runSplits: Split[] = [
-  { km: 1, seconds: 300, avgHr: 140 },
-  { km: 2, seconds: 330, avgHr: 146.4 },
-  { km: 3, seconds: 290, avgHr: null },
+  { km: 1, distanceM: 1000, seconds: 300, avgHr: 140 },
+  { km: 2, distanceM: 1000, seconds: 330, avgHr: 146.4 },
+  { km: 3, distanceM: 1000, seconds: 290, avgHr: null },
 ];
 
 function single<T>(value: T | T[] | undefined): T {
@@ -96,9 +97,9 @@ describe("buildSplitsChartOption", () => {
   it("reads a ride in km/h, faster still taller", () => {
     // 2:00, 1:48 and 2:24 per km: 30, 33.3 and 25 km/h.
     const ride: Split[] = [
-      { km: 1, seconds: 120, avgHr: 120 },
-      { km: 2, seconds: 108, avgHr: 125 },
-      { km: 3, seconds: 144, avgHr: 118 },
+      { km: 1, distanceM: 1000, seconds: 120, avgHr: 120 },
+      { km: 2, distanceM: 1000, seconds: 108, avgHr: 125 },
+      { km: 3, distanceM: 1000, seconds: 144, avgHr: 118 },
     ];
     const rideOption = buildSplitsChartOption({ splits: ride, kind: "ride", tokens });
     const [km1, km2, km3] = heightsOf(rideOption);
@@ -135,18 +136,32 @@ describe("splitMeasure", () => {
     expect(splitMeasure("walk").tickWithUnit(600)).toBe("10:00 /km");
     expect(splitMeasure("swim").tickWithUnit(110)).toBe("1:50 /100m");
     expect(splitMeasure("ride").tickWithUnit(30)).toBe("30 km/h");
-    expect(splitMeasure("ride").value({ km: 1, seconds: 120, avgHr: null })).toBe(30);
+    expect(splitMeasure("ride").value({ km: 1, distanceM: 1000, seconds: 120, avgHr: null })).toBe(30);
   });
 });
 
 describe("splitTooltip", () => {
   it("reads km, pace, then HR", () => {
-    expect(splitTooltip({ km: 2, seconds: 330, avgHr: 146.4 }, "run")).toBe(
+    expect(splitTooltip({ km: 2, distanceM: 1000, seconds: 330, avgHr: 146.4 }, "run")).toBe(
       "Km 2 · 5:30 /km · 146 bpm",
     );
   });
 
   it("leaves HR out when missing, and is sport-aware", () => {
-    expect(splitTooltip({ km: 7, seconds: 120, avgHr: null }, "ride")).toBe("Km 7 · 30.0 km/h");
+    expect(splitTooltip({ km: 7, distanceM: 1000, seconds: 120, avgHr: null }, "ride")).toBe("Km 7 · 30.0 km/h");
+  });
+});
+
+describe("mile splits", () => {
+  it("names the mile and paces it per mile", () => {
+    setUnitSystem("imperial");
+    try {
+      // 483 s over 1609.344 m is 8:03 /mi.
+      expect(splitTooltip({ km: 2, distanceM: 1609.344, seconds: 483, avgHr: 150 }, "run")).toBe(
+        "Mile 2 · 8:03 /mi · 150 bpm",
+      );
+    } finally {
+      setUnitSystem("metric");
+    }
   });
 });

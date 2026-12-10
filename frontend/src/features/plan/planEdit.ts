@@ -1,15 +1,22 @@
 // What the change-a-session form sends. Pure, so a typed "6,5" or "abc" is decided here
 // and tested, not discovered in a request that comes back 422.
+import { distanceToMetres, distanceUnit } from "@/lib/format";
 
-/** Kilometres typed by the owner, as metres. Empty means "leave the distance alone". */
-export function parseKm(text: string): { metres: number | null } | { error: string } {
+/**
+ * A distance typed by the owner, in the unit on screen (km or miles), as metres. Empty
+ * means "leave the distance alone".
+ */
+export function parseDistance(text: string): { metres: number | null } | { error: string } {
   const trimmed = text.trim().replace(",", ".");
   if (trimmed === "") return { metres: null };
-  const km = Number(trimmed);
-  if (!Number.isFinite(km) || km <= 0 || km > 500) {
-    return { error: "A distance in kilometres, such as 6.5." };
+  const value = Number(trimmed);
+  const metres = distanceToMetres(value);
+  if (!Number.isFinite(value) || value <= 0 || metres > 500_000) {
+    return {
+      error: `A distance in ${distanceUnit() === "mi" ? "miles" : "kilometres"}, such as 6.5.`,
+    };
   }
-  return { metres: Math.round(km * 1000) };
+  return { metres: Math.round(metres) };
 }
 
 /** The sports a session of one's own can be, in the words the page uses. */

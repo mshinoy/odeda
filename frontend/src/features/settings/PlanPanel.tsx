@@ -129,7 +129,7 @@ export function PlanPanel() {
           <div className="flex flex-col gap-2 border-t pt-3">
             <p className="text-sm">Plan starts</p>
             <p className="text-muted-foreground text-xs">
-              Sessions before this day are left out of every figure — adherence, weekly kilometres
+              Sessions before this day are left out of every figure — adherence, weekly distance
               and the race targets. Set it when a block begins to start the plan over. Clear it to
               use the whole calendar, which counts any long-standing repeating event as far back as
               it goes.

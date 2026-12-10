@@ -21,6 +21,7 @@ import { RunningFormPanel } from "@/features/activity/RunningFormPanel";
 import { hasForm } from "@/features/activity/runningForm";
 import { KilometresPanel } from "@/features/activity/KilometresPanel";
 import { kilometres } from "@/features/activity/kilometres";
+import { distanceUnit } from "@/lib/format";
 import { MetricToggle } from "@/features/activity/MetricToggle";
 import { trackDuration } from "@/features/activity/playback";
 import type { CameraMode } from "@/features/activity/flyover";
@@ -243,7 +244,7 @@ export function EnduranceActivity({ activity: recorded }: { activity: Activity }
                   {workoutLabel}
                 </ToggleGroupItem>
                 <ToggleGroupItem value="km" className="px-3 text-xs">
-                  Kilometres
+                  {distanceUnit() === "mi" ? "Miles" : "Kilometres"}
                 </ToggleGroupItem>
               </ToggleGroup>
             )}

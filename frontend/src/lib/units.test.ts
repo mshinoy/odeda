@@ -3,13 +3,13 @@ import {
   distanceUnit,
   distanceValue,
   elevationValue,
-  formatClock,
+  formatMinSec,
   formatDistance,
   formatElevation,
   formatKmh,
   formatKmhBare,
   formatPace,
-  formatPaceClock,
+  formatPaceBare,
   formatSpeed,
   formatSportSpeed,
   formatTemperature,
@@ -45,13 +45,13 @@ describe("imperial", () => {
   it("shows 5:00 /km as 8:03 /mi", () => {
     // 300 s/km * 1.609344 = 482.80 s/mi = 8:02.8, which rounds to 8:03.
     expect(formatPace(300)).toBe("8:03 /mi");
-    expect(formatPaceClock(300)).toBe("8:03");
+    expect(formatPaceBare(300)).toBe("8:03");
   });
 
   it("rolls 7:59.6 over to 8:00, never 7:60", () => {
     // 479.6 s per mile is 298.0 s/km; 298.0 * 1.609344 = 479.6.
     expect(formatPace(479.6 / 1.609344)).toBe("8:00 /mi");
-    expect(formatClock(479.6)).toBe("8:00");
+    expect(formatMinSec(479.6)).toBe("8:00");
   });
 
   it("keeps the exact conversion factors", () => {

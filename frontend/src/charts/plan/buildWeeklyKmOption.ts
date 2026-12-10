@@ -10,7 +10,7 @@ import {
 import type { ChartOption } from "@/charts/echarts";
 import type { ColorTokens } from "@/design/tokens";
 import { fontFamily } from "@/design/typography";
-import { formatDate, formatDecimal } from "@/lib/format";
+import { formatDate, formatKm, kmValue } from "@/lib/format";
 
 export interface WeeklyKmWeek {
   /** Monday, `YYYY-MM-DD`. */
@@ -27,11 +27,11 @@ export interface WeeklyKmInput {
   today?: Date;
 }
 
-/** "Week of Sep 15 · 24.1 km run, 25.2 planned". */
+/** "Week of Sep 15 · 24.1 km run, 25.2 km planned" (miles when imperial). */
 export function weeklyKmTooltip(week: WeeklyKmWeek, today?: Date): string {
-  const ran = `${formatDecimal(week.km)} km run`;
+  const ran = `${formatKm(week.km)} run`;
   const planned =
-    week.plannedKm === null ? "nothing prescribed" : `${formatDecimal(week.plannedKm)} planned`;
+    week.plannedKm === null ? "nothing prescribed" : `${formatKm(week.plannedKm)} planned`;
   return `Week of ${formatDate(week.start, today)} · ${ran}, ${planned}`;
 }
 
@@ -81,7 +81,7 @@ export function buildWeeklyKmOption({ weeks, tokens, today }: WeeklyKmInput): Ch
       {
         name: "Run",
         type: "bar",
-        data: weeks.map((w) => w.km),
+        data: weeks.map((w) => kmValue(w.km)),
         color: tokens.kind.run,
         itemStyle: { color: tokens.kind.run, borderRadius: BAR_TOP_RADIUS },
         barCategoryGap: "35%",
@@ -91,7 +91,7 @@ export function buildWeeklyKmOption({ weeks, tokens, today }: WeeklyKmInput): Ch
             {
               name: "Planned",
               type: "line" as const,
-              data: weeks.map((w) => w.plannedKm),
+              data: weeks.map((w) => (w.plannedKm === null ? null : kmValue(w.plannedKm))),
               // A prescription is a step, not a curve: the plan changes on Mondays.
               step: "middle" as const,
               connectNulls: false,

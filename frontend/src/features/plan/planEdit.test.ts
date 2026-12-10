@@ -1,23 +1,24 @@
-import { describe, expect, it } from "vitest";
-import { parseKm, weekDays } from "@/features/plan/planEdit";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { setUnitSystem } from "@/lib/format";
+import { parseDistance, weekDays } from "@/features/plan/planEdit";
 
-describe("parseKm", () => {
+describe("parseDistance", () => {
   it("reads kilometres as metres, with a comma or a point", () => {
-    expect(parseKm("6.5")).toEqual({ metres: 6500 });
-    expect(parseKm("6,5")).toEqual({ metres: 6500 });
-    expect(parseKm(" 12 ")).toEqual({ metres: 12000 });
+    expect(parseDistance("6.5")).toEqual({ metres: 6500 });
+    expect(parseDistance("6,5")).toEqual({ metres: 6500 });
+    expect(parseDistance(" 12 ")).toEqual({ metres: 12000 });
   });
 
   it("treats empty as leaving the distance alone", () => {
-    expect(parseKm("")).toEqual({ metres: null });
-    expect(parseKm("  ")).toEqual({ metres: null });
+    expect(parseDistance("")).toEqual({ metres: null });
+    expect(parseDistance("  ")).toEqual({ metres: null });
   });
 
   it("refuses what is not a sensible distance", () => {
-    expect(parseKm("abc")).toHaveProperty("error");
-    expect(parseKm("0")).toHaveProperty("error");
-    expect(parseKm("-3")).toHaveProperty("error");
-    expect(parseKm("900")).toHaveProperty("error");
+    expect(parseDistance("abc")).toHaveProperty("error");
+    expect(parseDistance("0")).toHaveProperty("error");
+    expect(parseDistance("-3")).toHaveProperty("error");
+    expect(parseDistance("900")).toHaveProperty("error");
   });
 });
 
@@ -31,5 +32,20 @@ describe("weekDays", () => {
 
   it("crosses a month end", () => {
     expect(weekDays("2026-11-30")[1]).toBe("2026-12-01");
+  });
+});
+
+describe("parseDistance on imperial", () => {
+  beforeEach(() => setUnitSystem("imperial"));
+  afterEach(() => setUnitSystem("metric"));
+
+  it("reads what is typed as miles", () => {
+    // 6.5 mi * 1609.344 = 10460.736 m
+    expect(parseDistance("6.5")).toEqual({ metres: 10461 });
+    expect(parseDistance("13.1")).toEqual({ metres: 21082 });
+  });
+
+  it("names miles in the refusal", () => {
+    expect(parseDistance("abc")).toEqual({ error: "A distance in miles, such as 6.5." });
   });
 });

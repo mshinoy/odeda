@@ -1,6 +1,6 @@
 import type { WeatherEffect } from "@/api/queries/useWeatherEffect";
 import { heatAnswer } from "@/features/trends/heatView";
-import { formatDecimal, formatInteger, formatPace, MISSING } from "@/lib/format";
+import { formatDecimal, formatInteger, formatKm, formatPace, MISSING } from "@/lib/format";
 
 /**
  * Heat and your pace: the answer in a sentence, the plain medians by temperature band under
@@ -45,7 +45,7 @@ export function HeatPanel({ effect }: { effect: WeatherEffect }) {
       </table>
 
       <p className="text-muted-foreground text-xs">
-        From {formatInteger(effect.runs_used)} runs of 3 km or more with the weather looked up.{" "}
+        From {formatInteger(effect.runs_used)} runs of {formatKm(3, 0)} or more with the weather looked up.{" "}
         {effect.caveats.join(" ")}
       </p>
     </div>

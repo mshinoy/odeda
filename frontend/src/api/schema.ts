@@ -1073,6 +1073,9 @@ export interface paths {
         /**
          * Api Activity
          * @description One activity with everything derived from it. The stream is `/streams`.
+         *
+         *     `split` chooses the length of the splits: a kilometre, or a mile for a page in
+         *     imperial units. Everything else is metres and seconds either way.
          */
         get: operations["api_activity"];
         put?: never;
@@ -2006,8 +2009,17 @@ export interface components {
              *     activity has no samples, no moving time or no average HR.
              */
             efficiency_factor: number | null;
-            /** Km Splits */
+            /**
+             * Km Splits
+             * @description The splits, each `split_m` long. The name is older than the mile option.
+             */
             km_splits: components["schemas"]["KmSplit"][];
+            /**
+             * Split M
+             * @description How long a split is, in metres: 1000, or 1609.344 when a mile was asked for.
+             * @default 1000
+             */
+            split_m: number;
             /**
              * Laps
              * @description The watch's laps in order; empty when none were fetched.
@@ -5008,7 +5020,7 @@ export interface components {
         KmSplit: {
             /**
              * Km
-             * @description 1-based kilometre number.
+             * @description 1-based number of the split: a kilometre, or a mile when `split_m` says so.
              */
             km: number;
             /** Seconds */
@@ -6532,6 +6544,12 @@ export interface components {
             course: components["schemas"]["PacingCourse"];
             /** Splits */
             splits: components["schemas"]["PacingSplit"][];
+            /**
+             * Split M
+             * @description How long a split is, in metres: 1000, or 1609.344 when a mile was asked for.
+             * @default 1000
+             */
+            split_m: number;
         };
         /**
          * RacePanel
@@ -9307,6 +9325,7 @@ export interface operations {
             query?: {
                 target_s?: number | null;
                 strategy?: "even" | "negative";
+                split?: "km" | "mile";
             };
             header?: never;
             path?: never;
@@ -10313,7 +10332,9 @@ export interface operations {
     };
     api_activity: {
         parameters: {
-            query?: never;
+            query?: {
+                split?: "km" | "mile";
+            };
             header?: never;
             path: {
                 activity_id: string;

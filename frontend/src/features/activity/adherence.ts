@@ -2,7 +2,7 @@
 // or distance, and the target range (pace, heart rate or cadence). The plan is Garmin's;
 // the share of time in range is read from the sample stream, the averages from the laps.
 import type { ActivityStreams, PlanStep } from "@/api/adapters";
-import { formatDistance, formatPaceClock } from "@/lib/format";
+import { formatDistance, formatMinSec, formatPace, formatPaceBare, paceUnit } from "@/lib/format";
 
 /** The streams this needs; the speed and cadence ones only when a step targets them. */
 export type StreamsLike = Pick<ActivityStreams, "elapsedS" | "hr"> &
@@ -56,8 +56,10 @@ export function targetText(step: PlanStep): string | null {
   const r = range(step);
   if (type === "SPEED" && r) {
     // The faster bound is the higher speed; a zero low bound means "no slower limit".
-    const fast = formatPaceClock(1000 / r.high);
-    return r.low > 0 ? `${fast}–${formatPaceClock(1000 / r.low)} /km` : `faster than ${fast} /km`;
+    const fast = formatPaceBare(1000 / r.high);
+    return r.low > 0
+      ? `${fast}–${formatPace(1000 / r.low)}`
+      : `faster than ${fast} ${paceUnit()}`;
   }
   if (type === "CADENCE" && r) return `${Math.round(r.low)}–${Math.round(r.high)} spm`;
   if (type === "HEART_RATE") {
@@ -69,7 +71,7 @@ export function targetText(step: PlanStep): string | null {
 
 export function plannedText(step: PlanStep): string | null {
   if (step.durationValue === null) return null;
-  if (step.durationType === "TIME") return formatPaceClock(step.durationValue);
+  if (step.durationType === "TIME") return formatMinSec(step.durationValue);
   if (step.durationType === "DISTANCE") return formatDistance(step.durationValue);
   return null;
 }
@@ -145,7 +147,7 @@ function verdictFor(
     // Said as pace: how many seconds per km off the nearer end of the range.
     const edge = side === "low" ? r.low : r.high;
     const off = Math.abs(1000 / avg - 1000 / edge);
-    return { side, verdict: `${formatPaceClock(off)} /km ${side === "low" ? "slow" : "fast"}` };
+    return { side, verdict: `${formatPaceBare(off)} ${paceUnit()} ${side === "low" ? "slow" : "fast"}` };
   }
   const off = Math.round(side === "low" ? r.low - avg : avg - r.high);
   const unit = type === "CADENCE" ? "spm" : "bpm";
