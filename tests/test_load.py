@@ -238,7 +238,8 @@ class TestComputeLoadAgainstStore:
         assert out == {"curve": [], "weeks": [], "current": None, "ramp_pct": None}
 
     def test_seeded_store_produces_a_plausible_curve(self, seeded_store):
-        out = L.compute_load(seeded_store)
+        # The seed ends on a fixed day; read form as of then, not on the real clock.
+        out = L.compute_load(seeded_store, today=date(2026, 9, 22))
         assert out["curve"], "seeded data should produce a curve"
         cur = out["current"]
         assert 10 < cur["ctl"] < 200
