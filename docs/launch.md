@@ -6,8 +6,9 @@ plain statement of the limits, because the first questions are always "is it off
 same day.
 
 Facts to keep straight: it is self-hosted and single-user; the Garmin login is unofficial; the
-Garmin data export works with no login; the demo at https://odeda.run is synthetic and read-only;
-the code is MIT at https://github.com/mshinoy/odeda.
+Garmin data export works with no login (upload it in Settings); the demo at https://odeda.run is
+synthetic and read-only, and its edge keeps a private visit log (address, country, page), which the
+installed app never does; the code is MIT at https://github.com/mshinoy/odeda.
 
 ---
 
@@ -31,7 +32,7 @@ Live demo with three years of synthetic training, nothing to install: https://od
 Code (MIT, Docker): https://github.com/mshinoy/odeda
 
 Honest limits: the Garmin sign-in is unofficial and can break. You can skip it entirely by
-uploading Garmin's own data export. It is young: two months on one real account.
+uploading Garmin's own data export. It is young: about two and a half months old, on one real account.
 
 I would most like to hear whether the plan-judging idea is useful to you, and what your export
 looks like if it does not import.
@@ -42,8 +43,9 @@ looks like if it does not import.
 
 **Title:** Odeda: self-hosted training analytics for Garmin (Docker, SQLite, no cloud)
 
-Runs as one container over SQLite, binds to localhost, no telemetry, and your data never leaves the
-box (the optional AI assistant is off unless you add a key). It syncs from Garmin Connect, or you
+Runs as one container over SQLite, binds to localhost, and the app has no telemetry: your data stays on the
+box (the optional AI assistant is off unless you add a key; the public demo's web server does keep
+a private visit log, the app you install does not). It syncs from Garmin Connect, or you
 can upload Garmin's own data export and never sign in. Demo: https://odeda.run. Code:
 https://github.com/mshinoy/odeda. Looking for people to try the install and tell me where it
 breaks, especially on ARM and on very large histories, which I have not tested.

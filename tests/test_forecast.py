@@ -212,7 +212,7 @@ class TestStoreBacked:
         assert form["race_morning"]["day"] == "2027-01-14"
         assert form["planned_km_remaining"] == pytest.approx(15.0)
         assert form["curve"][0]["day"] == TODAY.isoformat()
-        assert form["race_morning"]["tsb"] > load_mod.compute_load(store)["current"]["tsb"]
+        assert form["race_morning"]["tsb"] > load_mod.compute_load(store, today=TODAY)["current"]["tsb"]
         assert form["verdict"]["level"] in ("good", "warning")
 
     def test_the_time_range_carries_both_the_data_and_the_adjustments(self, store):

@@ -2,10 +2,10 @@
 
 Odeda is a single-user app that runs on your own machine over your own data.
 
-**Reporting a problem.** Open a private report through GitHub's "Report a vulnerability" button on
-the Security tab of this repository. If that is not available, open an issue that says only that
-you have a security report and how to reach you, with no details. Please do not post a working
-exploit or anyone's data in public.
+**Reporting a problem.** Open an issue at https://github.com/mshinoy/odeda/issues that says only
+that you have a security report and how to reach you, with no details, and the maintainer will
+contact you to take it from there. Please do not post a working exploit or anyone's data in
+public.
 
 **What to keep in mind when running it.**
 
