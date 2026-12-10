@@ -50,7 +50,7 @@ shaped like them**. If your export does not read, send me the header row and I w
 
 | Written as | Judged by |
 |---|---|
-| `Run 8 km`, `5 mi run`, `Half Marathon` | distance (a race is its own distance) |
+| `Run 8 km`, `5 mi run`, `7 miles`, `Half Marathon` | distance (a race is its own distance; miles are converted, 1 mile = 1.609344 km, in the calendar as in a pasted table) |
 | `Bike 90 min`, `Run 35 min` | time (95% counts as done) |
 | `Swim 1500 m` | distance in metres |
 | `30 min cross`, `3.2 km run or cross` | any ride, swim or walk, by time |
