@@ -181,3 +181,32 @@ class TestApi:
         client.post("/api/auth/password", json={"current": "", "new": "first-password"})
         res = client.post("/api/auth/password", json={"current": "bad", "new": "second-password"})
         assert res.status_code == 403
+
+
+class TestUnits:
+    def test_metric_until_chosen(self, store):
+        assert basics.current_units(store) == "metric"
+
+    def test_a_choice_is_stored_and_survives_a_restart(self, store):
+        assert basics.save_units(store, " Imperial ") == "imperial"
+        assert basics.current_units(store) == "imperial"
+
+    def test_anything_else_is_refused_and_a_bad_row_reads_as_metric(self, store):
+        with pytest.raises(ValueError, match="units"):
+            basics.save_units(store, "furlongs")
+        store.set_setting(basics.KEY_UNITS, "garbage")
+        assert basics.current_units(store) == "metric"
+
+    def test_choosing_units_is_not_a_saved_basic(self, settings, store):
+        basics.save_units(store, "imperial")
+        shown = basics.read(store, settings)
+        assert shown["units"] == "imperial" and shown["saved"] is False
+
+    def test_api_round_trip(self, settings, fake_ui):
+        from dataclasses import replace
+
+        client = TestClient(create_app(replace(settings, ui_dir=fake_ui)))
+        assert client.get("/api/basics").json()["units"] == "metric"
+        assert client.put("/api/units", json={"units": "imperial"}).json() == {"units": "imperial"}
+        assert client.get("/api/basics").json()["units"] == "imperial"
+        assert client.put("/api/units", json={"units": "cubits"}).status_code == 422

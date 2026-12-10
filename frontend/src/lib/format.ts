@@ -1,12 +1,14 @@
 // The only place numbers become strings. Inputs are base units as the API sends them:
-// metres, seconds, metres per second. Missing or non-numeric values render as MISSING.
+// metres, seconds, metres per second, degrees Celsius. Missing or non-numeric values render
+// as MISSING. The unit system (metric or imperial) is read from here, so a value is converted
+// once, at the last step, and never round-trips back through the display unit.
 import type { ActivityKind } from "@/lib/activityKind";
 
 export const MISSING = "–";
 
 type MaybeNumber = number | null | undefined;
 
-// Pinned locale: the app is English and metric regardless of the machine it runs on.
+// Pinned locale: the app is English regardless of the machine it runs on.
 const LOCALE = "en-US";
 
 const integer = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
@@ -28,6 +30,78 @@ function fixedDigits(digits: number): Intl.NumberFormat {
   return formatter;
 }
 
+// ---------------------------------------------------------------- unit system
+
+export type UnitSystem = "metric" | "imperial";
+
+/** 1 international mile, exactly. */
+export const METRES_PER_MILE = 1609.344;
+/** 1 international foot, exactly. */
+export const METRES_PER_FOOT = 0.3048;
+
+let system: UnitSystem = "metric";
+
+/** Set once at startup from the saved choice, and again when it changes. */
+export function setUnitSystem(next: UnitSystem): void {
+  system = next;
+}
+
+export function getUnitSystem(): UnitSystem {
+  return system;
+}
+
+const imperial = () => system === "imperial";
+
+/** "km" or "mi": the unit `distanceValue` is in. */
+export function distanceUnit(): "km" | "mi" {
+  return imperial() ? "mi" : "km";
+}
+
+/** Metres as a number of kilometres or miles, unrounded, for chart axes and labels. */
+export function distanceValue(metres: number): number {
+  return imperial() ? metres / METRES_PER_MILE : metres / 1000;
+}
+
+/** "/km" or "/mi". */
+export function paceUnit(): "/km" | "/mi" {
+  return imperial() ? "/mi" : "/km";
+}
+
+/** Seconds per km as seconds per km or per mile, whichever is on: 300 s/km is 483 s/mile. */
+export function paceValue(secondsPerKm: number): number {
+  return imperial() ? (secondsPerKm * METRES_PER_MILE) / 1000 : secondsPerKm;
+}
+
+/** "km/h" or "mph". */
+export function speedUnit(): "km/h" | "mph" {
+  return imperial() ? "mph" : "km/h";
+}
+
+/** A speed in km/h as km/h or miles per hour, unrounded. */
+export function speedValue(kmh: number): number {
+  return imperial() ? (kmh * 1000) / METRES_PER_MILE : kmh;
+}
+
+/** "m" or "ft". */
+export function elevationUnit(): "m" | "ft" {
+  return imperial() ? "ft" : "m";
+}
+
+/** Metres of height as metres or feet, unrounded. */
+export function elevationValue(metres: number): number {
+  return imperial() ? metres / METRES_PER_FOOT : metres;
+}
+
+/** "°C" or "°F". */
+export function temperatureUnit(): "°C" | "°F" {
+  return imperial() ? "°F" : "°C";
+}
+
+/** Degrees Celsius as Celsius or Fahrenheit, unrounded. */
+export function temperatureValue(celsius: number): number {
+  return imperial() ? (celsius * 9) / 5 + 32 : celsius;
+}
+
 function isNumber(value: MaybeNumber): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
@@ -41,11 +115,21 @@ function roundTo(value: number, digits: number): number {
 
 export function formatDistance(metres: MaybeNumber): string {
   if (!isNumber(metres)) return MISSING;
+  if (imperial()) return formatMiles(metres);
   // Decide the unit on the rounded value, so 999.6 m becomes "1.0 km", not "1,000 m".
   if (Math.abs(Math.round(metres)) < 1000) return `${integer.format(metres)} m`;
 
   const km = roundTo(metres / 1000, 1);
   return Math.abs(km) >= 100 ? `${integer.format(km)} km` : `${oneDecimal.format(km)} km`;
+}
+
+/** Imperial distance: "0.25 mi" under a mile, "6.2 mi", "104 mi"; a few feet below 0.05 mi. */
+function formatMiles(metres: number): string {
+  const miles = metres / METRES_PER_MILE;
+  if (Math.abs(miles) < 0.05) return `${integer.format(metres / METRES_PER_FOOT)} ft`;
+  if (Math.abs(miles) < 1) return `${fixedDigits(2).format(roundTo(miles, 2))} mi`;
+  const rounded = roundTo(miles, 1);
+  return Math.abs(rounded) >= 100 ? `${integer.format(rounded)} mi` : `${oneDecimal.format(rounded)} mi`;
 }
 
 /** "46:10" under an hour, "1:02:05" from an hour up. */
@@ -89,11 +173,21 @@ const MIN_SWIMMING_SPEED_MPS = 0.2;
 
 export function formatPace(secondsPerKm: MaybeNumber): string {
   if (!isNumber(secondsPerKm) || secondsPerKm <= 0) return MISSING;
-  return `${minutesSeconds(secondsPerKm)} /km`;
+  return `${minutesSeconds(paceValue(secondsPerKm))} ${paceUnit()}`;
 }
 
-/** A pace's m:ss without its unit, for axis ticks that carry the unit once: "5:12". */
+/**
+ * A pace's m:ss without its unit, for axis ticks that carry the unit once: "5:12". Takes
+ * seconds per km, converted like `formatPace`; a chart that plots in the display unit
+ * (`paceValue`) passes `formatClock` instead.
+ */
 export function formatPaceClock(seconds: MaybeNumber): string {
+  if (!isNumber(seconds) || seconds <= 0) return MISSING;
+  return minutesSeconds(paceValue(seconds));
+}
+
+/** m:ss of a value already in the display unit, so an axis plotted with `paceValue` can label it. */
+export function formatClock(seconds: MaybeNumber): string {
   if (!isNumber(seconds) || seconds <= 0) return MISSING;
   return minutesSeconds(seconds);
 }
@@ -118,13 +212,13 @@ export function formatSpeed(mps: MaybeNumber, digits = 1): string {
 /** A speed already in km/h, for an axis that plots it directly: "19.3 km/h". */
 export function formatKmh(kmh: MaybeNumber, digits = 1): string {
   if (!isNumber(kmh)) return MISSING;
-  return `${fixedDigits(digits).format(kmh)} km/h`;
+  return `${fixedDigits(digits).format(speedValue(kmh))} ${speedUnit()}`;
 }
 
 /** A km/h value with no unit, for axis ticks that carry the unit once: "19.3". */
 export function formatKmhBare(kmh: MaybeNumber, digits = 1): string {
   if (!isNumber(kmh)) return MISSING;
-  return fixedDigits(digits).format(kmh);
+  return fixedDigits(digits).format(speedValue(kmh));
 }
 
 export function formatSwimPace(mps: MaybeNumber): string {
@@ -155,14 +249,13 @@ export function formatSportSpeed(mps: MaybeNumber, kind: ActivityKind): string {
 
 // ---------------------------------------------------------------- body, terrain, ratios
 
-/** A unitless count or score, rounded: "139", "1,145". */
-/** "22°C". */
+/** "22°C", or "72°F" on imperial. Takes degrees Celsius. */
 export function formatTemperature(celsius: MaybeNumber): string {
-  return celsius === null || celsius === undefined || !Number.isFinite(celsius)
-    ? MISSING
-    : `${Math.round(celsius)}°C`;
+  if (!isNumber(celsius)) return MISSING;
+  return `${Math.round(temperatureValue(celsius))}${temperatureUnit()}`;
 }
 
+/** A unitless count or score, rounded: "139", "1,145". */
 export function formatInteger(value: MaybeNumber): string {
   if (!isNumber(value)) return MISSING;
   return integer.format(value);
@@ -175,7 +268,7 @@ export function formatHeartRate(bpm: MaybeNumber): string {
 
 export function formatElevation(metres: MaybeNumber): string {
   if (!isNumber(metres)) return MISSING;
-  return `${integer.format(metres)} m`;
+  return `${integer.format(elevationValue(metres))} ${elevationUnit()}`;
 }
 
 /** Takes a value already in percent, as the API sends `*_pct` fields: 12.5 → "12.5%". */

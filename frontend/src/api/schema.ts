@@ -1865,6 +1865,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Api Units Save
+         * @description Metric or imperial. Only the display changes, so nothing is recomputed.
+         */
+        put: operations["api_units_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/password": {
         parameters: {
             query?: never;
@@ -2939,6 +2959,13 @@ export interface components {
             hr_rest: number;
             /** Hr Max */
             hr_max: number;
+            /**
+             * Units
+             * @description How distance, pace, speed, climb and temperature are shown. Stored values do not change.
+             * @default metric
+             * @enum {string}
+             */
+            units: "metric" | "imperial";
             /** Hr Rest Default */
             hr_rest_default: number;
             /** Hr Max Default */
@@ -2968,6 +2995,13 @@ export interface components {
             hr_rest: number;
             /** Hr Max */
             hr_max: number;
+            /**
+             * Units
+             * @description How distance, pace, speed, climb and temperature are shown. Stored values do not change.
+             * @default metric
+             * @enum {string}
+             */
+            units: "metric" | "imperial";
             /** Hr Rest Default */
             hr_rest_default: number;
             /** Hr Max Default */
@@ -8146,6 +8180,22 @@ export interface components {
             /** Activity Type */
             activity_type: string;
         };
+        /** UnitsRequest */
+        UnitsRequest: {
+            /**
+             * Units
+             * @enum {string}
+             */
+            units: "metric" | "imperial";
+        };
+        /** UnitsSaved */
+        UnitsSaved: {
+            /**
+             * Units
+             * @enum {string}
+             */
+            units: "metric" | "imperial";
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -11758,6 +11808,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BasicsSaved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_units_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnitsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitsSaved"];
                 };
             };
             /** @description Validation Error */

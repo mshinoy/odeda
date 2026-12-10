@@ -2856,6 +2856,8 @@ class Basics(_Model):
     timezone_default: str
     hr_rest: int
     hr_max: int
+    units: Literal["metric", "imperial"] = "metric"
+    """How distance, pace, speed, climb and temperature are shown. Stored values do not change."""
     hr_rest_default: int
     hr_max_default: int
     saved: bool
@@ -2871,6 +2873,14 @@ class BasicsRequest(_Model):
     timezone: str
     hr_rest: int
     hr_max: int
+
+
+class UnitsRequest(_Model):
+    units: Literal["metric", "imperial"]
+
+
+class UnitsSaved(_Model):
+    units: Literal["metric", "imperial"]
 
 
 class PasswordChangeRequest(_Model):

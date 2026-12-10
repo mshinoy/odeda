@@ -128,6 +128,8 @@ from .schemas import (
     Basics,
     BasicsRequest,
     BasicsSaved,
+    UnitsRequest,
+    UnitsSaved,
     PasswordChangeRequest,
     PasswordChanged,
     SetupStatus,
@@ -2012,6 +2014,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 return basics_mod.save(
                     st, settings, payload.timezone, payload.hr_rest, payload.hr_max
                 )
+            except ValueError as exc:
+                raise HTTPException(400, str(exc)) from exc
+
+    @app.put("/api/units", response_model=UnitsSaved)
+    def api_units_save(payload: UnitsRequest = Body(...)) -> dict[str, Any]:
+        """Metric or imperial. Only the display changes, so nothing is recomputed."""
+        with store() as st:
+            try:
+                return {"units": basics_mod.save_units(st, payload.units)}
             except ValueError as exc:
                 raise HTTPException(400, str(exc)) from exc
 
