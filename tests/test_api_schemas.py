@@ -261,6 +261,7 @@ class TestPayloadsUnchangedExceptDrops:
         new.pop("running")
         new.pop("run_walk")
         new.pop("watch")
+        new.pop("split_m")  # T170: the split length, 1000 or one mile
         for lap in new["laps"]:
             for key in ("avg_power_w", "norm_power_w", "gct_ms", "vert_osc_cm", "stride_cm",
                         "vert_ratio"):
@@ -377,7 +378,7 @@ class TestOpenApi:
         assert ref("/api/activities/{activity_id}/route", "put") == "ActivityRouteResult"
         detail_params = {p["name"] for p in
                          spec["paths"]["/api/activities/{activity_id}"]["get"]["parameters"]}
-        assert detail_params == {"activity_id"}
+        assert detail_params == {"activity_id", "split"}
         body = spec["paths"]["/api/activities/{activity_id}"]["patch"]["requestBody"]
         body_schema = body["content"]["application/json"]["schema"]
         assert body_schema["type"] == "object" and "additionalProperties" in body_schema
