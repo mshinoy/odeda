@@ -3134,6 +3134,104 @@ class PlanSteer(_Model):
     risks: list[SteerRisk]
 
 
+class CatchupSession(_Model):
+    """One of the plan's own sessions, with the distance the path suggests for it."""
+
+    day: str
+    title: str
+    kind: str | None
+    role: str
+    """`key` (the long run), `skippable` (an "or cross" or optional day), `regular` or `race`."""
+    plan_km: float
+    suggested_km: float
+
+
+class CatchupWeek(_Model):
+    week: str
+    start: str
+    is_current: bool
+    is_race_week: bool
+    plan_km: float
+    path_km: float
+    limited: bool
+    """The path is under the plan's total this week: the ramp cannot reach it."""
+    long_plan_km: float | None
+    long_path_km: float | None
+    run_so_far_km: float | None
+    sessions: list[CatchupSession]
+
+
+class CatchupBase(_Model):
+    avg_weekly_km: float
+    last7_km: float
+    prior7_km: float
+    longest_run_km: float
+    longest_run_day: str | None
+
+
+class CatchupRamp(_Model):
+    weekly_pct: int
+    long_pct: int
+
+
+class CatchupRace(_Model):
+    name: str
+    date: str
+    days_to_go: int
+    weeks_to_go: float
+
+
+class CatchupShortfall(_Model):
+    reaches_plan: bool
+    limited_weeks: int
+    reachable_peak_km: float
+    reachable_peak_week: str
+    plan_peak_km: float
+    plan_peak_week: str
+    plan_overall_peak_km: float | None
+    long_run_reaches_plan: bool
+    long_run_peak_km: float | None
+    long_run_peak_plan_km: float | None
+
+
+class CatchupProgress(_Model):
+    standing: str
+    km_done_pct: float | None
+    adherence_4wk: float | None
+    base_km: float
+    this_week_km: float
+    this_week_path_km: float | None
+    path_peak_pct_of_plan_peak: float | None
+
+
+class CatchupWarning(_Model):
+    """`code` is stable (`recent_jump`, `above_path`); the page words it."""
+
+    code: str
+    last7_km: float | None = None
+    prior7_km: float | None = None
+    path_km: float | None = None
+    pct: float | None = None
+
+
+class Catchup(_Model):
+    """`GET /api/plan/catchup`: a suggested path to race day from what was really run.
+
+    `status` is `ok`, `no_race` (none ahead, or it has passed), `no_plan` (no running left in
+    the plan before the race) or `no_base` (too little recent running to ramp from)."""
+
+    today: str
+    status: str
+    label: str
+    race: CatchupRace | None
+    base: CatchupBase
+    ramp: CatchupRamp
+    weeks: list[CatchupWeek]
+    shortfall: CatchupShortfall | None
+    progress: CatchupProgress | None
+    warnings: list[CatchupWarning]
+
+
 class PlanWeekDetail(_Model):
     """`GET /api/plan/week`."""
 

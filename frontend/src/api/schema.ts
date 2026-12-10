@@ -614,6 +614,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/plan/catchup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Plan Catchup */
+        get: operations["api_plan_catchup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plan/week": {
         parameters: {
             query?: never;
@@ -3100,6 +3117,166 @@ export interface components {
              * @default []
              */
             fat_pct: (number | null)[];
+        };
+        /**
+         * Catchup
+         * @description `GET /api/plan/catchup`: a suggested path to race day from what was really run.
+         *
+         *     `status` is `ok`, `no_race` (none ahead, or it has passed), `no_plan` (no running left in
+         *     the plan before the race) or `no_base` (too little recent running to ramp from).
+         */
+        Catchup: {
+            /** Today */
+            today: string;
+            /** Status */
+            status: string;
+            /** Label */
+            label: string;
+            race: components["schemas"]["CatchupRace"] | null;
+            base: components["schemas"]["CatchupBase"];
+            ramp: components["schemas"]["CatchupRamp"];
+            /** Weeks */
+            weeks: components["schemas"]["CatchupWeek"][];
+            shortfall: components["schemas"]["CatchupShortfall"] | null;
+            progress: components["schemas"]["CatchupProgress"] | null;
+            /** Warnings */
+            warnings: components["schemas"]["CatchupWarning"][];
+        };
+        /** CatchupBase */
+        CatchupBase: {
+            /** Avg Weekly Km */
+            avg_weekly_km: number;
+            /** Last7 Km */
+            last7_km: number;
+            /** Prior7 Km */
+            prior7_km: number;
+            /** Longest Run Km */
+            longest_run_km: number;
+            /** Longest Run Day */
+            longest_run_day: string | null;
+        };
+        /** CatchupProgress */
+        CatchupProgress: {
+            /** Standing */
+            standing: string;
+            /** Km Done Pct */
+            km_done_pct: number | null;
+            /** Adherence 4Wk */
+            adherence_4wk: number | null;
+            /** Base Km */
+            base_km: number;
+            /** This Week Km */
+            this_week_km: number;
+            /** This Week Path Km */
+            this_week_path_km: number | null;
+            /** Path Peak Pct Of Plan Peak */
+            path_peak_pct_of_plan_peak: number | null;
+        };
+        /** CatchupRace */
+        CatchupRace: {
+            /** Name */
+            name: string;
+            /** Date */
+            date: string;
+            /** Days To Go */
+            days_to_go: number;
+            /** Weeks To Go */
+            weeks_to_go: number;
+        };
+        /** CatchupRamp */
+        CatchupRamp: {
+            /** Weekly Pct */
+            weekly_pct: number;
+            /** Long Pct */
+            long_pct: number;
+        };
+        /**
+         * CatchupSession
+         * @description One of the plan's own sessions, with the distance the path suggests for it.
+         */
+        CatchupSession: {
+            /** Day */
+            day: string;
+            /** Title */
+            title: string;
+            /** Kind */
+            kind: string | null;
+            /**
+             * Role
+             * @description `key` (the long run), `skippable` (an "or cross" or optional day), `regular` or `race`.
+             */
+            role: string;
+            /** Plan Km */
+            plan_km: number;
+            /** Suggested Km */
+            suggested_km: number;
+        };
+        /** CatchupShortfall */
+        CatchupShortfall: {
+            /** Reaches Plan */
+            reaches_plan: boolean;
+            /** Limited Weeks */
+            limited_weeks: number;
+            /** Reachable Peak Km */
+            reachable_peak_km: number;
+            /** Reachable Peak Week */
+            reachable_peak_week: string;
+            /** Plan Peak Km */
+            plan_peak_km: number;
+            /** Plan Peak Week */
+            plan_peak_week: string;
+            /** Plan Overall Peak Km */
+            plan_overall_peak_km: number | null;
+            /** Long Run Reaches Plan */
+            long_run_reaches_plan: boolean;
+            /** Long Run Peak Km */
+            long_run_peak_km: number | null;
+            /** Long Run Peak Plan Km */
+            long_run_peak_plan_km: number | null;
+        };
+        /**
+         * CatchupWarning
+         * @description `code` is stable (`recent_jump`, `above_path`); the page words it.
+         */
+        CatchupWarning: {
+            /** Code */
+            code: string;
+            /** Last7 Km */
+            last7_km?: number | null;
+            /** Prior7 Km */
+            prior7_km?: number | null;
+            /** Path Km */
+            path_km?: number | null;
+            /** Pct */
+            pct?: number | null;
+        };
+        /** CatchupWeek */
+        CatchupWeek: {
+            /** Week */
+            week: string;
+            /** Start */
+            start: string;
+            /** Is Current */
+            is_current: boolean;
+            /** Is Race Week */
+            is_race_week: boolean;
+            /** Plan Km */
+            plan_km: number;
+            /** Path Km */
+            path_km: number;
+            /**
+             * Limited
+             * @description The path is under the plan's total this week: the ramp cannot reach it.
+             */
+            limited: boolean;
+            /** Long Plan Km */
+            long_plan_km: number | null;
+            /** Long Path Km */
+            long_path_km: number | null;
+            /** Run So Far Km */
+            run_so_far_km: number | null;
+            /** Sessions */
+            sessions: components["schemas"]["CatchupSession"][];
         };
         /**
          * CompareActivity
@@ -9183,6 +9360,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanSteer"];
+                };
+            };
+        };
+    };
+    api_plan_catchup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Catchup"];
                 };
             };
         };

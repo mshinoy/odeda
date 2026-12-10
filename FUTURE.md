@@ -23,7 +23,7 @@ building it. When one is started, move it into `PLAN.md` as tasks and leave a po
 | 5 | GitHub publishing | mostly done, see its status; the repo is public. Announcing and a container image are left |
 | 6 | Garmin export import as the front door | upload in Settings built (T165: progress, safe re-import); a first-run screen, FIT-file linking and real-export test cases are not |
 | 7 | Goals and race planning | not built |
-| 8 | Summaries that come to you | the weekly digest is built (T85); sending it to the owner is not |
+| 8 | Summaries that come to you | the weekly digest is built (T85); sending it to the owner is set aside (2026-12-10), see 19 |
 | 9 | Training insights | partly: the plan steer (T104) says ahead or behind and what is at risk |
 | 10 | Shareable pages and images | not built |
 | 11 | More sources (Strava and others) | not built |
@@ -41,6 +41,7 @@ building it. When one is started, move it into `PLAN.md` as tasks and leave a po
 | 23 | Ask your data | started: the functions (T145) and the MCP server for Claude (T146) and the in-app chat (T147) are built; plan drafting comes next |
 | 24 | Bring your own plan, any sport | mostly: a table, a row-per-session file, a dated file or a typed grid; runs, rides by time, swims in metres, bricks. Several plans at once when their sports differ. Left: load targets, a PDF upload |
 | 25 | Weight against calories | shelved until there is a daily food intake |
+| 26 | A catch-up path to race day | decided 2026-12-10 and in `PLAN.md` as T168; the pointer and the reasoning are here |
 
 ---
 
@@ -284,6 +285,8 @@ medical or coaching advice. Say so in the UI.
 
 ### 8. Summaries that come to you
 
+*Set aside 2026-12-10: the owner has no need for the digest to be sent to them for now. The idea is kept below and listed in section 19; the built digest on Today and in `odeda digest` stays.*
+
 **Why.** An app you have to open is an app you forget. A short weekly or monthly note brings
 the numbers to the user. The weekly digest (T85, built) is the first step: it is on Today and in `odeda digest`, and
 what is left here is pushing it to the user.
@@ -508,6 +511,10 @@ a service with many people on one server. This app is one person's data in one c
 password, and that is why it starts in a minute; each of these would cost that. If a household
 wants two people, they run two containers.
 
+
+**Set aside for now (can be reopened any time):**
+
+- **Sending the weekly or monthly digest to the owner** (email, ntfy, Telegram or a webhook; the idea is in section 8). Set aside 2026-12-10: no need for it now. The digest itself, on Today and in `odeda digest`, is built and stays. Reopen if a note arriving without opening the app would help, for example when the app is left alone for weeks.
 ---
 
 ## 20. A live demo, and the demo mode it needs
@@ -759,6 +766,20 @@ big week of riding looks like it should move the scale, and on 2,250 kcal of foo
 **Build when.** The owner has a daily intake to bring in, by hand or by export. Until then
 the digest's weekly weight line is as far as it goes. First step: pick the way in (typed or
 imported) with a week of real numbers.
+
+---
+
+## 26. A catch-up path to race day
+
+*Raised and decided 2026-12-10 in the brainstorm chat. Built as T168 in `PLAN.md`; the design is kept here.*
+
+**Why.** The race card says "behind", "fitness 38 against 64 needed" and "16 km a week against a 37 km peak", which is true and leaves the athlete to work out what to run. With 36 days to Doha (2027-01-15) and a longest recent run of 7 km against a plan that asks 11.3 km tomorrow, the useful answer is a path from where they are to ready, not another verdict.
+
+**Decided.** A labelled suggestion on Train's Plan tab (next to the road to race day). Weekly kilometres follow a fixed ramp of about +10% a week; the long run has its own steeper build and never goes past the plan's long run; recalculated each week from what was really run, so extra running moves later weeks up; a jump over about +15% warns and never blocks; where the ramp cannot reach the plan's totals it says so and gives the figure it can reach. It adjusts the plan's own sessions and invents none.
+
+**Why a fixed rule.** A personal ramp limit from the athlete's own history needs a long unbroken run of training, and there are only about five consistent weeks. A fixed +10% is simple to explain.
+
+**Limit.** About 23 to 25 km a week is the ceiling from 16 km in four weeks, well under the plan's 37 km peak. That is why the long run is protected separately: for a half marathon it matters more than the weekly total.
 
 ---
 

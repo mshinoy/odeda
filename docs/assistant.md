@@ -101,6 +101,7 @@ separately by the provider.
 | `body_trend` | weight and body fat by month, weigh-in consistency, speed against weight |
 | `race_outlook` | days to go, projected finish and its range, fitness against what the plan needs, form on race day, taper, where you stand against the plan |
 | `plan_upcoming` | the sessions still to come in the next days |
+| `catchup_path` | a suggested path to race day from what you really run: weekly km on a +10% ramp, the long run's build capped at the plan's, the figure it can reach, what to skip first, and a warning for a +15% jump |
 
 **For a question nothing above answers**
 

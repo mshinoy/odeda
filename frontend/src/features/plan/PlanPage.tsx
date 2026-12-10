@@ -11,6 +11,7 @@ import {
 import { EmptyState } from "@/components/EmptyState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { calendarWeeks, weeklyKmSeries } from "@/features/plan/planView";
+import { CatchupCard } from "@/features/plan/CatchupCard";
 import { ChangePlanCard } from "@/features/plan/ChangePlanCard";
 import { FollowPlanCard } from "@/features/plan/FollowPlanCard";
 import { PlanHistory } from "@/features/plan/PlanHistory";
@@ -95,6 +96,8 @@ export function PlanPage() {
       )}
 
       <PlanRoadCard weeks={weeklyKm} />
+
+      <CatchupCard />
 
       <FollowPlanCard />
 
