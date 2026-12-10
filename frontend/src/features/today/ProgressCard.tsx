@@ -23,7 +23,9 @@ export function ProgressCard({
   if (weeklyKm.length === 0) return null;
   return (
     <figure className="bg-card shadow-card flex min-h-0 flex-1 flex-col gap-1 rounded-2xl border px-6 py-3">
-      <figcaption className="text-base font-semibold">Weekly {distanceUnit()}, against the plan</figcaption>
+      <figcaption className="text-base font-semibold">
+        Weekly {distanceUnit()}, against the plan
+      </figcaption>
       <div ref={ref} className="min-h-[6.25rem] flex-1">
         <EChart option={option} height={height} />
       </div>

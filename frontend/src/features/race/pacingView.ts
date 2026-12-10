@@ -51,7 +51,10 @@ export function pacingRows(plan: RacePacing): PacingRow[] {
     if (mark !== undefined) notes.push(mark);
     if (last) notes.push("Finish");
     return {
-      km: last && split.distance_m < plan.split_m ? formatDecimal(distanceValue(split.end_m), 1) : String(split.km),
+      km:
+        last && split.distance_m < plan.split_m
+          ? formatDecimal(distanceValue(split.end_m), 1)
+          : String(split.km),
       split: formatDuration(split.split_s),
       total: formatDuration(split.cum_s),
       pace: formatPaceBare(split.pace_s_per_km),

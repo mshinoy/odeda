@@ -8,6 +8,7 @@ import {
   formatHeartRate,
   formatHours,
   formatInteger,
+  formatKm,
   formatPace,
 } from "@/lib/format";
 
@@ -44,7 +45,7 @@ export function toTotalCards(
     {
       label: "Distance",
       value: formatDistance(totals.distance_m),
-      note: totals.span_years ? `${formatDecimal(totals.distance_km_per_week)} km a week` : null,
+      note: totals.span_years ? `${formatKm(totals.distance_km_per_week)} a week` : null,
     },
     {
       label: "Moving time",

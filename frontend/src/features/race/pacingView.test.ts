@@ -127,7 +127,14 @@ describe("pacing on imperial", () => {
         split_m: mile,
         splits: [
           { km: 1, distance_m: mile, split_s: 483, cum_s: 483, pace_s_per_km: 300.1, end_m: mile },
-          { km: 14, distance_m: 175.7, split_s: 53, cum_s: 25000, pace_s_per_km: 300, end_m: 21097.5 },
+          {
+            km: 14,
+            distance_m: 175.7,
+            split_s: 53,
+            cum_s: 25000,
+            pace_s_per_km: 300,
+            end_m: 21097.5,
+          },
         ],
       };
       const rows = pacingRows(mileplan);

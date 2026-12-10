@@ -136,7 +136,9 @@ describe("splitMeasure", () => {
     expect(splitMeasure("walk").tickWithUnit(600)).toBe("10:00 /km");
     expect(splitMeasure("swim").tickWithUnit(110)).toBe("1:50 /100m");
     expect(splitMeasure("ride").tickWithUnit(30)).toBe("30 km/h");
-    expect(splitMeasure("ride").value({ km: 1, distanceM: 1000, seconds: 120, avgHr: null })).toBe(30);
+    expect(splitMeasure("ride").value({ km: 1, distanceM: 1000, seconds: 120, avgHr: null })).toBe(
+      30,
+    );
   });
 });
 
@@ -148,7 +150,9 @@ describe("splitTooltip", () => {
   });
 
   it("leaves HR out when missing, and is sport-aware", () => {
-    expect(splitTooltip({ km: 7, distanceM: 1000, seconds: 120, avgHr: null }, "ride")).toBe("Km 7 · 30.0 km/h");
+    expect(splitTooltip({ km: 7, distanceM: 1000, seconds: 120, avgHr: null }, "ride")).toBe(
+      "Km 7 · 30.0 km/h",
+    );
   });
 });
 

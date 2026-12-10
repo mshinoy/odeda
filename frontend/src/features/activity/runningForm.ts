@@ -92,7 +92,9 @@ export interface PowerZoneShare {
 }
 
 /** Time in Garmin's power zones as shares of the run, or null when not recorded. */
-export function powerZoneShares(zones: readonly (number | null)[] | null | undefined): PowerZoneShare[] | null {
+export function powerZoneShares(
+  zones: readonly (number | null)[] | null | undefined,
+): PowerZoneShare[] | null {
   if (!zones) return null;
   const secs = zones.map((z) => (has(z) && z > 0 ? z : 0));
   const total = secs.reduce((a, b) => a + b, 0);
@@ -142,9 +144,7 @@ export function fadeLines(fade: readonly FormFadeItem[] | null | undefined): Fad
       key: f.measure,
       label: f.label,
       value: `${f.firstHalf.toFixed(d)} → ${f.secondHalf.toFixed(d)} ${f.unit}`,
-      change: steady
-        ? "steady"
-        : `${rose ? "+" : "−"}${Math.abs(Math.round(change ?? 0))} %`,
+      change: steady ? "steady" : `${rose ? "+" : "−"}${Math.abs(Math.round(change ?? 0))} %`,
       tone: steady ? "steady" : worse ? "worse" : "better",
     };
   });

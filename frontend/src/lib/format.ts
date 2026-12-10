@@ -149,7 +149,9 @@ function formatMiles(metres: number): string {
   if (Math.abs(miles) < 0.05) return `${integer.format(metres / METRES_PER_FOOT)} ft`;
   if (Math.abs(miles) < 1) return `${fixedDigits(2).format(roundTo(miles, 2))} mi`;
   const rounded = roundTo(miles, 1);
-  return Math.abs(rounded) >= 100 ? `${integer.format(rounded)} mi` : `${oneDecimal.format(rounded)} mi`;
+  return Math.abs(rounded) >= 100
+    ? `${integer.format(rounded)} mi`
+    : `${oneDecimal.format(rounded)} mi`;
 }
 
 /** A distance the API gives in kilometres, always in the big unit: "12.3 km", "7.6 mi". */
@@ -295,6 +297,19 @@ export function formatSportSpeed(mps: MaybeNumber, kind: ActivityKind): string {
 }
 
 // ---------------------------------------------------------------- body, terrain, ratios
+
+/**
+ * A temperature band given by its Celsius edges: "under 20 °C", "20 to 26 °C", "32 °C and
+ * over", or the same in °F.
+ */
+export function formatTemperatureBand(lo: MaybeNumber, hi: MaybeNumber): string {
+  const unit = temperatureUnit();
+  const edge = (celsius: number) => String(Math.round(temperatureValue(celsius)));
+  if (!isNumber(lo) && isNumber(hi)) return `under ${edge(hi)} ${unit}`;
+  if (isNumber(lo) && !isNumber(hi)) return `${edge(lo)} ${unit} and over`;
+  if (isNumber(lo) && isNumber(hi)) return `${edge(lo)} to ${edge(hi)} ${unit}`;
+  return MISSING;
+}
 
 /** Stride length given in centimetres: "1.12 m", or "3.7 ft" on imperial. */
 export function formatStride(cm: MaybeNumber): string {

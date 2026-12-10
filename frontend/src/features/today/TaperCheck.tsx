@@ -28,9 +28,7 @@ export function TaperCheck({ taper }: { taper: Taper }) {
           </li>
         ))}
       </ul>
-      <p>
-        The biggest week is {formatKm(taper.peak_km, 0)}. Race week leaves out the race itself.
-      </p>
+      <p>The biggest week is {formatKm(taper.peak_km, 0)}. Race week leaves out the race itself.</p>
       <p>
         <span className="text-foreground font-medium">Race morning, as planned: </span>
         {taper.verdict.text}

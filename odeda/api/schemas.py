@@ -3387,6 +3387,11 @@ class WeatherDriver(_Model):
 
 class WeatherBand(_Model):
     label: str
+    """The band in Celsius. The page words it again from `lo_c` and `hi_c`, in the unit it shows."""
+    lo_c: float | None = None
+    """Inclusive low edge, null for "under"."""
+    hi_c: float | None = None
+    """Exclusive high edge, null for "and over"."""
     n: int
     median_pace_s_per_km: float | None
     median_hr: float | None

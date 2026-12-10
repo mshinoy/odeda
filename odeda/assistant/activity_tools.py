@@ -15,6 +15,8 @@ import statistics
 from datetime import date, timedelta
 from typing import Any, Mapping
 
+from .. import basics as basics_mod
+from .. import units as units_mod
 from ..analytics import detail as detail_mod
 from ..analytics import devices as devices_mod
 from ..analytics import runwalk as runwalk_mod
@@ -82,19 +84,23 @@ def _samples(store, activity_id: str) -> list[dict[str, Any]]:
     )
 
 
-def _halves(splits: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """First half against second half by moving time, to say whether it was paced evenly."""
+def _halves(splits: list[dict[str, Any]], split_m: float = 1000.0, word: str = "km") -> dict[str, Any] | None:
+    """First half against second half by moving time, to say whether it was paced evenly.
+    `split_m` is how long a split is, so the paces stay seconds per kilometre either way;
+    `word` names the split ("km", or "mile" when they are a mile long)."""
     full = [s for s in splits if s["seconds"] and s["seconds"] > 0]
     if len(full) < 4:
         return None
     mid = len(full) // 2
     first, second = full[:mid], full[len(full) - mid:]
-    a, b = statistics.fmean(s["seconds"] for s in first), statistics.fmean(s["seconds"] for s in second)
+    per_km = 1000.0 / split_m
+    a = statistics.fmean(s["seconds"] for s in first) * per_km
+    b = statistics.fmean(s["seconds"] for s in second) * per_km
     return {
         "first_half_pace_s_per_km": _round(a), "second_half_pace_s_per_km": _round(b),
         "second_half_slower_by_s_per_km": _round(b - a),
-        "fastest_km": min(full, key=lambda s: s["seconds"])["km"],
-        "slowest_km": max(full, key=lambda s: s["seconds"])["km"],
+        f"fastest_{word}": min(full, key=lambda s: s["seconds"])["km"],
+        f"slowest_{word}": max(full, key=lambda s: s["seconds"])["km"],
     }
 
 
@@ -146,8 +152,14 @@ def activity_detail(store, args: Mapping[str, Any]) -> dict[str, Any]:
     )
     total_z = sum(float(z["seconds"]) for z in zones)
     samples = _samples(store, aid)
-    splits = detail_mod.km_splits(samples)
+    # A mile long for someone who reads miles; the split number is then named "mile".
+    imperial = units_mod.is_imperial(basics_mod.current_units(store))
+    split_m = units_mod.METRES_PER_MILE if imperial else 1000.0
+    splits = detail_mod.km_splits(samples, split_m)
     capped, cut = _capped(splits)
+    if imperial:
+        capped = [{"mile": s["km"], **{k: v for k, v in s.items() if k not in ("km", "pace")}}
+                  for s in capped]
     ef = perf.efficiency_factor(float(r["distance_m"] or 0), float(r["moving_time_s"] or 0), float(r["avg_hr"] or 0)) if samples else None
     dec = perf.aerobic_decoupling(
         [float(s["elapsed_s"]) for s in samples], [float(s["distance_m"] or 0) for s in samples],
@@ -181,7 +193,8 @@ def activity_detail(store, args: Mapping[str, Any]) -> dict[str, Any]:
              "share_pct": _round(100.0 * float(z["seconds"]) / total_z, 0) if total_z else None}
             for z in zones
         ],
-        "km_splits": capped, "km_splits_truncated": cut, "pacing": _halves(splits),
+        ("mile_splits" if imperial else "km_splits"): capped, "km_splits_truncated": cut,
+        "pacing": _halves(splits, split_m, "mile" if imperial else "km"),
         "efficiency_factor": None if ef is None else round(ef, 3),
         "aerobic_decoupling_pct": None if dec is None else round(dec, 2),
         "best_efforts_inside": [

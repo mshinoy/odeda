@@ -113,7 +113,10 @@ export function FollowPlanCard() {
       question="Follow Hal Higdon's, or any plan, with your own week fitted around it."
     >
       {plans.map((plan) => (
-        <div key={plan.id} className="bg-muted/50 flex flex-col gap-2 rounded-xl border p-4 text-sm">
+        <div
+          key={plan.id}
+          className="bg-muted/50 flex flex-col gap-2 rounded-xl border p-4 text-sm"
+        >
           <span className="font-medium">
             {plan.name} · week {plan.week} of {plan.weeks}
           </span>
@@ -180,8 +183,8 @@ export function FollowPlanCard() {
             </Button>
           )}
           <span className="text-muted-foreground text-xs">
-            A table (a row per week), or a file with a row per session: <code>week,day,session</code>{" "}
-            or dated rows from a training site.
+            A table (a row per week), or a file with a row per session:{" "}
+            <code>week,day,session</code> or dated rows from a training site.
           </span>
         </div>
         {grid === null ? (

@@ -13,6 +13,7 @@ import {
   formatSpeed,
   formatSportSpeed,
   formatTemperature,
+  formatTemperatureBand,
   MISSING,
   paceValue,
   setUnitSystem,
@@ -100,6 +101,23 @@ describe("imperial", () => {
       formatElevation(null),
     ]) {
       expect(out).toBe(MISSING);
+    }
+  });
+});
+
+describe("temperature bands", () => {
+  it("words the same band in either unit", () => {
+    expect(formatTemperatureBand(null, 20)).toBe("under 20 °C");
+    expect(formatTemperatureBand(20, 26)).toBe("20 to 26 °C");
+    expect(formatTemperatureBand(32, null)).toBe("32 °C and over");
+    setUnitSystem("imperial");
+    try {
+      // 20 °C is 68 °F, 26 °C is 78.8 (79), 32 °C is 89.6 (90).
+      expect(formatTemperatureBand(null, 20)).toBe("under 68 °F");
+      expect(formatTemperatureBand(20, 26)).toBe("68 to 79 °F");
+      expect(formatTemperatureBand(32, null)).toBe("90 °F and over");
+    } finally {
+      setUnitSystem("metric");
     }
   });
 });

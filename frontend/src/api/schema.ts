@@ -8321,8 +8321,21 @@ export interface components {
         };
         /** WeatherBand */
         WeatherBand: {
-            /** Label */
+            /**
+             * Label
+             * @description The band in Celsius. The page words it again from `lo_c` and `hi_c`, in the unit it shows.
+             */
             label: string;
+            /**
+             * Lo C
+             * @description Inclusive low edge, null for "under".
+             */
+            lo_c?: number | null;
+            /**
+             * Hi C
+             * @description Exclusive high edge, null for "and over".
+             */
+            hi_c?: number | null;
             /** N */
             n: number;
             /** Median Pace S Per Km */

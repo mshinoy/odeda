@@ -20,6 +20,8 @@ import sqlite3
 from datetime import date, timedelta
 from typing import Any, Mapping
 
+from .. import basics as basics_mod
+from .. import units as units_mod
 from ..analytics import load as load_mod
 from ..analytics import performance as perf
 from ..analytics import plan as plan_mod
@@ -430,7 +432,11 @@ def call(store, name: str, args: Mapping[str, Any] | None = None) -> dict[str, A
         return {"tool": name, "error": f"no such tool; the tools are {', '.join(TOOLS)}"}
     try:
         _check(tool.parameters, args)
-        return {"tool": name, "args": args, "result": tool.run(store, args)}
+        result = tool.run(store, args)
+        # run_query hands back the database's own columns; the model is told to convert those.
+        if name != "run_query":
+            result = units_mod.localize(result, basics_mod.current_units(store))
+        return {"tool": name, "args": args, "result": result}
     except (ValueError, KeyError, TypeError) as exc:
         return {"tool": name, "args": args, "error": str(exc)}
     except sqlite3.Error as exc:  # a read-only database refusing a write, or a busy file

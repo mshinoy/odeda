@@ -1,6 +1,13 @@
 import type { WeatherEffect } from "@/api/queries/useWeatherEffect";
 import { heatAnswer } from "@/features/trends/heatView";
-import { formatDecimal, formatInteger, formatKm, formatPace, MISSING } from "@/lib/format";
+import {
+  formatDecimal,
+  formatInteger,
+  formatKm,
+  formatPace,
+  formatTemperatureBand,
+  MISSING,
+} from "@/lib/format";
 
 /**
  * Heat and your pace: the answer in a sentence, the plain medians by temperature band under
@@ -29,7 +36,7 @@ export function HeatPanel({ effect }: { effect: WeatherEffect }) {
         <tbody>
           {effect.bands.map((band) => (
             <tr key={band.label} className="border-t">
-              <td className="py-1.5">{band.label}</td>
+              <td className="py-1.5">{formatTemperatureBand(band.lo_c, band.hi_c)}</td>
               <td className="py-1.5 text-right tabular-nums">{formatInteger(band.n)}</td>
               <td className="py-1.5 text-right tabular-nums">
                 {band.median_pace_s_per_km === null
@@ -45,8 +52,8 @@ export function HeatPanel({ effect }: { effect: WeatherEffect }) {
       </table>
 
       <p className="text-muted-foreground text-xs">
-        From {formatInteger(effect.runs_used)} runs of {formatKm(3, 0)} or more with the weather looked up.{" "}
-        {effect.caveats.join(" ")}
+        From {formatInteger(effect.runs_used)} runs of {formatKm(3, 0)} or more with the weather
+        looked up. {effect.caveats.join(" ")}
       </p>
     </div>
   );

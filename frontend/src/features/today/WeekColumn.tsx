@@ -56,7 +56,8 @@ export function WeekColumn({ plan, thisWeek, lastWeek, notes = [] }: WeekColumnP
             {previous && (
               <span className="text-ink-secondary text-xs">
                 {previous.sessions_done} of {previous.sessions_prescribed} ·{" "}
-                {formatKmBare(previous.actual_km)} of {formatKmBare(previous.planned_km)} {distanceUnit()}
+                {formatKmBare(previous.actual_km)} of {formatKmBare(previous.planned_km)}{" "}
+                {distanceUnit()}
               </span>
             )}
           </div>

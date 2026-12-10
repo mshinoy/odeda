@@ -173,7 +173,10 @@ export function RacePage() {
                 title="How this is worked out"
                 trigger={{ kind: "link", label: "How this is worked out" }}
               >
-                <p>The splits add up to your target exactly, over the official {formatKm(plan.race.distance_m, 1)}.</p>
+                <p>
+                  The splits add up to your target exactly, over the official{" "}
+                  {formatKm(plan.race.distance_m, 1)}.
+                </p>
                 <p>
                   The first {unitWord} is about 2% slower: the crowd, and legs that have not warmed
                   up. The rest is even. Choose Negative for a second half about 1% faster than the

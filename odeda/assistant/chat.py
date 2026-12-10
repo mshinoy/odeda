@@ -11,6 +11,8 @@ import json
 from datetime import date
 from typing import Any, Sequence
 
+from .. import basics as basics_mod
+from .. import units as units_mod
 from . import tools
 from .llm import Adapter, LLMError
 
@@ -72,6 +74,8 @@ def run(store, adapter: Adapter, history: Sequence[Any], today: date | None = No
     """Answer the last message. Returns the answer and the tools that were called."""
     messages = clean_history(history)
     system = SYSTEM.format(today=(today or date.today()).isoformat())
+    # Metric adds nothing: the tools already speak kilometres.
+    system += units_mod.prompt_note(basics_mod.current_units(store))
     specs = tools.specs()
     used: list[dict[str, Any]] = []
     for _ in range(MAX_STEPS):

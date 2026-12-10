@@ -57,9 +57,7 @@ export function targetText(step: PlanStep): string | null {
   if (type === "SPEED" && r) {
     // The faster bound is the higher speed; a zero low bound means "no slower limit".
     const fast = formatPaceBare(1000 / r.high);
-    return r.low > 0
-      ? `${fast}–${formatPace(1000 / r.low)}`
-      : `faster than ${fast} ${paceUnit()}`;
+    return r.low > 0 ? `${fast}–${formatPace(1000 / r.low)}` : `faster than ${fast} ${paceUnit()}`;
   }
   if (type === "CADENCE" && r) return `${Math.round(r.low)}–${Math.round(r.high)} spm`;
   if (type === "HEART_RATE") {
@@ -147,7 +145,10 @@ function verdictFor(
     // Said as pace: how many seconds per km off the nearer end of the range.
     const edge = side === "low" ? r.low : r.high;
     const off = Math.abs(1000 / avg - 1000 / edge);
-    return { side, verdict: `${formatPaceBare(off)} ${paceUnit()} ${side === "low" ? "slow" : "fast"}` };
+    return {
+      side,
+      verdict: `${formatPaceBare(off)} ${paceUnit()} ${side === "low" ? "slow" : "fast"}`,
+    };
   }
   const off = Math.round(side === "low" ? r.low - avg : avg - r.high);
   const unit = type === "CADENCE" ? "spm" : "bpm";
