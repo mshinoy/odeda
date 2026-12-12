@@ -64,7 +64,8 @@ More detail on each: [what it does](docs/features.md).
 
 ## Quickstart
 
-You need [Docker](https://docs.docker.com/get-docker/) and a Garmin Connect account.
+You need [Docker](https://docs.docker.com/get-docker/) and either a Garmin Connect account or
+Garmin's own data export (no sign-in at all).
 
 ```bash
 git clone https://github.com/mshinoy/odeda.git
@@ -79,9 +80,12 @@ Open <http://127.0.0.1:8000>. A new install opens on a short checklist; every st
 
 1. **Check the basics:** your time zone and heart-rate limits, and a password if `.env` has
    none. Every load number is worked out from the heart rates.
-2. **Sign in to Garmin.** Your password is used once to get a token and is never stored.
-   If Garmin refuses the login there is a browser sign-in that always works, see
-   [signing in to Garmin](docs/connecting-garmin.md#signing-in-to-garmin).
+2. **Bring your data in.** Either **sign in to Garmin** (your password is used once to get a
+   token and is never stored; if Garmin refuses the login there is a browser sign-in that always
+   works, see [signing in to Garmin](docs/connecting-garmin.md#signing-in-to-garmin)), or
+   **upload Garmin's own data export** (Garmin Connect, Account, Data Management, Export Your
+   Data; the ZIP arrives by email in a few days). The upload needs no login and no unpacking, and
+   you can sign in later to stay current.
 3. **Start the sync.** It shows how many requests and how long it will take before you
    commit. It pulls everything back to the start of your account, is safe to stop, and
    resumes where it stopped.
