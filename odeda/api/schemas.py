@@ -129,7 +129,7 @@ class BestEffort(_Model):
 
 class KmSplit(_Model):
     km: int
-    """1-based kilometre number."""
+    """1-based number of the split: a kilometre, or a mile when `split_m` says so."""
     seconds: float
     avg_hr: float | None
 
@@ -336,6 +336,9 @@ class ActivityDetail(_Model):
     """Metres per minute per bpm, from the activity averages; null when the
     activity has no samples, no moving time or no average HR."""
     km_splits: list[KmSplit]
+    """The splits, each `split_m` long. The name is older than the mile option."""
+    split_m: float = 1000.0
+    """How long a split is, in metres: 1000, or 1609.344 when a mile was asked for."""
     laps: list[Lap]
     """The watch's laps in order; empty when none were fetched."""
     workout_steps: list[WorkoutStep]
@@ -2024,6 +2027,8 @@ class RacePacing(_Model):
     """The finish range's fast, likely and slow ends, as targets to choose from."""
     course: PacingCourse
     splits: list[PacingSplit]
+    split_m: float = 1000.0
+    """How long a split is, in metres: 1000, or 1609.344 when a mile was asked for."""
 
 
 class RaceForecast(_Model):
@@ -2856,6 +2861,8 @@ class Basics(_Model):
     timezone_default: str
     hr_rest: int
     hr_max: int
+    units: Literal["metric", "imperial"] = "metric"
+    """How distance, pace, speed, climb and temperature are shown. Stored values do not change."""
     hr_rest_default: int
     hr_max_default: int
     saved: bool
@@ -2871,6 +2878,14 @@ class BasicsRequest(_Model):
     timezone: str
     hr_rest: int
     hr_max: int
+
+
+class UnitsRequest(_Model):
+    units: Literal["metric", "imperial"]
+
+
+class UnitsSaved(_Model):
+    units: Literal["metric", "imperial"]
 
 
 class PasswordChangeRequest(_Model):
@@ -3372,6 +3387,11 @@ class WeatherDriver(_Model):
 
 class WeatherBand(_Model):
     label: str
+    """The band in Celsius. The page words it again from `lo_c` and `hi_c`, in the unit it shows."""
+    lo_c: float | None = None
+    """Inclusive low edge, null for "under"."""
+    hi_c: float | None = None
+    """Exclusive high edge, null for "and over"."""
     n: int
     median_pace_s_per_km: float | None
     median_hr: float | None

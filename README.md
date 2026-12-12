@@ -52,7 +52,7 @@ More detail on each: [what it does](docs/features.md).
 
 ![Map: the Lusail promenade long run coloured by pace, with the list of routes](docs/img/map.png)
 
-**An activity**: answers first, then the map, the kilometres and the charts.
+**An activity**: answers first, then the map, the kilometres (or miles) and the charts.
 
 ![A long run: against the plan, on this route, and the effort](docs/img/activity.png)
 

@@ -20,6 +20,8 @@ import math
 from datetime import date, datetime
 from typing import Any
 
+from .. import basics as basics_mod
+from .. import units as units_mod
 from ..db.store import Store
 from . import performance as perf
 
@@ -462,6 +464,7 @@ def streaks(store: Store, **f: Any) -> dict[str, Any]:
 def records(store: Store, **f: Any) -> dict[str, Any]:
     """The records wall: best efforts at each distance, plus the extremes."""
     clause, params = _filters(**f)
+    units = basics_mod.current_units(store)
 
     # Best efforts are labelled "5 k" and priced in min/km, so with no explicit sport
     # filter they have to be restricted to the foot-borne sports; otherwise the wall
@@ -496,7 +499,7 @@ def records(store: Store, **f: Any) -> dict[str, Any]:
                 "label": perf.DISTANCE_LABELS.get(dist, f"{dist / 1000:.1f} km"),
                 "seconds": round(secs, 1),
                 "time": perf.hms(secs),
-                "pace": perf.pace_str(secs / (dist / 1000.0)),
+                "pace": perf.pace_str(secs / (dist / 1000.0), units),
                 "day": r["day"],
                 "activity_id": r["activity_id"],
                 "activity_name": r["activity_name"],
@@ -527,7 +530,7 @@ def records(store: Store, **f: Any) -> dict[str, Any]:
                 "key": key,
                 "label": label,
                 "raw": round(value, 3),
-                "display": _format_extreme(value, fmt),
+                "display": _format_extreme(value, fmt, units),
                 "day": r["day"],
                 "activity_id": r["activity_id"],
                 "activity_name": r["activity_name"],
@@ -538,16 +541,17 @@ def records(store: Store, **f: Any) -> dict[str, Any]:
     return {"best_efforts": best_efforts, "extremes": extremes}
 
 
-def _format_extreme(value: float, fmt: str) -> str:
+def _format_extreme(value: float, fmt: str, units: str | None = None) -> str:
     if fmt == "km":
-        return f"{value / 1000.0:.2f} km"
+        return f"{units_mod.metres_to_unit(value, units):.2f} {units_mod.distance_unit(units)}"
     if fmt == "time":
         return perf.hms(value)
     if fmt == "m":
-        return f"{value:.0f} m"
+        shown = units_mod.metres_height_to_unit(value, units)
+        return f"{shown:.0f} {units_mod.elevation_unit(units)}"
     if fmt == "pace":
-        # pace_str already carries the "/km" suffix.
-        return perf.pace_str(1000.0 / value) if value > 0 else "—"
+        # pace_str already carries the "/km" or "/mi" suffix.
+        return perf.pace_str(1000.0 / value, units) if value > 0 else "—"
     if fmt == "bpm":
         return f"{value:.0f} bpm"
     return f"{value:.1f}"

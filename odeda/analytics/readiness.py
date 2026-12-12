@@ -10,7 +10,9 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Mapping, Sequence
 
+from .. import basics as basics_mod
 from .. import config
+from .. import units as units_mod
 from . import load as load_mod
 from . import performance as perf
 from . import plan as plan_mod
@@ -384,17 +386,20 @@ def compute_race(store, today: date | None = None) -> dict[str, object]:
     if load.get("ramp_flag"):
         note("warning", f"Ramp rate {load.get('ramp_pct')}%/wk is above the 10% flag — back off.")
     if avg_km and km_target:
+        units = basics_mod.current_units(store)
+        unit = units_mod.distance_unit(units)
+        shown_avg, shown_target = units_mod.km_to_unit(avg_km, units), units_mod.km_to_unit(km_target, units)
         if avg_km < km_target * 0.6:
             note(
                 "warning",
-                f"28-day average {avg_km:.0f} km/wk against the plan's "
-                f"{km_target:.0f} km peak week — a long way short.",
+                f"28-day average {shown_avg:.0f} {unit}/wk against the plan's "
+                f"{shown_target:.0f} {unit} peak week — a long way short.",
             )
         elif avg_km < km_target * 0.9:
             note(
                 "good",
-                f"28-day average {avg_km:.0f} km/wk, building toward the plan's "
-                f"{km_target:.0f} km peak week.",
+                f"28-day average {shown_avg:.0f} {unit}/wk, building toward the plan's "
+                f"{shown_target:.0f} {unit} peak week.",
             )
 
     return {

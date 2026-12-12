@@ -350,3 +350,48 @@ class TestHigdonIsTheBase:
         note = P.parse_week_note(WEEK_7)
         pres, _ = P.resolve("W12: Run 3.2 km", "", TUESDAY, note)
         assert pres.min_m == 3200
+
+
+class TestMiles:
+    """A plan written in miles. 1 mile = 1609.344 m, so 7 mi is 11265.4 m (7 x 1609.344 =
+    11265.408), 3.5-4 mi is 5632.7 to 6437.4 m, and 13.1 mi is 21082.4 m. Values worked out
+    by hand, not read back from the code."""
+
+    @pytest.mark.parametrize(
+        "text, lo, hi",
+        [
+            ("7 mi", 11265.4, 11265.4),
+            ("7 miles", 11265.4, 11265.4),
+            ("7 Miles easy", 11265.4, 11265.4),
+            ("3.5-4 mi", 5632.7, 6437.4),
+            ("13.1 mi", 21082.4, 21082.4),
+            ("6.4km", 6400.0, 6400.0),
+            ("1500 m", 1500.0, 1500.0),
+        ],
+    )
+    def test_a_distance_in_miles_or_kilometres_is_metres(self, text, lo, hi):
+        assert P.find_distance(text) == (lo, hi)
+
+    def test_minutes_are_not_miles(self):
+        assert P.find_distance("Easy 45 min") == (None, None)
+        assert P.find_distance("Run 45 minutes") == (None, None)
+
+    def test_a_bare_number_is_still_nothing(self):
+        assert P.find_distance("8-10 per leg") == (None, None)
+        assert P.find_distance("2x10-12 step-ups") == (None, None)
+
+    def test_a_title_in_miles_is_a_prescription(self):
+        rx = P.parse_event("Easy run 5 mi")
+        assert rx.sport == P.SPORT_RUN and rx.min_m == 8046.7
+
+    def test_the_week_note_reads_a_target_in_miles(self):
+        note = "WEEK 3 of 12 || FRI - long run: target 10 mi (Higdon prescribes 6 mi) ||"
+        assert P.parse_week_note(note)[4].min_m == 16093.4
+
+    def test_the_named_plans_number_may_be_in_miles_too(self):
+        assert P.find_plan_distance("Higdon says 6 mi; club does 8-10 km") == 9656.1
+        # With no unit it is kilometres, as it always was.
+        assert P.find_plan_distance("Higdon says 7.2 easy") == 7200.0
+
+    def test_a_hint_in_miles(self):
+        assert P.parse_hints("GA: fri sport=run dist=18mi kind=long")[4].min_m == 28968.2

@@ -1,6 +1,12 @@
 // What Today says about a long run that was missed or cut short, in one testable place.
 import type { RaceForecast } from "@/api/queries/usePlan";
-import { formatDate, formatDecimal, formatShortSeconds, formatWeekday } from "@/lib/format";
+import {
+  formatDate,
+  formatKm,
+  formatKmBare,
+  formatShortSeconds,
+  formatWeekday,
+} from "@/lib/format";
 
 export type LongRun = NonNullable<RaceForecast["long_run"]>;
 
@@ -30,10 +36,10 @@ export function longRunNote(run: LongRun): LongRunNote {
       : `The long run on ${day} was short`;
 
   const planned = missed
-    ? `${formatDecimal(run.planned_km)} km planned`
-    : `${formatDecimal(run.done_km)} of ${formatDecimal(run.planned_km)} km`;
+    ? `${formatKm(run.planned_km)} planned`
+    : `${formatKmBare(run.done_km)} of ${formatKm(run.planned_km)}`;
   const what = rode
-    ? `${planned}; the ${formatDecimal(run.ride_km ?? 0)} km ride counts for about ${formatDecimal(run.ride_credit_km ?? 0)} km of running`
+    ? `${planned}; the ${formatKm(run.ride_km ?? 0)} ride counts for about ${formatKm(run.ride_credit_km ?? 0)} of running`
     : planned;
   const cost =
     run.cost_seconds === null
@@ -42,7 +48,7 @@ export function longRunNote(run: LongRun): LongRunNote {
   const next =
     run.next_day === null || run.next_km === null
       ? ""
-      : ` Next: ${formatWeekday(run.next_day)} ${formatDate(run.next_day)}, ${formatDecimal(run.next_km)} km.`;
+      : ` Next: ${formatWeekday(run.next_day)} ${formatDate(run.next_day)}, ${formatKm(run.next_km)}.`;
 
   return {
     heading,

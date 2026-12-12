@@ -175,6 +175,9 @@ def bands(runs: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
         out.append(
             {
                 "label": band_label(lo, hi),
+                # The edges in Celsius, so the page can word the band in the unit on screen.
+                "lo_c": lo,
+                "hi_c": hi,
                 "n": len(sel),
                 "median_pace_s_per_km": round(statistics.median(r["pace"] for r in sel), 1) if sel else None,
                 "median_hr": round(statistics.median(hrs), 1) if hrs else None,

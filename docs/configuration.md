@@ -37,6 +37,13 @@ settings in the root `.env`, where `docker-compose.yml` forwards them as build a
 | `VITE_MAP_STYLE_LIGHT` / `VITE_MAP_STYLE_DARK` | CARTO positron / dark-matter | MapLibre style URLs. |
 
 
+## Units
+
+Settings > Basics > Units chooses metric or imperial (kilometres, min/km, metres, °C; or
+miles, min/mile, feet, °F, mph). It is stored with the other basics and changes only how
+numbers are shown: everything is kept in metres, seconds and Celsius. Metric is the default.
+Via the API: `PUT /api/units` with `{"units": "imperial"}`.
+
 ## CLI
 
 ```

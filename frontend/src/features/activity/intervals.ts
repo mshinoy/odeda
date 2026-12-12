@@ -10,7 +10,7 @@ import {
   type StepJudgement,
   type StreamsLike,
 } from "@/features/activity/adherence";
-import { formatDistance, formatPaceClock } from "@/lib/format";
+import { formatDistance, formatMinSec, formatPace, formatPaceBare, paceUnit } from "@/lib/format";
 
 export type IntervalKind = "warmup" | "run" | "walk" | "cooldown" | "after";
 
@@ -121,8 +121,8 @@ function afterRow(after: readonly Lap[]): IntervalRow | null {
     kind: "after",
     label: "After the workout",
     durationS: c.durationS,
-    time: formatPaceClock(c.durationS),
-    pace: c.pace === null ? null : `${formatPaceClock(c.pace)} /km`,
+    time: formatMinSec(c.durationS),
+    pace: c.pace === null ? null : `${formatPace(c.pace)}`,
     avgHr: c.avgHr,
     maxHr: c.maxHr,
     hrIn: null,
@@ -140,7 +140,7 @@ function afterSentence(after: readonly Lap[]): string | null {
   if (c.durationS <= 0) return null;
   return c.distanceM > 0
     ? `Then ${formatDistance(c.distanceM)} more after the workout ended.`
-    : `Then ${formatPaceClock(c.durationS)} more after the workout ended.`;
+    : `Then ${formatMinSec(c.durationS)} more after the workout ended.`;
 }
 
 function stepsByIndex(plan: readonly PlanStep[]): Map<number, PlanStep> {
@@ -393,8 +393,8 @@ export function intervals(
       kind,
       label,
       durationS: lap.durationS,
-      time: formatPaceClock(lap.durationS),
-      pace: metres > 0 ? `${formatPaceClock(lap.durationS / (metres / 1000))} /km` : null,
+      time: formatMinSec(lap.durationS),
+      pace: metres > 0 ? `${formatPace(lap.durationS / (metres / 1000))}` : null,
       avgHr: lap.avgHr,
       maxHr: lap.maxHr,
       hrIn: start === null ? null : hrAt(streams.elapsedS, streams.hr, start),
@@ -420,7 +420,7 @@ export function intervals(
     plan.length > 0
       ? planShape(plan)
       : target.run !== null && target.walk !== null
-        ? `${formatPaceClock(target.run)} run / ${formatPaceClock(target.walk)} walk`
+        ? `${formatMinSec(target.run)} run / ${formatMinSec(target.walk)} walk`
         : null;
 
   const summary: string[] = [];
@@ -431,7 +431,7 @@ export function intervals(
       const held = runRows.filter((r) => r.onTime).length;
       const last = runRows[runRows.length - 1];
       const cutShort = last && !last.onTime && last.durationS < target.run;
-      const time = formatPaceClock(target.run);
+      const time = formatMinSec(target.run);
       let sentence =
         held === runRows.length
           ? `All ${held} run reps held ${time}.`
@@ -443,7 +443,7 @@ export function intervals(
     }
     if (target.walk !== null && walkRows.length > 0) {
       const held = walkRows.filter((r) => r.onTime).length;
-      const time = formatPaceClock(target.walk);
+      const time = formatMinSec(target.walk);
       summary.push(
         held === walkRows.length
           ? `Every walk held ${time}.`
@@ -556,9 +556,9 @@ export function blocks(
       kind,
       label,
       durationS: c.durationS,
-      time: formatPaceClock(c.durationS),
+      time: formatMinSec(c.durationS),
       distance: c.distanceM > 0 ? formatDistance(c.distanceM) : null,
-      pace: c.pace === null ? null : `${formatPaceClock(c.pace)} /km`,
+      pace: c.pace === null ? null : `${formatPace(c.pace)}`,
       paceS: c.pace,
       avgHr: c.avgHr,
       maxHr: c.maxHr,
@@ -611,7 +611,7 @@ export function blocks(
     summary.push(
       Math.abs(diff) < 3
         ? `${last.label} was run at the same pace as ${first.label.toLowerCase()}.`
-        : `${last.label} was ${formatPaceClock(Math.abs(diff))} /km ${diff < 0 ? "faster" : "slower"} than ${first.label.toLowerCase()}.`,
+        : `${last.label} was ${formatPaceBare(Math.abs(diff))} ${paceUnit()} ${diff < 0 ? "faster" : "slower"} than ${first.label.toLowerCase()}.`,
     );
   }
   const short = mainRows.filter((r) => r.plan?.heldPlan === false && r.plan.planned);

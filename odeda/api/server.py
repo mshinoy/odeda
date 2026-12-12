@@ -86,6 +86,7 @@ from ..ingest import export_zip as export_zip_mod
 from ..ingest import weather as weather_mod
 from ..seed import synthetic
 from .. import basics as basics_mod
+from ..units import METRES_PER_MILE
 from . import auth as auth_mod
 from . import gym as gym_mod
 from .cache import CacheWarmer, cached
@@ -128,6 +129,8 @@ from .schemas import (
     Basics,
     BasicsRequest,
     BasicsSaved,
+    UnitsRequest,
+    UnitsSaved,
     PasswordChangeRequest,
     PasswordChanged,
     SetupStatus,
@@ -884,9 +887,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def api_race_pacing(
         target_s: float | None = Query(None, ge=1800, le=36000),
         strategy: Literal["even", "negative"] = "even",
+        split: Literal["km", "mile"] = "km",
     ) -> dict[str, Any]:
         with store() as st:
-            return pacing_mod.compute_pacing(st, settings, target_s, strategy)
+            return pacing_mod.compute_pacing(
+                st, settings, target_s, strategy,
+                split_m=METRES_PER_MILE if split == "mile" else 1000.0,
+            )
 
     @app.get("/api/race/forecast", response_model=RaceForecast)
     def api_race_forecast() -> dict[str, Any]:
@@ -1277,12 +1284,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return {"polylines": preview_mod.polylines(st, ids)}
 
     @app.get("/api/activities/{activity_id}", response_model=ActivityDetail)
-    def api_activity(activity_id: str) -> dict[str, Any]:
-        """One activity with everything derived from it. The stream is `/streams`."""
+    def api_activity(
+        activity_id: str, split: Literal["km", "mile"] = Query("km")
+    ) -> dict[str, Any]:
+        """One activity with everything derived from it. The stream is `/streams`.
+
+        `split` chooses the length of the splits: a kilometre, or a mile for a page in
+        imperial units. Everything else is metres and seconds either way."""
         with store() as st:
             act = gym_mod.activity_row(st, activity_id)
             if act is None:
                 raise HTTPException(404, f"no activity {activity_id!r}")
+            # A pool swim is 1.6 km at most; a mile of it is the whole session.
+            swim = "swim" in str(act.get("activity_type") or "")
+            split_m = METRES_PER_MILE if split == "mile" and not swim else 1000.0
             zones = st.query(
                 "SELECT zone, seconds FROM activity_hr_zones WHERE activity_id = ? ORDER BY zone",
                 (activity_id,),
@@ -1345,7 +1360,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 ],
                 "decoupling_pct": None if dec is None else round(dec, 2),
                 "efficiency_factor": None if ef is None else round(ef, 3),
-                "km_splits": detail_mod.km_splits(sample_rows),
+                "km_splits": detail_mod.km_splits(sample_rows, split_m),
+                "split_m": split_m,
                 "laps": laps,
                 "workout_steps": plan_steps,
                 "gear": gear_mod.for_activity(st, activity_id),
@@ -2012,6 +2028,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 return basics_mod.save(
                     st, settings, payload.timezone, payload.hr_rest, payload.hr_max
                 )
+            except ValueError as exc:
+                raise HTTPException(400, str(exc)) from exc
+
+    @app.put("/api/units", response_model=UnitsSaved)
+    def api_units_save(payload: UnitsRequest = Body(...)) -> dict[str, Any]:
+        """Metric or imperial. Only the display changes, so nothing is recomputed."""
+        with store() as st:
+            try:
+                return {"units": basics_mod.save_units(st, payload.units)}
             except ValueError as exc:
                 raise HTTPException(400, str(exc)) from exc
 

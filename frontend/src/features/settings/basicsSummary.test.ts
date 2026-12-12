@@ -7,6 +7,7 @@ const saved = (recomputed: number): BasicsSaved => ({
   timezone_default: "Etc/UTC",
   hr_rest: 50,
   hr_max: 190,
+  units: "metric",
   hr_rest_default: 52,
   hr_max_default: 187,
   saved: true,

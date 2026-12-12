@@ -22,6 +22,12 @@ from .config import env_athlete
 KEY_TZ = "basics.timezone"
 KEY_REST = "basics.hr_rest"
 KEY_MAX = "basics.hr_max"
+KEY_UNITS = "basics.units"
+
+#: How distance, pace, speed, climb and temperature are shown. Storage is always metres,
+#: seconds and Celsius; this only changes the words.
+UNIT_SYSTEMS = ("metric", "imperial")
+DEFAULT_UNITS = "metric"
 
 #: Plausible bounds. They stop a typo ("1870") from silently zeroing every load number;
 #: they are not medical limits.
@@ -51,6 +57,25 @@ def validate_timezone(name: str) -> str:
     except (ZoneInfoNotFoundError, ValueError, OSError) as exc:
         raise ValueError(f"unknown time zone: {name}") from exc
     return name
+
+
+def validate_units(name: str) -> str:
+    name = (name or "").strip().lower()
+    if name not in UNIT_SYSTEMS:
+        raise ValueError(f"units must be one of: {', '.join(UNIT_SYSTEMS)}")
+    return name
+
+
+def current_units(store) -> str:
+    """The unit system in force. An unreadable saved value falls back to metric."""
+    saved = (store.get_setting(KEY_UNITS) or "").strip().lower()
+    return saved if saved in UNIT_SYSTEMS else DEFAULT_UNITS
+
+
+def save_units(store, units: str) -> str:
+    units = validate_units(units)
+    store.set_setting(KEY_UNITS, units)
+    return units
 
 
 def validate_heart_rate(rest: int, maximum: int) -> tuple[int, int]:
@@ -99,6 +124,7 @@ def read(store, settings) -> dict[str, Any]:
         "timezone_default": default_timezone(),
         "hr_rest": settings.hr_rest,
         "hr_max": settings.hr_max,
+        "units": current_units(store),
         # The environment's values, for "back to the defaults"; `settings.hr_*` may
         # already be overridden.
         "hr_rest_default": env_athlete()[0],

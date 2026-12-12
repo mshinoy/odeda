@@ -189,9 +189,12 @@ def aerobic_decoupling(
     return (first - second) / first * 100.0
 
 
-def pace_str(seconds_per_km: float) -> str:
-    m, s = divmod(int(round(seconds_per_km)), 60)
-    return f"{m}:{s:02d}/km"
+def pace_str(seconds_per_km: float, units: str | None = None) -> str:
+    """"5:00/km", or "8:03/mi" when `units` is imperial. Rounded to the second first, so
+    479.6 s is "8:00", never "7:60"."""
+    shown = seconds_per_km * 1609.344 / 1000.0 if units == "imperial" else seconds_per_km
+    m, s = divmod(int(round(shown)), 60)
+    return f"{m}:{s:02d}/{'mi' if units == 'imperial' else 'km'}"
 
 
 def hms(seconds: float) -> str:

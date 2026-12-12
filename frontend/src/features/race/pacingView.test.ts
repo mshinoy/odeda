@@ -1,3 +1,4 @@
+import { setUnitSystem } from "@/lib/format";
 import { describe, expect, it } from "vitest";
 import type { RacePacing } from "@/api/queries/usePlan";
 import { pacingRows, pacingText, parseTarget } from "@/features/race/pacingView";
@@ -28,6 +29,7 @@ function plan(over: Partial<RacePacing> = {}): RacePacing {
       distance_m: 21097.5,
     },
     target_s: 12553,
+    split_m: 1000,
     strategy: "even",
     presets: [],
     course: {
@@ -111,5 +113,35 @@ describe("pacingText", () => {
     expect(lines[0]).toBe("Doha Half, 2027-01-15, target 3:29:13");
     expect(lines).toHaveLength(24);
     expect(lines[2]).toContain("Start: hold back a little");
+  });
+});
+
+describe("pacing on imperial", () => {
+  it("is a row a mile, the last one 13.1, paced per mile", () => {
+    setUnitSystem("imperial");
+    try {
+      // A 13.1 mile race at 5:00/km: a mile is 8:03 and the last 0.1094 mi row is its own.
+      const mile = 1609.344;
+      const mileplan = {
+        ...plan(),
+        split_m: mile,
+        splits: [
+          { km: 1, distance_m: mile, split_s: 483, cum_s: 483, pace_s_per_km: 300.1, end_m: mile },
+          {
+            km: 14,
+            distance_m: 175.7,
+            split_s: 53,
+            cum_s: 25000,
+            pace_s_per_km: 300,
+            end_m: 21097.5,
+          },
+        ],
+      };
+      const rows = pacingRows(mileplan);
+      expect(rows[0]).toMatchObject({ km: "1", pace: "8:03" });
+      expect(rows[1]?.km).toBe("13.1");
+    } finally {
+      setUnitSystem("metric");
+    }
   });
 });

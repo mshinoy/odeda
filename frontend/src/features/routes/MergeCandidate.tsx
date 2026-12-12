@@ -79,5 +79,5 @@ export function MergeCandidate({
 }
 
 function describeGap(metres: number): string {
-  return metres < 1000 ? `${Math.round(metres)} m` : formatDistance(metres);
+  return formatDistance(metres);
 }

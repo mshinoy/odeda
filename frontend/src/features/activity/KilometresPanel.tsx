@@ -17,7 +17,7 @@ export function KilometresPanel({ data, className }: { data: Kilometres; classNa
     >
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-lg font-semibold">
-          {data.unit === "km" ? "Kilometres" : "Every 5 km"}
+          {data.every === 5 ? `Every 5 ${data.unit}` : data.unit === "mi" ? "Miles" : "Kilometres"}
         </h2>
         <span className="text-muted-foreground text-xs">longer bar is faster</span>
       </div>

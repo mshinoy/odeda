@@ -2,7 +2,16 @@
 // only place they become sentences, so the wording is tested and changed in one spot.
 import type { PlanSession, PlanSteer, SteerRisk } from "@/api/queries/usePlan";
 import { sessionLabel, VERDICT_DISPLAY } from "@/features/plan/planView";
-import { formatDate, formatDistance, formatPercent, formatWeekday } from "@/lib/format";
+import {
+  distanceUnit,
+  formatDate,
+  formatDistance,
+  formatPercent,
+  formatWeekday,
+} from "@/lib/format";
+
+/** "kilometres" or "miles", for a sentence about the plan's distance. */
+const distanceWord = () => (distanceUnit() === "mi" ? "miles" : "kilometres");
 
 const STANDING_TITLE: Record<string, string> = {
   ahead: "Ahead of the plan",
@@ -33,7 +42,7 @@ export function standingTone(standing: string): StandingTone {
 /** What the standing is measured on, in one sentence. */
 export function standingLine(steer: Pick<PlanSteer, "standing" | "km_done_pct">): string {
   if (steer.km_done_pct === null) return "The plan asked for no running over the last four weeks.";
-  return `You ran ${formatPercent(steer.km_done_pct)} of the plan's kilometres over the last four weeks.`;
+  return `You ran ${formatPercent(steer.km_done_pct)} of the plan's ${distanceWord()} over the last four weeks.`;
 }
 
 /** "61 days to go · 8.7 weeks", or null when no race is ahead. */
@@ -48,7 +57,7 @@ export function raceLine(race: PlanSteer["race"]): string | null {
 export function riskText(risk: SteerRisk): string {
   switch (risk.code) {
     case "volume_low":
-      return `Only ${formatPercent(risk.km_done_pct ?? null)} of the planned kilometres in four weeks, and fitness falls at that pace. Do this week's runs as written before adding anything.`;
+      return `Only ${formatPercent(risk.km_done_pct ?? null)} of the planned ${distanceWord()} in four weeks, and fitness falls at that pace. Do this week's runs as written before adding anything.`;
     case "long_run_cut": {
       const what = risk.verdict === "short" ? "was cut short" : "was missed";
       const when = risk.day ? `on ${formatWeekday(risk.day)} ${formatDate(risk.day)}` : "recently";

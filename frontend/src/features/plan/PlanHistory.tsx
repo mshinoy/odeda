@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { StatusDot } from "@/components/StatusDot";
 import type { CalendarDay, CalendarWeek } from "@/features/plan/planView";
 import { dayVerdict, VERDICT_DISPLAY } from "@/features/plan/planView";
-import { formatDate, formatDecimal, formatPercent } from "@/lib/format";
+import { distanceUnit, formatDate, formatKmBare, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const DOT_TONE: Record<string, string> = {
@@ -48,8 +48,8 @@ export function PlanHistory({ weeks, openWeek, onOpenWeek, renderDetail }: PlanH
                 ))}
               </span>
               <span className="text-muted-foreground hidden text-xs tabular-nums sm:block">
-                {formatDecimal(week.summary.actual_km)} / {formatDecimal(week.summary.planned_km)}{" "}
-                km
+                {formatKmBare(week.summary.actual_km)} / {formatKmBare(week.summary.planned_km)}{" "}
+                {distanceUnit()}
               </span>
               <span className="w-10 text-right text-sm font-medium tabular-nums">
                 {formatPercent(week.summary.adherence_pct)}

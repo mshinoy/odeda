@@ -130,6 +130,9 @@ a new one took over, and the assistant says so when an answer spans the change.
 
 ## And the rest
 
+**Units.** Metric or imperial, chosen in Settings. Imperial shows miles, min/mile, mph, feet
+and °F on every page, with mile splits, and the assistant and weekly digest say miles too.
+
 Training load (TRIMP → CTL/ATL/TSB with ramp-rate warnings), recovery trends against
 rolling baselines (RHR, HRV, sleep, Body Battery) with anomaly flags, rolling best
 efforts, aerobic decoupling, efficiency factor, VO2max, and a race panel with a

@@ -150,25 +150,28 @@ def split_plan(
     distance_m: float,
     turns_m: Sequence[float] = (),
     strategy: str = "even",
+    split_m: float = 1000.0,
 ) -> list[dict[str, Any]]:
-    """Per-kilometre splits that add up to `target_s` over `distance_m`.
+    """Per-kilometre splits (per mile when `split_m` is a mile) that add up to `target_s`
+    over `distance_m`.
 
     `turns_m` are distances from the start, on the race's own distance. The last row is
-    the partial kilometre to the finish.
+    the partial split to the finish. Each row's `pace_s_per_km` is the pace over that
+    split whatever its length, so the page can word it in either unit.
     """
     if strategy not in STRATEGIES:
         raise ValueError(f"strategy must be one of {STRATEGIES}")
     if target_s <= 0 or distance_m <= 0:
         raise ValueError("target and distance must be positive")
 
-    full = int(distance_m // 1000)
-    lengths = [1000.0] * full
-    if distance_m - full * 1000 > 0.5:
-        lengths.append(distance_m - full * 1000)
+    full = int(distance_m // split_m)
+    lengths = [split_m] * full
+    if distance_m - full * split_m > 0.5:
+        lengths.append(distance_m - full * split_m)
 
     extras = [0.0] * len(lengths)
     for at in turns_m:
-        extras[min(int(at // 1000), len(lengths) - 1)] += TURN_COST_S
+        extras[min(int(at // split_m), len(lengths) - 1)] += TURN_COST_S
 
     weights = []
     start = 0.0
@@ -214,14 +217,17 @@ def compute_pacing(
     target_s: float | None = None,
     strategy: str = "even",
     today: date | None = None,
+    split_m: float = 1000.0,
 ) -> dict[str, Any]:
-    """The pacing plan for the goal race, from a target time (the likely finish if none)."""
+    """The pacing plan for the goal race, from a target time (the likely finish if none).
+    `split_m` is the length of a split: a kilometre, or a mile for an imperial page."""
     today = today or date.today()
     forecast = forecast_mod.compute_forecast(store, today)
     race = forecast["race"]
     empty = {
         "race": race, "target_s": None, "strategy": strategy, "presets": [],
         "course": {"source": "none", "length_m": None, "turns": []}, "splits": [],
+        "split_m": split_m,
     }
     if race is None or not race.get("distance_m"):
         return empty
@@ -266,5 +272,6 @@ def compute_pacing(
         "strategy": strategy,
         "presets": presets,
         "course": course,
-        "splits": split_plan(float(target), distance, turns_m, strategy),
+        "splits": split_plan(float(target), distance, turns_m, strategy, split_m),
+        "split_m": split_m,
     }

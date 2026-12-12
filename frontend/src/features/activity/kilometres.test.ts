@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { setUnitSystem } from "@/lib/format";
 import type { Split } from "@/api/adapters";
 import { kilometres } from "@/features/activity/kilometres";
 
@@ -10,6 +11,7 @@ function at<T>(list: readonly T[], index: number): T {
 
 const run: Split[] = [500, 535, 560, 625, 520].map((seconds, i) => ({
   km: i + 1,
+  distanceM: 1000,
   seconds,
   avgHr: null,
 }));
@@ -42,13 +44,15 @@ describe("kilometres on foot", () => {
 describe("kilometres on a bike", () => {
   const ride: Split[] = Array.from({ length: 12 }, (_, i) => ({
     km: i + 1,
+    distanceM: 1000,
     seconds: i < 5 ? 120 : i < 10 ? 150 : 180,
     avgHr: null,
   }));
   const out = kilometres(ride, "ride");
 
   it("is a row for every five kilometres, the last one partial, in km/h", () => {
-    expect(out.unit).toBe("5 km");
+    expect(out.unit).toBe("km");
+    expect(out.every).toBe(5);
     expect(out.rows.map((r) => r.label)).toEqual(["1–5", "6–10", "11–12"]);
     expect(out.rows.map((r) => r.value)).toEqual(["30.0 km/h", "24.0 km/h", "20.0 km/h"]);
   });
@@ -66,14 +70,34 @@ describe("kilometres with nothing to compare", () => {
   });
 
   it("has no summary when every kilometre was the same", () => {
-    const flat = [1, 2, 3].map((km) => ({ km, seconds: 300, avgHr: null }));
+    const flat = [1, 2, 3].map((km) => ({ km, distanceM: 1000, seconds: 300, avgHr: null }));
     const out = kilometres(flat, "run");
     expect(out.summary).toBeNull();
     expect(out.rows.every((r) => r.widthPct === 100)).toBe(true);
   });
 
   it("leaves out a kilometre with no time", () => {
-    const gappy = [{ km: 1, seconds: 0, avgHr: null }, ...run];
+    const gappy = [{ km: 1, distanceM: 1000, seconds: 0, avgHr: null }, ...run];
     expect(kilometres(gappy, "run").rows).toHaveLength(5);
+  });
+});
+
+describe("miles on foot", () => {
+  beforeEach(() => setUnitSystem("imperial"));
+  afterEach(() => setUnitSystem("metric"));
+
+  // A mile in 8:03 (483 s) is 300.1 s/km; a 600 s mile is 372.8 s/km = 10:00 /mi.
+  const miles: Split[] = [483, 600, 540].map((seconds, i) => ({
+    km: i + 1,
+    distanceM: 1609.344,
+    seconds,
+    avgHr: null,
+  }));
+
+  it("is a row a mile, paced per mile", () => {
+    const out = kilometres(miles, "run");
+    expect(out.unit).toBe("mi");
+    expect(out.rows.map((r) => r.value)).toEqual(["8:03", "10:00", "9:00"]);
+    expect(out.summary).toBe("Fastest: mile 1 (8:03). Slowest: mile 2 (10:00).");
   });
 });

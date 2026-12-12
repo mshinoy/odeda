@@ -31,7 +31,7 @@ building it. When one is started, move it into `PLAN.md` as tasks and leave a po
 | 13 | Rename | done (Odeda, 2026-11-17) |
 | 14 | Smaller leads | mixed; post-race review and digest are built, the rest are not |
 | 15 | A faster first run | ideas 1 and 2 built (T116); 3 to 5 wait for outside feedback |
-| 16 | Miles as well as kilometres | not built |
+| 16 | Miles as well as kilometres | built (T170): units setting, every page, the assistant and digest, calendars in miles; gaps listed in the section |
 | 17 | Gear components | not built |
 | 18 | Other languages | not built |
 | 19 | Deliberately not built | stays |
@@ -466,6 +466,21 @@ Of the gaps known today, this is the one most likely to cost real adoption.
 
 **Build when:** before the public launch if the first audience is outside the owner's own region.
 It is a moderate change, and it should be planned as one task per layer, not one big one.
+
+**Built (T170, one branch, one row per layer).** A `basics.units` setting (`PUT /api/units`, shown
+on `GET /api/basics`), a Units toggle in the Basics card; the demo keeps the choice in the
+browser. `lib/format.ts` reads it, so every formatter converts at the last step, and chart axes
+plot in the display unit (`paceValue`, `distanceValue`...). Activity splits and the race pacing
+table are a mile long (`?split=mile`). The server's own wording (digest, race review, readiness
+notes, the assistant's results and prompt) follows the saved unit through `odeda/units.py`.
+The calendar parser reads miles. Tests assert hand-worked values (5:00 /km is 8:03 /mi, 7:59.6
+rolls to 8:00, 100 m is 328 ft), and one test fails on a typed "km" beside a formatted number.
+
+**Left, on purpose:** body weight stays kilograms; swims stay per 100 m and in metres; the
+names given to things when they were made (a route's "9.4 km loop", a plan's imported title)
+and race names stay as written; the server's own lines (digest, review) use the install's saved
+unit, so a demo visitor who picks miles still reads kilometres there; the Ask chat is not on the
+demo. The video export was not touched.
 
 ---
 

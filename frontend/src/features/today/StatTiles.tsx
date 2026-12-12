@@ -5,6 +5,7 @@ import { KindDot } from "@/features/today/KindDot";
 import {
   formatDate,
   formatDecimal,
+  distanceUnit,
   formatDistance,
   formatDuration,
   formatSigned,
@@ -70,8 +71,8 @@ export function StatTiles({ load, latest, kmDonePct }: StatTilesProps) {
       {kmDonePct !== null && (
         <Tile
           label="Plan, last 4 weeks"
-          value={`${Math.round(kmDonePct)}% of km`}
-          detail="Run km done against the plan"
+          value={`${Math.round(kmDonePct)}% of ${distanceUnit()}`}
+          detail={`Run ${distanceUnit()} done against the plan`}
         />
       )}
     </div>

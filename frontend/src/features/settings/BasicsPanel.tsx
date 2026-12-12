@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { UnitsPicker } from "@/features/settings/UnitsPicker";
 import {
   browserTimeZone,
   knownTimeZones,
@@ -29,6 +30,9 @@ export function BasicsPanel() {
   const basics = useBasics();
   return (
     <SectionCard title="Basics" question="What do the numbers assume?">
+      <div className="mb-4">
+        <UnitsPicker />
+      </div>
       {basics.isPending && <Skeleton className="h-32 w-full" />}
       {basics.error && <p className="text-delta-bad text-sm">{basics.error.message}</p>}
       {/* Keyed on the saved values so the form restarts from them after a save. */}

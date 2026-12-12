@@ -10,6 +10,8 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any
 
+from .. import basics as basics_mod
+from .. import units as units_mod
 from . import body as body_mod
 from . import plan as plan_mod
 from . import reports as reports_mod
@@ -50,8 +52,10 @@ def _weight_change(store, monday: str, sunday: str) -> dict[str, Any] | None:
     }
 
 
-def _km(value: float) -> str:
-    return f"{value:.1f}".rstrip("0").rstrip(".") if value % 1 else f"{value:.0f}"
+def _km(value: float, units: str | None = None) -> str:
+    """A distance given in km as a bare number in the unit in force ("12.3")."""
+    value = units_mod.km_to_unit(value, units)
+    return f"{value:.1f}".rstrip("0").rstrip(".") if round(value, 1) % 1 else f"{value:.0f}"
 
 
 def compute_digest(store, today: date | None = None) -> dict[str, Any]:
@@ -69,16 +73,18 @@ def compute_digest(store, today: date | None = None) -> dict[str, Any]:
     hours = float(report["hours"]) if report else 0.0
     n_sessions = int(report["sessions"]) if report else 0
 
+    units = basics_mod.current_units(store)
+    unit = units_mod.distance_unit(units)
     lines: list[str] = []
     if plan_week and plan_week["planned_km"]:
         planned = float(plan_week["planned_km"])
         pct = round(100.0 * run_km / planned)
         lines.append(
-            f"Ran {_km(run_km)} of {_km(planned)} planned km ({pct}%), "
+            f"Ran {_km(run_km, units)} of {_km(planned, units)} planned {unit} ({pct}%), "
             f"{plan_week['sessions_done']} of {plan_week['sessions_planned']} sessions done."
         )
     elif n_sessions:
-        lines.append(f"Ran {_km(run_km)} km across {n_sessions} sessions, {hours:.1f} h in all.")
+        lines.append(f"Ran {_km(run_km, units)} {unit} across {n_sessions} sessions, {hours:.1f} h in all.")
     else:
         lines.append("No training logged.")
 
