@@ -89,7 +89,7 @@ last tag is `v0.3.0` (19 Nov 2026). Nothing is in progress on a branch. The repo
 - **Publishing** (27): README and docs, screenshots, the rename to Odeda, CI, demo mode, the demo at
   odeda.run, laptop sizing, and the Today polish.
 
-**Left to build** (none blocks using the app): T68 (the activity page, in review).
+**Left to build** (none blocks using the app): nothing from the redesign; T68 (the activity page) was approved by the owner on 2026-12-10.
 
 **Shelved until there is data:** weight against calories (`FUTURE.md` section 25: needs a daily food intake).
 
@@ -114,7 +114,7 @@ the app nicer.
 1. **Phase 16**: tidy and ship what is built. *Done.*
 2. **Phase 19**: the data defects. Small, and each one makes a number wrong. *All done (T88 dropped).*
 3. **Phase 20**: race prep. Has a deadline. *All four done.*
-4. **Phases 17 and 18**: the nav and the page redesign. *Nav done; the redesign is done bar T68's review (see docs/history/REDESIGN.md).*
+4. **Phases 17 and 18**: the nav and the page redesign. *Nav done; the redesign is done, and T68 was approved 2026-12-10 (see docs/history/REDESIGN.md).*
 5. **Phase 21**: platform. *All four done.*
 6. **Phase 27**: ready to publish. *All 24 rows done; the checkpoint is waiting for the owner.*
 7. **Next**: nothing is scheduled. Candidates, in no order: bringing a plan in for any sport (`FUTURE.md` 24), an assistant over your data (23), what heat does to a race-day finish range (`FUTURE.md` 4), and sending the digest to the owner instead of waiting for them to open the app (8).
@@ -131,7 +131,7 @@ the app nicer.
 |---|---|---|
 | 16 Tidy and ship | P: `approved` | 3 / 3 |
 | 17 The nav and the pages it points to | Q: `ready for review` | 6 / 6 |
-| 18 Page redesign | R: `open` | 4 / 5 (T70 dropped) |
+| 18 Page redesign | R: `approved` | 5 / 5 (T70 dropped) |
 | 19 Data defects | S: `approved` | 6 / 6 (T88 dropped) |
 | 20 Race prep | T: `open` | 4 / 4 |
 | 21 Platform | U: `open` | 4 / 4 |
@@ -174,7 +174,7 @@ merged on 2026-11-15; Settings and the Plan page followed in Phase 26.
 
 | ID | Task | Status | Depends on |
 |---|---|---|---|
-| T68 | Activity page: answers first (plan, route, effort / volume), then the map beside the kilometres, one chart, the rest one click away. Run, cycle and strength sessions (each exercise against last time) | in review | — |
+| T68 | Activity page: answers first (plan, route, effort / volume), then the map beside the kilometres, one chart, the rest one click away. Run, cycle and strength sessions (each exercise against last time) | done (approved by the owner 2026-12-10) | — |
 | T69 | Map: filters as chips, no empty native date pickers, Routes as a real control. Done with T72: type and dates are chips on the Map | done (2026-11-29) | T65 |
 | T70 | Plan: the sticky weekday header covers the top of the week above it; read the week as a column like Today. Superseded by T105 and T107, which replace the grid | dropped: superseded by T105 and T107 | — |
 | T71 | Health: one big number per metric with a sparkline, detail on click. Built as three cards (Recovery, Body, Activity level) with the last reading when today's has not synced | done (merged 2026-11-15) | T66 |
@@ -355,6 +355,7 @@ ideas are in `FUTURE.md` section 15.
 | T165 | **Upload your Garmin export in the app** (FUTURE §6, step 1). Settings has an "Import your Garmin export" card: choose the ZIP Garmin emailed, it uploads as the raw request body (not multipart; streamed to a file in the data folder, 6 GB cap, refused if it is not a ZIP), is read in the background with a files-read progress count and a plain result (activities, sleep, HRV, daily stats, weigh-ins, files skipped), and the upload is deleted afterwards. Reading an export twice adds nothing. Refused on the demo, which holds no one's data (D29). `PUT /api/import/garmin-export`, `GET /api/import/garmin-export/status`. Left: a first-run screen that offers this or Connect Garmin, linking the export's FIT files for per-second detail, and tests against real exports | done (2026-12-06) | T164 |
 | T167 | **Fixed: "All time" on Activities.** `ActivityFilters` passed the store's 30-day range as the chip's "all time", so choosing it kept the last 30 days. It now passes none, so All time is no date bound and the default view lights "30 days". Same PR: the filter bar is one row (search, Type, Dates and Filters menus) with removable chips and Clear all, and the list pages 100 at a time. `scripts/dev-idle-stop.sh` (cron, every 2 hours) stops the dev servers after 2 idle hours. Tests in `datePresets.test.ts` and `listState.test.ts`. | done (2026-12-08) | T69 |
 | T166 | **Launch preparation.** README says Garmin's export is a way in with no sign-in; `docs/launch.md` holds drafts for Show HN, r/selfhosted and r/Garmin / r/running (none posted); `SECURITY.md` (reports go through a contact-only issue, since private vulnerability reporting is not enabled on the repository) and a pull request template added. Also fixed two tests that read the real clock (`test_a_taper_reaches_race_morning_fresher_than_today`, `test_seeded_store_produces_a_plausible_curve`) and failed once enough days had passed. Left, for the owner: a timed cold start on a clean machine, a code of conduct, a container image on GHCR, enabling private vulnerability reporting, and the posting itself | done (2026-12-06) | T165 |
+| T168 | **A catch-up path to race day** (decided with the owner in the brainstorm chat, 2026-12-10; `FUTURE.md` section 26). A card on Train's Plan tab, labelled a suggestion, that says what to run each remaining week to be ready for the goal race from where the athlete actually is. Rules decided: (1) it is recalculated every week from what was really run (last 7 and 28 days), so running more than asked moves the later weeks up; (2) the weekly total follows a fixed ramp of about +10% a week; (3) the long run has its own, steeper build and is never asked to go past the plan's own long run; (4) a jump bigger than about +15% a week shows a warning and never blocks; (5) when the ramp cannot reach the plan's weekly totals before race day it says so plainly, with the figure it can reach, instead of quietly under-delivering; (6) the sessions that matter most (the long run) and the ones that cost little to skip (the "or cross" days) are named; (7) it moves the plan's own sessions and distances and never invents sessions, and it shows its own progress line so it does not contradict "behind" and the adherence figure. Same numbers readable by the Ask chat and the MCP tools. Honest limit stays: a suggestion from the data, not coaching or medical advice (`docs/honest-limits.md`). Deadline: useful only before 2027-01-15. Built: `odeda/analytics/catchup.py`, `GET /api/plan/catchup`, the Plan tab's CatchupCard (beside the road to race day), the `catchup_path` assistant/MCP function. Fixed ramp +10% a week from the 28-day average; long run +15% a week from the longest run of 28 days, capped at the plan's; race week is the plan's own; a path week is never above the plan's; the plan's own runs are scaled to fit and none is invented. Left: a personal ramp limit once there is a long unbroken run of training | done (2026-12-10) | T130 |
 
 ### Open decisions
 

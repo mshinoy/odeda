@@ -86,6 +86,7 @@ export const queryKeys = {
   planSessions: ["plan", "sessions"] as const,
   /** Where the owner stands against the plan; under the plan prefix so a re-link refreshes it. */
   planSteer: ["plan", "steer"] as const,
+  planCatchup: ["plan", "catchup"] as const,
   /** The plan followed from a pasted table; under the plan prefix so a stop refreshes it. */
   planTable: ["plan", "table"] as const,
   /** Last week against the plan; under the plan prefix so a re-link refreshes it. */

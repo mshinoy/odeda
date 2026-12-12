@@ -13,6 +13,10 @@ export type PlanUnplanned = components["schemas"]["PlanUnplanned"];
 export type PlanDecision = components["schemas"]["PlanDecision"];
 export type PlanSteer = components["schemas"]["PlanSteer"];
 export type SteerRisk = components["schemas"]["SteerRisk"];
+export type Catchup = components["schemas"]["Catchup"];
+export type CatchupWeek = components["schemas"]["CatchupWeek"];
+export type CatchupSession = components["schemas"]["CatchupSession"];
+export type CatchupWarning = components["schemas"]["CatchupWarning"];
 export type PlanVerdict = PlanSession["verdict"];
 export type RacePanelData = components["schemas"]["RacePanel"];
 export type Digest = components["schemas"]["Digest"];
@@ -45,6 +49,14 @@ export function usePlanSteer() {
   return useQuery({
     queryKey: queryKeys.planSteer,
     queryFn: async () => unwrap(await api.GET("/api/plan/steer")),
+  });
+}
+
+/** A suggested path to race day from what was really run (a suggestion, not coaching). */
+export function useCatchup() {
+  return useQuery({
+    queryKey: queryKeys.planCatchup,
+    queryFn: async () => unwrap(await api.GET("/api/plan/catchup")),
   });
 }
 

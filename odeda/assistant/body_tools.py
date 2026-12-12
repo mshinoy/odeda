@@ -14,6 +14,7 @@ from typing import Any, Mapping
 
 from ..analytics import aggregate as agg_mod
 from ..analytics import body as body_mod
+from ..analytics import catchup as catchup_mod
 from ..analytics import forecast as forecast_mod
 from ..analytics import garmin_view as garmin_view_mod
 from ..analytics import plan as plan_mod
@@ -146,6 +147,18 @@ def plan_upcoming(store, args: Mapping[str, Any]) -> dict[str, Any]:
     return {"source": "plan", "from": today.isoformat(), "to": end, "sessions": shown, "truncated": cut}
 
 
+def catchup_path(store, args: Mapping[str, Any]) -> dict[str, Any]:
+    """The suggested path to race day: what to run each week from what was really run."""
+    out = catchup_mod.compute_catchup(store)
+    out["source"] = "plan, activities"
+    out["note"] = (
+        "Weekly km follow a fixed +10% ramp from the 28-day average; the long run builds +15% a "
+        "week and never passes the plan's. It moves the plan's own sessions and invents none. "
+        + catchup_mod.LABEL
+    )
+    return out
+
+
 def gear_status(store, args: Mapping[str, Any]) -> dict[str, Any]:
     """Shoes and bikes: distance on each, when first and last used, and how close to retiring."""
     rows = gear_mod.list_gear(store, include_retired=bool(args.get("include_retired", True)))
@@ -258,6 +271,13 @@ TOOLS: tuple[Tool, ...] = (
     Tool("plan_upcoming",
          "The plan sessions still to come in the next N days (default 14): sport, kind, distance, optional.",
          _schema({"days": {"type": "integer", "minimum": 1, "maximum": 60}}), plan_upcoming),
+    Tool("catchup_path",
+         "A suggested week-by-week path from what the athlete really runs to race day: weekly km on a "
+         "fixed +10% ramp, the long run's own build capped at the plan's, the figure it can reach when "
+         "it falls short of the plan, the sessions that matter and the ones cheap to skip, and warnings "
+         "(a jump over +15% in actual km). A suggestion, not coaching. Use for 'what should I run to be "
+         "ready', 'can I still get ready', 'how far do I get by race day'.",
+         _schema({}), catchup_path),
     Tool("gear_status",
          "Shoes and bikes with the distance on each, first and last use, and retirement limit.",
          _schema({"include_retired": {"type": "boolean"}}), gear_status),
