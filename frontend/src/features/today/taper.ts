@@ -1,6 +1,6 @@
 // The taper check, ready to draw. Pure, so the popup holds no logic.
 import type { RaceForecast } from "@/api/queries/usePlan";
-import { formatDate, formatDecimal } from "@/lib/format";
+import { formatDate, formatKm } from "@/lib/format";
 
 export type Taper = NonNullable<RaceForecast["taper"]>;
 
@@ -16,7 +16,7 @@ export interface TaperRow {
 export function taperRows(taper: Taper): TaperRow[] {
   return taper.weeks.map((week) => ({
     label: week.race_week ? "Race week" : `Week of ${formatDate(week.start)}`,
-    km: `${formatDecimal(week.planned_km)} km`,
+    km: formatKm(week.planned_km),
     pct: Math.min(Math.max(week.pct_of_peak, 0), 100),
     raceWeek: week.race_week,
   }));

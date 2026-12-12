@@ -67,7 +67,7 @@ describe("buildWeeklyKmOption", () => {
 
 describe("weeklyKmTooltip", () => {
   it("says both numbers in one line", () => {
-    expect(weeklyKmTooltip(followed, today)).toBe("Week of Sep 28 · 24.1 km run, 25.2 planned");
+    expect(weeklyKmTooltip(followed, today)).toBe("Week of Sep 28 · 24.1 km run, 25.2 km planned");
   });
 
   it("does not imply a prescription where there was none", () => {

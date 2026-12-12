@@ -2,7 +2,7 @@
 // a bike every five, because one kilometre at 30 km/h is two minutes and says little.
 import type { Split } from "@/api/adapters";
 import type { ActivityKind } from "@/lib/activityKind";
-import { formatKmh, formatPaceClock } from "@/lib/format";
+import { distanceUnit, formatKmh, formatPaceBare } from "@/lib/format";
 
 export interface KilometreRow {
   label: string;
@@ -12,8 +12,9 @@ export interface KilometreRow {
 }
 
 export interface Kilometres {
-  /** What a row covers, for the panel's title. */
-  unit: "km" | "5 km";
+  /** What a row covers, for the panel's title: a kilometre or a mile, one split or five. */
+  unit: "km" | "mi";
+  every: 1 | 5;
   rows: KilometreRow[];
   /** "Fastest: kilometre 1 (8:20). Slowest: kilometre 6 (10:25)." */
   summary: string | null;
@@ -24,7 +25,7 @@ const MIN_WIDTH = 25;
 
 interface Block {
   label: string;
-  /** Kilometres per second, so a bigger number is faster whatever the unit. */
+  /** Metres per second, so a bigger number is faster whatever the unit. */
   speed: number;
   value: string;
 }
@@ -32,7 +33,11 @@ interface Block {
 function foot(splits: readonly Split[]): Block[] {
   return splits
     .filter((s) => s.seconds > 0)
-    .map((s) => ({ label: String(s.km), speed: 1 / s.seconds, value: formatPaceClock(s.seconds) }));
+    .map((s) => ({
+      label: String(s.km),
+      speed: s.distanceM / s.seconds,
+      value: formatPaceBare(s.seconds / (s.distanceM / 1000)),
+    }));
 }
 
 function bike(splits: readonly Split[]): Block[] {
@@ -41,12 +46,13 @@ function bike(splits: readonly Split[]): Block[] {
   for (let i = 0; i < timed.length; i += BIKE_BLOCK_KM) {
     const chunk = timed.slice(i, i + BIKE_BLOCK_KM);
     const seconds = chunk.reduce((sum, s) => sum + s.seconds, 0);
+    const metres = chunk.reduce((sum, s) => sum + s.distanceM, 0);
     const first = chunk[0]?.km ?? i + 1;
     const last = chunk[chunk.length - 1]?.km ?? first;
     blocks.push({
       label: first === last ? String(first) : `${first}–${last}`,
-      speed: chunk.length / seconds,
-      value: formatKmh((chunk.length * 3600) / seconds),
+      speed: metres / seconds,
+      value: formatKmh((metres / 1000) * (3600 / seconds)),
     });
   }
   return blocks;
@@ -55,7 +61,10 @@ function bike(splits: readonly Split[]): Block[] {
 export function kilometres(splits: readonly Split[], kind: ActivityKind): Kilometres {
   const onBike = kind === "ride";
   const blocks = kind === "run" || kind === "walk" ? foot(splits) : onBike ? bike(splits) : [];
-  if (blocks.length < 2) return { unit: onBike ? "5 km" : "km", rows: [], summary: null };
+  // Splits are a kilometre or a mile long to match the unit on screen (`split_m`).
+  const unit = distanceUnit();
+  const every = onBike ? 5 : 1;
+  if (blocks.length < 2) return { unit, every, rows: [], summary: null };
 
   const speeds = blocks.map((b) => b.speed);
   const slow = Math.min(...speeds);
@@ -71,10 +80,10 @@ export function kilometres(splits: readonly Split[], kind: ActivityKind): Kilome
 
   const quickest = blocks.find((b) => b.speed === fast);
   const slowest = blocks.find((b) => b.speed === slow);
-  const noun = onBike ? "km" : "kilometre";
+  const noun = onBike ? unit : unit === "mi" ? "mile" : "kilometre";
   const summary =
     quickest && slowest && fast !== slow
       ? `Fastest: ${noun} ${quickest.label} (${quickest.value}). Slowest: ${noun} ${slowest.label} (${slowest.value}).`
       : null;
-  return { unit: onBike ? "5 km" : "km", rows, summary };
+  return { unit, every, rows, summary };
 }

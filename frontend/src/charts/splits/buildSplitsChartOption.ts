@@ -1,4 +1,4 @@
-// Kilometre splits as bars, one per km, taller when faster. The y-axis reads in the unit
+// Splits as bars, one per kilometre (one per mile on imperial), taller when faster. The y-axis reads in the unit
 // each sport thinks in (pace on foot and in water, km/h on wheels), and says it once.
 import type { Split } from "@/api/adapters";
 import {
@@ -28,11 +28,13 @@ import {
   formatDecimal,
   formatHeartRate,
   formatInteger,
-  formatPace,
-  formatPaceClock,
-  formatSpeed,
+  formatMinSec,
+  formatSpeedValue,
   formatSportSpeed,
   formatSwimPace,
+  paceUnit,
+  paceValue,
+  speedValue,
 } from "@/lib/format";
 
 export interface SplitsChartInput {
@@ -60,32 +62,37 @@ const MAX_Y_INTERVALS = 3;
 const Y_PADDING = 0.15;
 const BAR_GAP = "30%";
 
+/** Seconds per kilometre over a split, whatever length it is. */
+const secondsPerKm = (split: Split) => split.seconds / (split.distanceM / 1000);
+
+// Plotted in seconds per kilometre or per mile, whichever is on, so ticks land on round
+// seconds of the unit on screen. A split is a kilometre or a mile long to match.
 const pacePerKm: SplitMeasure = {
-  value: (split) => split.seconds,
+  value: (split) => paceValue(secondsPerKm(split)),
   lowerIsFaster: true,
   minSpan: 30,
   tickStep: (span) => stepFrom(SECONDS_STEPS, span, MAX_Y_INTERVALS),
-  tick: formatPaceClock,
-  tickWithUnit: formatPace,
+  tick: formatMinSec,
+  tickWithUnit: (seconds) => `${formatMinSec(seconds)} ${paceUnit()}`,
 };
 
 const pacePer100m: SplitMeasure = {
-  value: (split) => split.seconds / 10,
+  value: (split) => split.seconds / (split.distanceM / 100),
   lowerIsFaster: true,
   minSpan: 5,
   tickStep: (span) => stepFrom(SECONDS_STEPS, span, MAX_Y_INTERVALS),
-  tick: formatPaceClock,
+  tick: formatMinSec,
   tickWithUnit: (secondsPer100m) => formatSwimPace(100 / secondsPer100m),
 };
 
 const speedKmh: SplitMeasure = {
-  value: (split) => 3600 / split.seconds,
+  value: (split) => speedValue((split.distanceM / 1000) * (3600 / split.seconds)),
   lowerIsFaster: false,
-  // At least 5 km/h keeps the step a whole number, so whole-number ticks never repeat.
+  // At least 5 km/h (or mph) keeps the step a whole number, so whole-number ticks never repeat.
   minSpan: 5,
   tickStep: (span) => decimalStep(span, MAX_Y_INTERVALS),
   tick: (kmh) => formatDecimal(kmh, 0),
-  tickWithUnit: (kmh) => formatSpeed(kmh / 3.6, 0),
+  tickWithUnit: (speed) => formatSpeedValue(speed, 0),
 };
 
 /** The same units as `formatSportSpeed`: pace on foot, /100m in water, km/h otherwise. */
@@ -134,9 +141,13 @@ export function splitScale(measure: SplitMeasure, splits: readonly Split[]): Spl
   };
 }
 
-/** "Km 3 · 5:12 /km · 151 bpm"; HR is left out when the split has none. */
+/** "Km 3 · 5:12 /km · 151 bpm", or "Mile 3 · 8:23 /mi"; HR is left out when the split has none. */
 export function splitTooltip(split: Split, kind: ActivityKind): string {
-  const parts = [`Km ${formatInteger(split.km)}`, formatSportSpeed(1000 / split.seconds, kind)];
+  const name = split.distanceM > 1000 && split.distanceM < 2000 ? "Mile" : "Km";
+  const parts = [
+    `${name} ${formatInteger(split.km)}`,
+    formatSportSpeed(split.distanceM / split.seconds, kind),
+  ];
   if (split.avgHr !== null) parts.push(formatHeartRate(split.avgHr));
   return parts.join(" · ");
 }

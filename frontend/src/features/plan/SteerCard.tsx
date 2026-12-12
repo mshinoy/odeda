@@ -10,7 +10,7 @@ import {
   standingTone,
   type StandingTone,
 } from "@/features/plan/steerView";
-import { formatDecimal, formatPercent } from "@/lib/format";
+import { formatDecimal, formatKm, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const TONE_DOT: Record<StandingTone, string> = {
@@ -62,7 +62,7 @@ export function SteerCard({ steer, plan }: { steer: PlanSteer; plan: Plan }) {
 
       <div className="grid grid-cols-3 gap-6">
         <StatCard label="Adherence, 4 weeks" value={formatPercent(plan.adherence_4wk)} />
-        <StatCard label="Peak week" value={peak === null ? "—" : `${formatDecimal(peak)} km`} />
+        <StatCard label="Peak week" value={peak === null ? "—" : formatKm(peak)} />
         <StatCard
           label="Fitness it implies"
           value={plan.targets.ctl_target === null ? "—" : formatDecimal(plan.targets.ctl_target)}

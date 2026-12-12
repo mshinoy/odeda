@@ -1,5 +1,6 @@
 import { InfoPopover } from "@/components/InfoPopover";
 import { taperRows, type Taper } from "@/features/today/taper";
+import { formatKm } from "@/lib/format";
 
 /**
  * The plan's taper as written, in a popup: the last weeks against the biggest one, and
@@ -27,9 +28,7 @@ export function TaperCheck({ taper }: { taper: Taper }) {
           </li>
         ))}
       </ul>
-      <p>
-        The biggest week is {taper.peak_km.toFixed(0)} km. Race week leaves out the race itself.
-      </p>
+      <p>The biggest week is {formatKm(taper.peak_km, 0)}. Race week leaves out the race itself.</p>
       <p>
         <span className="text-foreground font-medium">Race morning, as planned: </span>
         {taper.verdict.text}

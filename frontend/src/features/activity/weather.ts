@@ -1,7 +1,14 @@
 // How an activity's weather is put into words: the headline on the chip and the rows in
 // its popup. Rules of thumb for "humid" and "calm" are the ones a runner uses, not science.
 import type { WeatherReading } from "@/api/queries/useActivityWeather";
-import { MISSING, formatKmh, formatPercent, formatTemperature } from "@/lib/format";
+import {
+  MISSING,
+  formatKm,
+  formatKmh,
+  formatPercent,
+  formatPrecipitation,
+  formatTemperature,
+} from "@/lib/format";
 import { compass } from "@/features/activity/wind";
 
 /** Under this the wind is not worth a word. */
@@ -63,7 +70,7 @@ export function weatherRows(w: WeatherReading): WeatherRow[] {
   if (w.precip_mm !== null) {
     rows.push({
       label: "Rain",
-      value: w.precip_mm >= RAIN_MM ? `${w.precip_mm.toFixed(1)} mm` : "none",
+      value: w.precip_mm >= RAIN_MM ? formatPrecipitation(w.precip_mm) : "none",
     });
   }
   if (w.cloud_pct !== null) {
@@ -76,5 +83,5 @@ export function weatherRows(w: WeatherReading): WeatherRow[] {
 export function weatherSource(w: WeatherReading): string {
   return w.source === "forecast"
     ? "From Open-Meteo's models for the last few days; it is replaced by the final record about a week later."
-    : "From Open-Meteo's ERA5 record, on a grid about 25 km across, so it is the area's weather, not a gauge at your door.";
+    : `From Open-Meteo's ERA5 record, on a grid about ${formatKm(25, 0)} across, so it is the area's weather, not a gauge at your door.`;
 }

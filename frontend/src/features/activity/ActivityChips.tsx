@@ -8,7 +8,7 @@ import { detailRows } from "@/features/activity/details";
 import { HrZonesChart } from "@/features/activity/HrZonesChart";
 import { weatherHeadline, weatherRows, weatherSource } from "@/features/activity/weather";
 import { windShare } from "@/features/activity/wind";
-import { formatPercent } from "@/lib/format";
+import { formatKmh, formatPercent } from "@/lib/format";
 
 /**
  * What used to be three folded sections and six big numbers, as chips that open a popup:
@@ -66,7 +66,7 @@ export function ActivityChips({
             <p>
               Along the route you ran into the wind for {formatPercent(share.head * 100, 0)} of the
               distance, with it behind you for {formatPercent(share.tail * 100, 0)}, and the rest
-              side-on. Under 3 km/h along the path counts as side-on.
+              side-on. Under {formatKmh(3, 0)} along the path counts as side-on.
             </p>
           )}
           <p className="text-muted-foreground text-xs">{weatherSource(weather)}</p>

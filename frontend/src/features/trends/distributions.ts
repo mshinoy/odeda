@@ -10,9 +10,11 @@ import {
   formatDuration,
   formatHeartRate,
   formatHours,
+  distanceUnit,
   formatInteger,
   formatPace,
-  formatPaceClock,
+  formatPaceBare,
+  kmValue,
 } from "@/lib/format";
 
 type HistogramBucket = components["schemas"]["HistogramBucket"];
@@ -30,15 +32,16 @@ export interface HistogramSpec {
 /** Seconds per kilometre, in 15-second buckets between 2:30 and 15:00. */
 export const PACE_HISTOGRAM: HistogramSpec = {
   label: "Pace",
-  formatTick: (lo) => formatPaceClock(lo),
-  formatRange: (lo, hi) => `${formatPaceClock(lo)}–${formatPace(hi)}`,
+  formatTick: (lo) => formatPaceBare(lo),
+  formatRange: (lo, hi) => `${formatPaceBare(lo)}–${formatPace(hi)}`,
 };
 
 /** Kilometres, over whatever range was actually covered. */
 export const DISTANCE_HISTOGRAM: HistogramSpec = {
   label: "Distance",
-  formatTick: (lo) => formatInteger(lo),
-  formatRange: (lo, hi) => `${formatInteger(lo)}–${formatInteger(hi)} km`,
+  formatTick: (lo) => formatInteger(kmValue(lo)),
+  formatRange: (lo, hi) =>
+    `${formatInteger(kmValue(lo))}–${formatInteger(kmValue(hi))} ${distanceUnit()}`,
 };
 
 /** Average heart rate per activity, bpm. */

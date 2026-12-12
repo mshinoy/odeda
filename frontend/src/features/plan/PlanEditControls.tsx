@@ -9,8 +9,8 @@ import {
 import { NativeSelect } from "@/components/NativeSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { OWN_SPORTS, parseKm, weekDays } from "@/features/plan/planEdit";
-import { formatDate, formatWeekday } from "@/lib/format";
+import { OWN_SPORTS, parseDistance, weekDays } from "@/features/plan/planEdit";
+import { distanceFieldValue, distanceUnit, formatDate, formatWeekday } from "@/lib/format";
 
 /**
  * Change one session: move it to another day or ask for a different distance, undo that,
@@ -22,7 +22,7 @@ export function ChangeSession({ session }: { session: PlanSession }) {
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState(session.day);
   const [km, setKm] = useState(
-    session.planned_min_m === null ? "" : String(session.planned_min_m / 1000),
+    session.planned_min_m === null ? "" : distanceFieldValue(session.planned_min_m),
   );
   const [problem, setProblem] = useState<string | null>(null);
   const edit = useEditPlanSession();
@@ -32,7 +32,7 @@ export function ChangeSession({ session }: { session: PlanSession }) {
   if (sessionId === undefined) return null;
 
   const save = () => {
-    const parsed = parseKm(km);
+    const parsed = parseDistance(km);
     if ("error" in parsed) return setProblem(parsed.error);
     setProblem(null);
     edit.mutate({ sessionId, day, distanceM: parsed.metres }, { onSuccess: () => setOpen(false) });
@@ -73,7 +73,7 @@ export function ChangeSession({ session }: { session: PlanSession }) {
             />
           </label>
           <label className="flex flex-col gap-1 text-xs">
-            <span className="text-muted-foreground">Distance, km</span>
+            <span className="text-muted-foreground">Distance, {distanceUnit()}</span>
             <Input
               inputMode="decimal"
               value={km}
@@ -114,7 +114,7 @@ export function AddSession({ weekStart }: { weekStart: string }) {
   }
 
   const submit = () => {
-    const parsed = parseKm(km);
+    const parsed = parseDistance(km);
     if ("error" in parsed) return setProblem(parsed.error);
     setProblem(null);
     add.mutate(
@@ -153,7 +153,7 @@ export function AddSession({ weekStart }: { weekStart: string }) {
           </NativeSelect>
         </label>
         <label className="flex flex-col gap-1 text-xs">
-          <span className="text-muted-foreground">Distance, km</span>
+          <span className="text-muted-foreground">Distance, {distanceUnit()}</span>
           <Input
             inputMode="decimal"
             value={km}

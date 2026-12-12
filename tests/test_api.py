@@ -319,6 +319,15 @@ class TestActivityDetail:
             assert s["seconds"] > 0
             assert set(s) == {"km", "seconds", "avg_hr"}     # no preformatted pace
 
+    def test_splits_can_be_a_mile_long(self, client, run_id):
+        km = client.get(f"/api/activities/{run_id}").json()
+        mile = client.get(f"/api/activities/{run_id}", params={"split": "mile"}).json()
+        assert km["split_m"] == 1000.0 and mile["split_m"] == 1609.344
+        assert 0 < len(mile["km_splits"]) < len(km["km_splits"])
+        # A mile takes about 1.609 times a kilometre: the same ground, a different word.
+        assert mile["km_splits"][0]["seconds"] > km["km_splits"][0]["seconds"]
+        assert client.get(f"/api/activities/{run_id}", params={"split": "furlong"}).status_code == 422
+
     def test_best_efforts_are_labelled(self, client, run_id):
         efforts = client.get(f"/api/activities/{run_id}").json()["best_efforts"]
         assert efforts

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type { GearRecord } from "@/api/adapters";
 import { useCreateGear, useDeleteGear, useUpdateGear, type GearWrite } from "@/api/queries/useGear";
+import { distanceFieldValue, distanceToMetres, distanceUnit } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -51,7 +52,7 @@ function draftOf(item: GearRecord | null, kinds: readonly string[]): Draft {
 }
 
 function kmField(metres: number | null): string {
-  return metres === null || metres === 0 ? "" : String(metres / 1000);
+  return metres === null || metres === 0 ? "" : distanceFieldValue(metres);
 }
 
 /** A blank field is a cleared value, which is a null on the wire, not a zero. */
@@ -59,7 +60,7 @@ function metresOf(km: string): number | null {
   const trimmed = km.trim();
   if (trimmed === "") return null;
   const value = Number(trimmed);
-  return Number.isFinite(value) && value >= 0 ? value * 1000 : null;
+  return Number.isFinite(value) && value >= 0 ? distanceToMetres(value) : null;
 }
 
 function bodyOf(draft: Draft): GearWrite {
@@ -154,7 +155,7 @@ export function GearDialog({ item, kinds, open, onOpenChange }: GearDialogProps)
                 onChange={(event) => set("purchaseDate", event.target.value)}
               />
             </Field>
-            <Field label="Already run (km)" htmlFor="gear-initial">
+            <Field label={`Already run (${distanceUnit()})`} htmlFor="gear-initial">
               <Input
                 id="gear-initial"
                 inputMode="decimal"
@@ -162,7 +163,7 @@ export function GearDialog({ item, kinds, open, onOpenChange }: GearDialogProps)
                 onChange={(event) => set("initialKm", event.target.value)}
               />
             </Field>
-            <Field label="Retire at (km)" htmlFor="gear-retirement">
+            <Field label={`Retire at (${distanceUnit()})`} htmlFor="gear-retirement">
               <Input
                 id="gear-retirement"
                 inputMode="decimal"

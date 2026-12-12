@@ -14,6 +14,8 @@ import json
 from datetime import date, timedelta
 from typing import Any, Mapping
 
+from .. import basics as basics_mod
+from .. import units as units_mod
 from . import plan as plan_mod
 from . import reports as reports_mod
 
@@ -115,7 +117,9 @@ def verdict(seconds: float, projection: Mapping[str, Any]) -> tuple[str, float]:
     return "inside", delta
 
 
-def recovery_block(distance_m: float | None, weekly_km: float | None) -> dict[str, Any]:
+def recovery_block(
+    distance_m: float | None, weekly_km: float | None, units: str | None = None
+) -> dict[str, Any]:
     """A rule-of-thumb easy block, not a prescription.
 
     About a day of recovery for every 3 km raced (a half is a week, a marathon two), the
@@ -137,7 +141,7 @@ def recovery_block(distance_m: float | None, weekly_km: float | None) -> dict[st
         elif (i - rest) % 2 == 0:
             run = early if i < rest + (total - rest) // 2 else late
             days.append({"offset": i + 1, "kind": "easy", "km": float(run),
-                         "title": f"Easy run, {run:g} km, conversational"})
+                         "title": f"Easy run, {units_mod.format_km_plain(run, units)}, conversational"})
         else:
             days.append({"offset": i + 1, "kind": "off", "km": None,
                          "title": "Off, or an easy spin or swim"})
@@ -146,8 +150,8 @@ def recovery_block(distance_m: float | None, weekly_km: float | None) -> dict[st
         "rest_days": rest,
         "plan": days,
         "note": (
-            "A rule of thumb: about a day of easy for every 3 km raced, with the first "
-            "days off running. Skip anything that hurts; soreness past day 3 or 4 means "
+            f"A rule of thumb: about a day of easy for every {units_mod.format_km_plain(3, units)} "
+            "raced, with the first days off running. Skip anything that hurts; soreness past day 3 or 4 means "
             "more rest, not less."
         ),
     }
@@ -183,6 +187,7 @@ def compute_review(store, today: date | None = None) -> dict[str, Any]:
         return empty  # race morning, nothing run yet: the pacing page is the page
 
     projection = _projection(store, race["date"])
+    units = basics_mod.current_units(store)
     lines: list[str] = []
     state = delta = None
     if result is None:
@@ -190,7 +195,7 @@ def compute_review(store, today: date | None = None) -> dict[str, Any]:
     else:
         lines.append(
             f"Finished in {clock(result['seconds'])}"
-            + (f", {clock_pace(result['pace_s_per_km'])}" if result["pace_s_per_km"] else "")
+            + (f", {clock_pace(result['pace_s_per_km'], units)}" if result["pace_s_per_km"] else "")
             + "."
         )
         if projection is None:
@@ -215,7 +220,7 @@ def compute_review(store, today: date | None = None) -> dict[str, Any]:
                     f"the likely time was {clock(projection['central'])}."
                 )
 
-    recovery = recovery_block(race.get("distance_m"), _recent_weekly_km(store, race["date"]))
+    recovery = recovery_block(race.get("distance_m"), _recent_weekly_km(store, race["date"]), units)
     return {
         "race": race,
         "days_since": days_since,
@@ -229,6 +234,5 @@ def compute_review(store, today: date | None = None) -> dict[str, Any]:
     }
 
 
-def clock_pace(pace_s_per_km: float) -> str:
-    s = int(round(pace_s_per_km))
-    return f"{s // 60}:{s % 60:02d} /km"
+def clock_pace(pace_s_per_km: float, units: str | None = None) -> str:
+    return units_mod.format_pace(pace_s_per_km, units) or ""

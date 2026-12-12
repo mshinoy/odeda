@@ -1,5 +1,6 @@
 // The training plan: the whole block, one week in detail, and the two corrections the
 // owner can make to a match the matcher got wrong.
+import { getUnitSystem } from "@/lib/format";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "@/api/client";
 import { queryKeys } from "@/api/queryClient";
@@ -107,12 +108,16 @@ export function useRaceForecast() {
  * previous plan stays on screen while a new target loads, so the table does not flicker.
  */
 export function useRacePacing(target: number | null, strategy: "even" | "negative") {
+  // A split is a kilometre, or a mile when the page is in miles.
+  const split = getUnitSystem() === "imperial" ? "mile" : "km";
   return useQuery({
-    queryKey: queryKeys.racePacing(target, strategy),
+    queryKey: queryKeys.racePacing(target, strategy, split),
     queryFn: async () =>
       unwrap(
         await api.GET("/api/race/pacing", {
-          params: { query: { ...(target === null ? {} : { target_s: target }), strategy } },
+          params: {
+            query: { ...(target === null ? {} : { target_s: target }), strategy, split },
+          },
         }),
       ),
     placeholderData: keepPreviousData,

@@ -2,9 +2,9 @@
 // is claimed about a session can be tested: nothing here guesses what the athlete meant,
 // it describes what the stretches were.
 import type { RunWalkSummary } from "@/api/adapters";
-import { formatPaceClock } from "@/lib/format";
+import { formatMinSec, formatPace, formatPaceBare } from "@/lib/format";
 
-const clock = (s: number) => formatPaceClock(s);
+const clock = (s: number) => formatMinSec(s);
 const num = (v: number | null | undefined): v is number => v !== null && v !== undefined;
 
 export interface StripSegment {
@@ -22,7 +22,7 @@ export function strip(rw: RunWalkSummary): StripSegment[] {
     kind: s.kind,
     widthPct: (s.seconds / total) * 100,
     title: `${s.kind === "run" ? "Run" : "Walk"} ${Math.floor(i / 2) + 1}: ${clock(s.seconds)}${
-      s.paceSPerKm ? ` at ${clock(s.paceSPerKm)} /km` : ""
+      s.paceSPerKm ? ` at ${formatPace(s.paceSPerKm)}` : ""
     }${s.hr ? `, ${s.hr} bpm` : ""}`,
   }));
 }
@@ -49,7 +49,7 @@ export function driftLine(rw: RunWalkSummary): string | null {
   }
   const [pa, pb] = rw.drift.runPaceSPerKm;
   if (num(pa) && num(pb) && Math.abs(pb - pa) >= 10) {
-    parts.push(`run pace from ${clock(pa)} to ${clock(pb)} /km`);
+    parts.push(`run pace from ${formatPaceBare(pa)} to ${formatPace(pb)}`);
   }
   const [ha, hb] = rw.drift.runHr;
   if (num(ha) && num(hb) && Math.abs(hb - ha) >= 4) {

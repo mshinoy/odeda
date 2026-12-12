@@ -8,7 +8,8 @@ import type { Performance } from "@/api/queries/usePerformance";
 import { sessionLabel, VERDICT_DISPLAY } from "@/features/plan/planView";
 import {
   formatDate,
-  formatDecimal,
+  formatKm,
+  formatKmBare,
   formatDistance,
   formatDuration,
   formatHeartRate,
@@ -53,7 +54,7 @@ export function planAnswer(plan: ActivityPlan | undefined): PlanAnswer | null {
 
   const measured = min !== null && actual !== null && max !== null && max > 0;
   const big = measured
-    ? `${formatDecimal(actual / 1000)} of ${formatDecimal(min / 1000)} km`
+    ? `${formatKmBare(actual / 1000)} of ${formatKm(min / 1000)}`
     : session.title.trim();
   const asked =
     min === null

@@ -3,8 +3,9 @@
 // so their crosshairs line up.
 import type { ActivityStreams } from "@/api/adapters";
 import { decimalStep, MINUTES_STEPS, stepFrom } from "@/charts/axisScale";
-import { formatDistance, formatDuration } from "@/lib/format";
+import { distanceToMetres, distanceValue, formatDistance, formatDuration } from "@/lib/format";
 
+/** "km" is the distance axis, in kilometres or miles, whichever unit is on; "min" is time. */
 export type StreamXUnit = "km" | "min";
 
 export interface StreamXAxis {
@@ -36,13 +37,13 @@ export function hasDistance(streams: ActivityStreams): boolean {
  */
 export function streamXValues(streams: ActivityStreams, unit: StreamXUnit): number[] {
   return unit === "km"
-    ? forwardFilled(streams.distanceM).map((metres) => metres / 1000)
+    ? forwardFilled(streams.distanceM).map(distanceValue)
     : streams.elapsedS.map((seconds) => seconds / 60);
 }
 
 /** Tick labels and tooltips for a unit: "3.4 km" or "12:30". */
 export function formatX(unit: StreamXUnit, value: number): string {
-  return unit === "km" ? formatDistance(value * 1000) : formatDuration(value * 60);
+  return unit === "km" ? formatDistance(distanceToMetres(value)) : formatDuration(value * 60);
 }
 
 function distanceAxis(streams: ActivityStreams): StreamXAxis {

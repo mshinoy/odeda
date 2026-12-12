@@ -46,3 +46,11 @@ Read this part before you rely on the app. The short list is in the [README](../
   parsers checked against the real payloads. It has not been run for months on end,
   and long-running stability, concurrent browsers, ARM builds and databases past a few
   hundred megabytes are untested.
+
+## Units
+
+Imperial changes the display, not the data. Body weight stays in kilograms and swims stay in
+metres per 100 m. Names made earlier (a route called "9.4 km loop", an imported plan title)
+keep the unit they were written in. The server's own sentences (the weekly digest, the race
+review) follow the unit saved on the install, so on the read-only demo, where the choice is
+kept in the visitor's browser, those lines stay in kilometres.

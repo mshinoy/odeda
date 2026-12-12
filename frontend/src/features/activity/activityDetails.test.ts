@@ -4,15 +4,15 @@ import { bestEffortRows, chartedSplits, hasZoneTime } from "@/features/activity/
 describe("chartedSplits", () => {
   it("keeps timed splits when there are at least two", () => {
     const splits = [
-      { km: 1, seconds: 300, avgHr: null },
-      { km: 2, seconds: 0, avgHr: null },
-      { km: 3, seconds: 310, avgHr: 150 },
+      { km: 1, distanceM: 1000, seconds: 300, avgHr: null },
+      { km: 2, distanceM: 1000, seconds: 0, avgHr: null },
+      { km: 3, distanceM: 1000, seconds: 310, avgHr: 150 },
     ];
     expect(chartedSplits(splits).map((s) => s.km)).toEqual([1, 3]);
   });
 
   it("is empty for a single split", () => {
-    expect(chartedSplits([{ km: 1, seconds: 397, avgHr: 131 }])).toEqual([]);
+    expect(chartedSplits([{ km: 1, distanceM: 1000, seconds: 397, avgHr: 131 }])).toEqual([]);
     expect(chartedSplits([])).toEqual([]);
   });
 });

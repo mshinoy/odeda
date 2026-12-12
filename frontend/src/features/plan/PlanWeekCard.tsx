@@ -3,7 +3,13 @@ import type { PlanSession } from "@/api/queries/usePlan";
 import { StatusDot } from "@/components/StatusDot";
 import type { CalendarWeek } from "@/features/plan/planView";
 import { sessionLabel, VERDICT_DISPLAY } from "@/features/plan/planView";
-import { formatDate, formatDecimal, formatDistance, formatWeekday } from "@/lib/format";
+import {
+  distanceUnit,
+  formatDate,
+  formatDistance,
+  formatKmBare,
+  formatWeekday,
+} from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 interface PlanWeekCardProps {
@@ -32,7 +38,7 @@ export function PlanWeekCard({ title, week, preview, onCorrect, detail }: PlanWe
           <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
           <span className="text-muted-foreground text-sm">
             {summary.sessions_done} of {summary.sessions_prescribed} sessions ·{" "}
-            {formatDecimal(summary.actual_km)} of {formatDecimal(summary.planned_km)} km
+            {formatKmBare(summary.actual_km)} of {formatKmBare(summary.planned_km)} {distanceUnit()}
           </span>
         </div>
         {onCorrect && (

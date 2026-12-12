@@ -3,15 +3,20 @@
 import type { ActivityStreams } from "@/api/adapters";
 import type { ActivityKind } from "@/lib/activityKind";
 import {
+  MISSING,
   formatElevation,
   formatHeartRate,
   formatKmh,
-  formatKmhBare,
-  formatPace,
-  formatPaceClock,
+  formatMinSec,
   formatPer100m,
   formatPercent,
+  formatSpeedValue,
+  formatStride,
+  formatSpeedValueBare,
   formatSportSpeed,
+  paceUnit,
+  paceValue,
+  speedValue,
 } from "@/lib/format";
 
 export type MetricKey =
@@ -119,7 +124,7 @@ export const metrics: Record<MetricKey, MetricDefinition> = {
     scaleValues: (s) => s.strideCm ?? [],
     plotValues: (s) => s.strideCm ?? [],
     invertAxis: false,
-    formatScaleValue: (cm) => `${(cm / 100).toFixed(2)} m`,
+    formatScaleValue: (cm) => formatStride(cm),
   },
 };
 
@@ -139,7 +144,10 @@ export function availableMetrics(streams: ActivityStreams): MetricDefinition[] {
 export interface PaceScale {
   /** "Pace" or "Speed": what this sport calls the metric. */
   label: string;
-  /** What the chart plots, from `smoothSpeedMps`. */
+  /**
+   * What the chart plots, from `smoothSpeedMps`, already in the display unit (seconds per
+   * km or per mile, km/h or mph), so ticks land on round numbers of the unit on screen.
+   */
   values: (streams: ActivityStreams) => (number | null)[];
   /** True for the time-per-distance units, where a smaller number belongs higher up. */
   invert: boolean;
@@ -147,7 +155,7 @@ export interface PaceScale {
   seconds: boolean;
   /** The smallest y span worth showing, in the plotted unit. */
   minSpan: number;
-  /** A plotted value with its unit: "5:12 /km", "19.3 km/h", "1:42 /100m". */
+  /** A plotted value with its unit: "5:12 /km" or "8:03 /mi", "19.3 km/h", "1:42 /100m". */
   format: (value: number) => string;
   /** The same without the unit, for the ticks that do not carry it. */
   formatBare: (value: number) => string;
@@ -157,12 +165,15 @@ const KMH_PER_MPS = 3.6;
 
 const PACE_PER_KM: PaceScale = {
   label: "Pace",
-  values: (s) => s.paceSPerKm,
+  values: (s) => s.paceSPerKm.map((v) => (v === null ? null : paceValue(v))),
   invert: true,
   seconds: true,
   minSpan: 30,
-  format: formatPace,
-  formatBare: formatPaceClock,
+  format: (value) => {
+    const clock = formatMinSec(value);
+    return clock === MISSING ? MISSING : `${clock} ${paceUnit()}`;
+  },
+  formatBare: formatMinSec,
 };
 
 const PACE_PER_100M: PaceScale = {
@@ -173,17 +184,18 @@ const PACE_PER_100M: PaceScale = {
   // A pool set varies far less than a road run, so a tighter floor keeps the line real.
   minSpan: 20,
   format: formatPer100m,
-  formatBare: formatPaceClock,
+  formatBare: formatMinSec,
 };
 
 const SPEED_KMH: PaceScale = {
   label: "Speed",
-  values: (s) => s.smoothSpeedMps.map((mps) => (mps === null ? null : mps * KMH_PER_MPS)),
+  values: (s) =>
+    s.smoothSpeedMps.map((mps) => (mps === null ? null : speedValue(mps * KMH_PER_MPS))),
   invert: false,
   seconds: false,
   minSpan: 2,
-  format: formatKmh,
-  formatBare: formatKmhBare,
+  format: formatSpeedValue,
+  formatBare: formatSpeedValueBare,
 };
 
 /** The unit a sport's speed chart reads in. Matches `formatSportSpeed`. */

@@ -108,8 +108,8 @@ export function ChangePlanCard({ plan, onEditWeek }: ChangePlanCardProps) {
         <span className="text-sm font-medium">Upload a new plan</span>
         <p className="text-muted-foreground text-sm">
           A calendar file (.ics), or a table (.csv) with <code>date</code>, <code>title</code> and
-          optionally <code>distance_km</code> columns. Earlier weeks keep the plan they were judged
-          against.
+          optionally <code>distance_km</code> columns (always kilometres). Earlier weeks keep the
+          plan they were judged against.
         </p>
         <div className="flex flex-wrap items-end gap-3">
           <input

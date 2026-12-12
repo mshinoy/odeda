@@ -20,7 +20,7 @@ import {
   WEEKDAYS,
   withDay,
 } from "@/features/plan/tableView";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatKm } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /**
@@ -113,7 +113,10 @@ export function FollowPlanCard() {
       question="Follow Hal Higdon's, or any plan, with your own week fitted around it."
     >
       {plans.map((plan) => (
-        <div key={plan.id} className="bg-muted/50 flex flex-col gap-2 rounded-xl border p-4 text-sm">
+        <div
+          key={plan.id}
+          className="bg-muted/50 flex flex-col gap-2 rounded-xl border p-4 text-sm"
+        >
           <span className="font-medium">
             {plan.name} · week {plan.week} of {plan.weeks}
           </span>
@@ -180,8 +183,8 @@ export function FollowPlanCard() {
             </Button>
           )}
           <span className="text-muted-foreground text-xs">
-            A table (a row per week), or a file with a row per session: <code>week,day,session</code>{" "}
-            or dated rows from a training site.
+            A table (a row per week), or a file with a row per session:{" "}
+            <code>week,day,session</code> or dated rows from a training site.
           </span>
         </div>
         {grid === null ? (
@@ -300,7 +303,7 @@ export function FollowPlanCard() {
       {preview && (
         <div className="flex flex-col gap-4 border-t pt-5">
           <span className="text-sm font-medium">
-            {preview.name} · {preview.weeks} weeks · peak {preview.peak_run_km} km a week
+            {preview.name} · {preview.weeks} weeks · peak {formatKm(preview.peak_run_km)} a week
           </span>
           <ul className="flex flex-col gap-1 text-sm">
             {lines.map((l) => (
@@ -315,7 +318,7 @@ export function FollowPlanCard() {
               <span>
                 Want the plan's own numbers for the earlier weeks too? Take over from its first week
                 instead. Those weeks are then judged again against the plan, so their planned
-                kilometres and adherence change.
+                distances and adherence change.
               </span>
               <Button
                 size="sm"

@@ -1,7 +1,7 @@
 import type { RaceForecast } from "@/api/queries/usePlan";
 import { InfoPopover } from "@/components/InfoPopover";
 import { adjustmentNote } from "@/features/status/forecast";
-import { formatDuration } from "@/lib/format";
+import { distanceUnit, formatDuration, formatKm, kmValue } from "@/lib/format";
 
 /**
  * How the finish range and the race-morning form were worked out, in a popup: the answer
@@ -33,10 +33,10 @@ export function ForecastWorking({ forecast }: { forecast: RaceForecast }) {
       )}
       {form && (
         <p>
-          {Math.round(form.planned_km_remaining)} km still planned, priced at{" "}
-          {form.load_per_km.toFixed(1)} load per km
+          {formatKm(form.planned_km_remaining, 0)} still planned, priced at{" "}
+          {(form.load_per_km / kmValue(1)).toFixed(1)} load per {distanceUnit()}
           {form.km_done_pct !== null
-            ? `, the likely line at your recent ${Math.round(form.km_done_pct)}% of the plan's kilometres`
+            ? `, the likely line at your recent ${Math.round(form.km_done_pct)}% of the plan's ${distanceUnit() === "mi" ? "miles" : "kilometres"}`
             : ""}
           .
         </p>

@@ -1,7 +1,29 @@
 // What the page says about heat and pace, in one testable place. The numbers come from
 // `/api/weather/effect`; nothing here is arithmetic beyond the plain cost at a temperature.
 import type { WeatherEffect } from "@/api/queries/useWeatherEffect";
-import { formatDecimal, formatPace } from "@/lib/format";
+import {
+  formatDecimal,
+  formatPace,
+  paceUnit,
+  paceValue,
+  temperatureDelta,
+  temperatureUnit,
+  temperatureValue,
+} from "@/lib/format";
+
+/** "3 s/km" or "5 s/mi": a pace change, whichever unit is on. */
+function paceChange(secondsPerKm: number, digits = 0): string {
+  return `${formatDecimal(paceValue(secondsPerKm), digits)} s${paceUnit()}`;
+}
+
+/** A degree of the unit on screen, "°C" or "°F". */
+const degree = () => temperatureUnit();
+
+/** A per-°C rate as the rate per degree of the unit on screen: 1.8 per °C is 1 per °F. */
+const perDegree = (perCelsius: number) => perCelsius / temperatureDelta(1);
+
+/** A whole temperature in Celsius as the display unit, rounded: 32 → "90". */
+const shownTemp = (celsius: number) => Math.round(temperatureValue(celsius));
 
 /** Seconds per km lost at `temp`, against a cool day at `reference`; 0 at or below it. */
 export function costAt(slope: number, temp: number, reference: number): number {
@@ -39,14 +61,14 @@ export function heatAnswer(effect: WeatherEffect): HeatAnswer {
   if (hr.usable && hr.slope !== null) {
     heartRate =
       Math.abs(hr.slope) < 0.3
-        ? `Your heart rate barely changes with the heat (${formatDecimal(hr.slope, 2)} bpm per °C): you slow down to hold it.`
-        : `Your heart rate changes ${formatDecimal(hr.slope, 2)} bpm per °C.`;
+        ? `Your heart rate barely changes with the heat (${formatDecimal(perDegree(hr.slope), 2)} bpm per ${degree()}): you slow down to hold it.`
+        : `Your heart rate changes ${formatDecimal(perDegree(hr.slope), 2)} bpm per ${degree()}.`;
   }
   return {
     headline:
-      `Every °C above ${reference.toFixed(0)} costs you about ${formatDecimal(slope.slope, 1)} s/km ` +
-      `(give or take ${formatDecimal(plusMinus, 1)}).`,
-    example: `At ${example} °C that is about ${Math.round(cost)} s/km slower than on a cool day.`,
+      `Every ${degree()} above ${shownTemp(reference)} costs you about ` +
+      `${paceChange(perDegree(slope.slope), 1)} (give or take ${formatDecimal(paceValue(perDegree(plusMinus)), 1)}).`,
+    example: `At ${shownTemp(example)} ${degree()} that is about ${paceChange(cost)} slower than on a cool day.`,
     heartRate,
   };
 }
@@ -67,7 +89,7 @@ export function adjustedFor(
   };
 }
 
-/** "8:41 /km, 8:08 /km at 15 °C". */
+/** "8:41 /km, 8:08 /km at 15 °C" (or per mile and °F). */
 export function adjustedLine(a: { pace: number; adjusted: number; reference: number }): string {
-  return `${formatPace(a.adjusted)} at ${a.reference.toFixed(0)} °C (ran ${formatPace(a.pace)})`;
+  return `${formatPace(a.adjusted)} at ${shownTemp(a.reference)} ${degree()} (ran ${formatPace(a.pace)})`;
 }

@@ -24,7 +24,7 @@ import {
   formatKmh,
   formatKmhBare,
   formatPace,
-  formatPaceClock,
+  formatMinSec,
   formatPer100m,
   formatPercent,
   formatSetsReps,
@@ -132,17 +132,17 @@ describe("formatPace", () => {
   });
 });
 
-describe("formatPaceClock", () => {
+describe("formatMinSec", () => {
   it("formats m:ss without a unit", () => {
-    expect(formatPaceClock(312)).toBe("5:12");
-    expect(formatPaceClock(359.6)).toBe("6:00");
-    expect(formatPaceClock(605)).toBe("10:05");
+    expect(formatMinSec(312)).toBe("5:12");
+    expect(formatMinSec(359.6)).toBe("6:00");
+    expect(formatMinSec(605)).toBe("10:05");
   });
 
   it("treats zero, negative or missing as missing", () => {
-    expect(formatPaceClock(0)).toBe(MISSING);
-    expect(formatPaceClock(-5)).toBe(MISSING);
-    for (const input of missingInputs) expect(formatPaceClock(input)).toBe(MISSING);
+    expect(formatMinSec(0)).toBe(MISSING);
+    expect(formatMinSec(-5)).toBe(MISSING);
+    for (const input of missingInputs) expect(formatMinSec(input)).toBe(MISSING);
   });
 });
 

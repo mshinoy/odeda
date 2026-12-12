@@ -187,3 +187,28 @@ class TestEndpoint:
     def test_no_race_is_an_empty_plan_not_an_error(self, client):
         body = client.get("/api/race/pacing").json()
         assert body["race"] is None and body["splits"] == []
+
+
+class TestMileSplits:
+    MILE = 1609.344
+
+    def test_a_half_marathon_is_thirteen_miles_and_a_bit(self):
+        rows = P.split_plan(TARGET, DISTANCE, split_m=self.MILE)
+        # 21097.5 / 1609.344 = 13.109 miles: thirteen full ones and 0.109 of a mile (175.7 m).
+        assert len(rows) == 14
+        assert [r["distance_m"] for r in rows[:13]] == [pytest.approx(self.MILE, abs=0.05)] * 13
+        assert rows[-1]["distance_m"] == pytest.approx(DISTANCE - 13 * self.MILE, abs=0.1)
+        assert rows[-1]["end_m"] == pytest.approx(DISTANCE)
+
+    def test_they_still_add_up_to_the_target_and_pace_is_per_km(self):
+        rows = P.split_plan(TARGET, DISTANCE, [5200], split_m=self.MILE)
+        assert sum(r["split_s"] for r in rows) == pytest.approx(TARGET, abs=0.05)
+        # An even mile at 3:30 for the half is 3:30:00 / 21.0975 km = 597.3 s/km.
+        assert rows[5]["pace_s_per_km"] == pytest.approx(597.3, abs=2)
+        assert rows[5]["split_s"] == pytest.approx(rows[5]["pace_s_per_km"] * self.MILE / 1000, abs=0.2)
+
+    def test_a_turn_lands_in_the_mile_it_falls_in(self):
+        flat = P.split_plan(TARGET, DISTANCE, split_m=self.MILE)
+        turny = P.split_plan(TARGET, DISTANCE, [10500], split_m=self.MILE)
+        # 10500 m is 6.52 miles, so mile 7 (index 6).
+        assert turny[6]["split_s"] > flat[6]["split_s"] + P.TURN_COST_S * 0.8

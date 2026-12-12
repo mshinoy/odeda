@@ -335,6 +335,7 @@ describe("toActivity", () => {
       decoupling_pct: 2.5,
       efficiency_factor: 1.242,
       km_splits: [{ km: 1, seconds: 282, avg_hr: 165 }],
+      split_m: 1000,
       laps: [],
       workout_steps: [],
       gear: [],
@@ -346,7 +347,7 @@ describe("toActivity", () => {
     const activity = toActivity(detail, streams, toActivityTrack(streams));
 
     expect(activity.summary.name).toBe("Morning trail");
-    expect(activity.splits).toEqual([{ km: 1, seconds: 282, avgHr: 165 }]);
+    expect(activity.splits).toEqual([{ km: 1, distanceM: 1000, seconds: 282, avgHr: 165 }]);
     expect(activity.bestEfforts[0]).toEqual({ label: "1 km", distanceM: 1000, seconds: 250 });
     expect(activity.route).toEqual({
       id: 4,

@@ -2,13 +2,13 @@
 // place they become sentences, so the wording is tested and changed in one spot.
 import type { Catchup, CatchupSession, CatchupWarning } from "@/api/queries/usePlan";
 import { standingTitle } from "@/features/plan/steerView";
-import { formatDate, formatDecimal, formatPercent, formatWeekday } from "@/lib/format";
+import { formatDate, formatKm, formatKmBare, formatPercent, formatWeekday } from "@/lib/format";
 
 /** The label the card carries: the app reads and judges a plan, it does not coach. */
 export const SUGGESTION_NOTE =
   "A suggestion from your own numbers, not coaching or medical advice.";
 
-const km = (value: number | null | undefined) => `${formatDecimal(value)} km`;
+const km = (value: number | null | undefined) => formatKm(value);
 
 /** What the path starts from, or why there is none. */
 export function catchupHeadline(c: Catchup): string {
@@ -30,7 +30,7 @@ export function catchupHeadline(c: Catchup): string {
 
 /** The rule it follows, so the numbers can be checked. */
 export function rulesLine(c: Catchup): string {
-  return `Weekly kilometres rise ${c.ramp.weekly_pct}% a week; the long run builds ${c.ramp.long_pct}% a week and never goes past the plan's long run. It moves the plan's own runs and adds none.`;
+  return `Weekly distance rises ${c.ramp.weekly_pct}% a week; the long run builds ${c.ramp.long_pct}% a week and never goes past the plan's long run. It moves the plan's own runs and adds none.`;
 }
 
 /** Whether the ramp gets to the plan's weeks: said plainly, with the figure it can reach. */
@@ -101,6 +101,6 @@ export function sessionLine(s: CatchupSession): string {
   const day = `${formatWeekday(s.day)} ${formatDate(s.day)} · ${title}`;
   if (s.suggested_km < 0.05) return `${day} · none needed (plan ${km(s.plan_km)})`;
   const against =
-    Math.abs(s.suggested_km - s.plan_km) < 0.05 ? "" : ` (plan ${formatDecimal(s.plan_km)})`;
+    Math.abs(s.suggested_km - s.plan_km) < 0.05 ? "" : ` (plan ${formatKmBare(s.plan_km)})`;
   return `${day} · ${km(s.suggested_km)}${against}`;
 }

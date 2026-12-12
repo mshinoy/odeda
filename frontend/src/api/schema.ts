@@ -1073,6 +1073,9 @@ export interface paths {
         /**
          * Api Activity
          * @description One activity with everything derived from it. The stream is `/streams`.
+         *
+         *     `split` chooses the length of the splits: a kilometre, or a mile for a page in
+         *     imperial units. Everything else is metres and seconds either way.
          */
         get: operations["api_activity"];
         put?: never;
@@ -1865,6 +1868,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Api Units Save
+         * @description Metric or imperial. Only the display changes, so nothing is recomputed.
+         */
+        put: operations["api_units_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/password": {
         parameters: {
             query?: never;
@@ -1986,8 +2009,17 @@ export interface components {
              *     activity has no samples, no moving time or no average HR.
              */
             efficiency_factor: number | null;
-            /** Km Splits */
+            /**
+             * Km Splits
+             * @description The splits, each `split_m` long. The name is older than the mile option.
+             */
             km_splits: components["schemas"]["KmSplit"][];
+            /**
+             * Split M
+             * @description How long a split is, in metres: 1000, or 1609.344 when a mile was asked for.
+             * @default 1000
+             */
+            split_m: number;
             /**
              * Laps
              * @description The watch's laps in order; empty when none were fetched.
@@ -2939,6 +2971,13 @@ export interface components {
             hr_rest: number;
             /** Hr Max */
             hr_max: number;
+            /**
+             * Units
+             * @description How distance, pace, speed, climb and temperature are shown. Stored values do not change.
+             * @default metric
+             * @enum {string}
+             */
+            units: "metric" | "imperial";
             /** Hr Rest Default */
             hr_rest_default: number;
             /** Hr Max Default */
@@ -2968,6 +3007,13 @@ export interface components {
             hr_rest: number;
             /** Hr Max */
             hr_max: number;
+            /**
+             * Units
+             * @description How distance, pace, speed, climb and temperature are shown. Stored values do not change.
+             * @default metric
+             * @enum {string}
+             */
+            units: "metric" | "imperial";
             /** Hr Rest Default */
             hr_rest_default: number;
             /** Hr Max Default */
@@ -4974,7 +5020,7 @@ export interface components {
         KmSplit: {
             /**
              * Km
-             * @description 1-based kilometre number.
+             * @description 1-based number of the split: a kilometre, or a mile when `split_m` says so.
              */
             km: number;
             /** Seconds */
@@ -6498,6 +6544,12 @@ export interface components {
             course: components["schemas"]["PacingCourse"];
             /** Splits */
             splits: components["schemas"]["PacingSplit"][];
+            /**
+             * Split M
+             * @description How long a split is, in metres: 1000, or 1609.344 when a mile was asked for.
+             * @default 1000
+             */
+            split_m: number;
         };
         /**
          * RacePanel
@@ -8146,6 +8198,22 @@ export interface components {
             /** Activity Type */
             activity_type: string;
         };
+        /** UnitsRequest */
+        UnitsRequest: {
+            /**
+             * Units
+             * @enum {string}
+             */
+            units: "metric" | "imperial";
+        };
+        /** UnitsSaved */
+        UnitsSaved: {
+            /**
+             * Units
+             * @enum {string}
+             */
+            units: "metric" | "imperial";
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -8253,8 +8321,21 @@ export interface components {
         };
         /** WeatherBand */
         WeatherBand: {
-            /** Label */
+            /**
+             * Label
+             * @description The band in Celsius. The page words it again from `lo_c` and `hi_c`, in the unit it shows.
+             */
             label: string;
+            /**
+             * Lo C
+             * @description Inclusive low edge, null for "under".
+             */
+            lo_c?: number | null;
+            /**
+             * Hi C
+             * @description Exclusive high edge, null for "and over".
+             */
+            hi_c?: number | null;
             /** N */
             n: number;
             /** Median Pace S Per Km */
@@ -9257,6 +9338,7 @@ export interface operations {
             query?: {
                 target_s?: number | null;
                 strategy?: "even" | "negative";
+                split?: "km" | "mile";
             };
             header?: never;
             path?: never;
@@ -10263,7 +10345,9 @@ export interface operations {
     };
     api_activity: {
         parameters: {
-            query?: never;
+            query?: {
+                split?: "km" | "mile";
+            };
             header?: never;
             path: {
                 activity_id: string;
@@ -11758,6 +11842,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BasicsSaved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_units_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnitsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitsSaved"];
                 };
             };
             /** @description Validation Error */

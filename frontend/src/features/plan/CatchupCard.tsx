@@ -12,7 +12,7 @@ import {
   thisWeekLine,
   warningText,
 } from "@/features/plan/catchupView";
-import { formatDate, formatDecimal } from "@/lib/format";
+import { distanceUnit, formatDate, formatKmBare } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /**
@@ -66,7 +66,7 @@ export function CatchupCard() {
           <div className="flex flex-col">
             <div className="text-muted-foreground flex gap-4 pb-2 text-xs">
               <span className="w-28 shrink-0">Week of</span>
-              <span className="w-28 shrink-0 text-right">Run km</span>
+              <span className="w-28 shrink-0 text-right">Run {distanceUnit()}</span>
               <span className="w-28 shrink-0 text-right">Long run</span>
               <span className="grow" />
             </div>
@@ -85,20 +85,20 @@ export function CatchupCard() {
                         )}
                       </span>
                       <span className="w-28 shrink-0 text-right tabular-nums">
-                        {formatDecimal(week.path_km)}
+                        {formatKmBare(week.path_km)}
                         {week.path_km !== week.plan_km && (
                           <span className="text-muted-foreground">
                             {" "}
-                            of {formatDecimal(week.plan_km)}
+                            of {formatKmBare(week.plan_km)}
                           </span>
                         )}
                       </span>
                       <span className="w-28 shrink-0 text-right tabular-nums">
-                        {week.long_path_km === null ? "–" : formatDecimal(week.long_path_km)}
+                        {week.long_path_km === null ? "–" : formatKmBare(week.long_path_km)}
                         {week.long_path_km !== null && week.long_path_km !== week.long_plan_km && (
                           <span className="text-muted-foreground">
                             {" "}
-                            of {formatDecimal(week.long_plan_km)}
+                            of {formatKmBare(week.long_plan_km)}
                           </span>
                         )}
                       </span>

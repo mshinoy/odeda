@@ -19,7 +19,10 @@ guesses are not.
 
 **Every distance needs an explicit unit.** The gym event's description is 2.5 KB of
 routine containing `1x4-6`, `2x10-12` and `8-10 per leg`; a bare-number reader finds an
-8-10 km run in a set of step-ups.
+8-10 km run in a set of step-ups. The unit may be kilometres or miles (`7 mi`, `7 miles`,
+`3.5-4 mi`), and is converted to metres here, once; the one place a bare number is still
+read is straight after a named plan's cue (`Higdon says 7.2`), where it is kilometres as
+it always was.
 """
 
 from __future__ import annotations
@@ -29,6 +32,8 @@ import functools
 import re
 from dataclasses import dataclass, replace
 from typing import Iterable, Mapping
+
+from ..units import METRES_PER_MILE
 
 #: Weekday tokens as the owner writes them, mapped to `datetime.weekday()`.
 WEEKDAYS = {
@@ -92,7 +97,7 @@ def _voice_patterns(voices: tuple[str, ...]) -> tuple[re.Pattern[str], re.Patter
         # The number anchored to the cue. With no unit it is kilometres.
         re.compile(
             rf"(?:(?:{names})\s+{_VERBS}|PLAN\s+ASKS)\s+"
-            r"(?:(?P<half>HALF\s+MARATHON)|(?P<n>\d+(?:\.\d+)?)\s*(?P<unit>km|k)?(?![A-Za-z0-9]))",
+            r"(?:(?P<half>HALF\s+MARATHON)|(?P<n>\d+(?:\.\d+)?)\s*(?P<unit>miles?|mi|km|k)?(?![A-Za-z0-9]))",
             re.IGNORECASE,
         ),
     )
@@ -109,11 +114,23 @@ def voices_from_header(header: Mapping[str, object] | None) -> tuple[str, ...]:
 
 _PAREN = re.compile(r"\([^)]*\)")
 
-#: `18 km`, `14-15 km`, `8–10 km` (en dash), `6.4km`, `5 k`, `10K`. The unit is required.
+#: `18 km`, `14-15 km`, `8–10 km` (en dash), `6.4km`, `5 k`, `10K`, `7 mi`, `3.5 miles`.
+#: The unit is required. Miles are tried before the bare `m` of metres, and `\b` keeps
+#: "45 min" from reading as 45 miles or 45 metres.
 _DISTANCE = re.compile(
-    r"(?P<lo>\d+(?:\.\d+)?)\s*(?:[-–—]\s*(?P<hi>\d+(?:\.\d+)?))?\s*(?P<unit>km|k|m)\b",
+    r"(?P<lo>\d+(?:\.\d+)?)\s*(?:[-–—]\s*(?P<hi>\d+(?:\.\d+)?))?\s*(?P<unit>miles?|mi|kilometres?|kilometers?|km|k|m)\b",
     re.IGNORECASE,
 )
+
+
+def _metres_per(unit: str | None) -> float:
+    """Metres in one of `unit` as written: m, km/k, or mi/mile(s). No unit is kilometres."""
+    unit = (unit or "km").lower()
+    if unit == "m":
+        return 1.0
+    if unit.startswith("mi"):
+        return METRES_PER_MILE
+    return 1000.0
 #: `45 min`, `1h30`, `90 minutes`.
 _DURATION = re.compile(
     r"(?:(?P<h>\d+)\s*h(?:ours?)?\s*(?P<hm>\d+)?|(?P<m>\d+)\s*(?:min|minutes?)\b)",
@@ -236,8 +253,7 @@ def _first_distance(text: str) -> tuple[float | None, float | None]:
     match = _DISTANCE.search(text)
     if not match:
         return None, None
-    unit = match.group("unit").lower()
-    scale = 1.0 if unit == "m" else 1000.0
+    scale = _metres_per(match.group("unit"))
     # Rounded because 16.1 * 1000 is 16100.000000000002 in binary floating point, and a
     # target that fails an equality check against itself is a target nobody can test.
     lo = round(float(match.group("lo")) * scale, 1)
@@ -252,7 +268,7 @@ def find_plan_distance(text: str) -> float | None:
         return None
     if match.group("half"):
         return HALF_MARATHON_M
-    return round(float(match.group("n")) * 1000.0, 1)
+    return round(float(match.group("n")) * _metres_per(match.group("unit")), 1)
 
 
 def find_duration(text: str) -> float | None:

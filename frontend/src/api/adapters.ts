@@ -118,7 +118,10 @@ export interface ActivityTrack {
 }
 
 export interface Split {
+  /** 1-based number of the split: a kilometre, or a mile on imperial. */
   km: number;
+  /** How long it is, in metres: 1000 or 1609.344. */
+  distanceM: number;
   seconds: number;
   avgHr: number | null;
 }
@@ -976,7 +979,12 @@ export function toActivity(
     summary: toActivitySummary(detail.activity),
     hasGps: detail.has_gps,
     hrZones: detail.hr_zones.map((z) => ({ zone: z.zone, seconds: z.seconds })),
-    splits: detail.km_splits.map((s) => ({ km: s.km, seconds: s.seconds, avgHr: s.avg_hr })),
+    splits: detail.km_splits.map((s) => ({
+      km: s.km,
+      distanceM: detail.split_m,
+      seconds: s.seconds,
+      avgHr: s.avg_hr,
+    })),
     laps: detail.laps.map((l) => ({
       index: l.lap_index,
       startS: l.start_offset_s,
