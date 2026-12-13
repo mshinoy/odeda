@@ -19,7 +19,16 @@ import { dayAxis, HEALTH_CHART_GRID } from "@/charts/health/dayAxis";
 import type { BodySeries } from "@/api/queries/useBody";
 import type { ColorTokens } from "@/design/tokens";
 import { fontFamily, fontSize } from "@/design/typography";
-import { formatDate, formatDecimal, formatSigned, formatWithUnit, MISSING } from "@/lib/format";
+import {
+  formatDate,
+  formatDecimal,
+  formatSigned,
+  formatWithUnit,
+  MISSING,
+  weightUnit,
+  weightValue,
+} from "@/lib/format";
+import { inWeightUnit } from "./weightUnit";
 
 export interface WeightTrendInput {
   series: BodySeries;
@@ -32,7 +41,7 @@ export const TREND_LABEL = "Trend";
 const MAX_Y_INTERVALS = 3;
 const Y_PADDING = 0.08;
 
-/** The smallest y span, in kg. Under this a steady month fills the chart with noise. */
+/** The smallest y span, in kg (converted to the unit on screen). Under this a steady month fills the chart with noise. */
 export const MIN_WEIGHT_SPAN_KG = 2;
 
 /** Faint, small and unconnected: evidence for the line, not a second line. */
@@ -53,9 +62,9 @@ export interface WeightScale {
  * the chart exists to show alongside it.
  */
 export function weightScale(series: BodySeries): WeightScale | null {
-  const range = quantileRange(series.weight_kg, 0, 1);
+  const range = quantileRange(inWeightUnit(series).weight_kg, 0, 1);
   if (range === null) return null;
-  const spread = padded(withMinSpan(range, MIN_WEIGHT_SPAN_KG), Y_PADDING);
+  const spread = padded(withMinSpan(range, weightValue(MIN_WEIGHT_SPAN_KG)), Y_PADDING);
   const step = decimalStep(spread[1] - spread[0], MAX_Y_INTERVALS);
   const [min, max] = snapToStep(spread, step);
   return { min, max, step };
@@ -70,9 +79,11 @@ export function weightTooltip(
 ): TooltipCard | null {
   const day = series.days[index];
   if (day === undefined) return null;
-  const reading = series.weight_kg[index] ?? null;
-  const trend = series.trend_kg[index] ?? null;
-  const kg = (value: number | null) => (value === null ? MISSING : formatWithUnit(value, "kg", 1));
+  const shown = inWeightUnit(series);
+  const reading = shown.weight_kg[index] ?? null;
+  const trend = shown.trend_kg[index] ?? null;
+  const kg = (value: number | null) =>
+    value === null ? MISSING : formatWithUnit(value, weightUnit(), 1);
   return {
     heading: formatDate(day, today),
     rows: [
@@ -81,7 +92,9 @@ export function weightTooltip(
       {
         label: "vs trend",
         value:
-          reading !== null && trend !== null ? `${formatSigned(reading - trend, 1)} kg` : MISSING,
+          reading !== null && trend !== null
+            ? `${formatSigned(reading - trend, 1)} ${weightUnit()}`
+            : MISSING,
       },
     ],
   };
@@ -106,7 +119,7 @@ export function buildWeightTrendOption({ series, tokens, today }: WeightTrendInp
         ...axisLabelStyle(tokens),
         formatter: (value: number) =>
           scale !== null && value === scale.max
-            ? formatWithUnit(value, "kg", 1)
+            ? formatWithUnit(value, weightUnit(), 1)
             : formatDecimal(value, 1),
       },
     },
@@ -124,7 +137,7 @@ export function buildWeightTrendOption({ series, tokens, today }: WeightTrendInp
       {
         type: "scatter",
         name: "Weigh-in",
-        data: [...series.weight_kg],
+        data: [...inWeightUnit(series).weight_kg],
         color: tokens.inkMuted,
         symbolSize: READING_SYMBOL_SIZE,
         itemStyle: { color: tokens.inkMuted, opacity: READING_OPACITY },
@@ -133,7 +146,7 @@ export function buildWeightTrendOption({ series, tokens, today }: WeightTrendInp
       {
         type: "line",
         name: TREND_LABEL,
-        data: [...series.trend_kg],
+        data: [...inWeightUnit(series).trend_kg],
         color: tokens.ink,
         lineStyle: { color: tokens.ink, width: 2 },
         emphasis: { disabled: true },

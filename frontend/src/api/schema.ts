@@ -2997,11 +2997,20 @@ export interface components {
             hr_max: number;
             /**
              * Units
-             * @description How distance, pace, speed, climb and temperature are shown. Stored values do not change.
+             * @description The Metric or Imperial preset the unit choices start from. Stored values do not change.
              * @default metric
              * @enum {string}
              */
             units: "metric" | "imperial";
+            /**
+             * Unit Choices
+             * @description The unit shown for each measure (distance, pace, speed, wind, temperature, elevation,
+             *     rain, weight): the preset with each measure's own choice on top.
+             * @default {}
+             */
+            unit_choices: {
+                [key: string]: string;
+            };
             /** Hr Rest Default */
             hr_rest_default: number;
             /** Hr Max Default */
@@ -3033,11 +3042,20 @@ export interface components {
             hr_max: number;
             /**
              * Units
-             * @description How distance, pace, speed, climb and temperature are shown. Stored values do not change.
+             * @description The Metric or Imperial preset the unit choices start from. Stored values do not change.
              * @default metric
              * @enum {string}
              */
             units: "metric" | "imperial";
+            /**
+             * Unit Choices
+             * @description The unit shown for each measure (distance, pace, speed, wind, temperature, elevation,
+             *     rain, weight): the preset with each measure's own choice on top.
+             * @default {}
+             */
+            unit_choices: {
+                [key: string]: string;
+            };
             /** Hr Rest Default */
             hr_rest_default: number;
             /** Hr Max Default */
@@ -8299,9 +8317,16 @@ export interface components {
         UnitsRequest: {
             /**
              * Units
-             * @enum {string}
+             * @description A preset. Sets every measure to it, so send it alone to switch in one click.
              */
-            units: "metric" | "imperial";
+            units?: ("metric" | "imperial") | null;
+            /**
+             * Measures
+             * @description Individual choices, measure -> unit, applied after the preset when both are sent.
+             */
+            measures?: {
+                [key: string]: string;
+            } | null;
         };
         /** UnitsSaved */
         UnitsSaved: {
@@ -8310,6 +8335,10 @@ export interface components {
              * @enum {string}
              */
             units: "metric" | "imperial";
+            /** Unit Choices */
+            unit_choices: {
+                [key: string]: string;
+            };
         };
         /** ValidationError */
         ValidationError: {

@@ -3,6 +3,7 @@
 // as MISSING. The unit system (metric or imperial) is read from here, so a value is converted
 // once, at the last step, and never round-trips back through the display unit.
 import type { ActivityKind } from "@/lib/activityKind";
+import unitsTable from "./unitsTable.json";
 
 export const MISSING = "–";
 
@@ -34,37 +35,149 @@ function fixedDigits(digits: number): Intl.NumberFormat {
 
 export type UnitSystem = "metric" | "imperial";
 
-/** 1 international mile, exactly. */
-export const METRES_PER_MILE = 1609.344;
-/** 1 international foot, exactly. */
-export const METRES_PER_FOOT = 0.3048;
+/** Every measure that can be shown in a unit of the person's choice. */
+export const MEASURES = [
+  "distance",
+  "pace",
+  "speed",
+  "wind",
+  "temperature",
+  "elevation",
+  "rain",
+  "weight",
+] as const;
+export type Measure = (typeof MEASURES)[number];
+/** One unit key per measure ("km", "min/mi", "F", "lb"). */
+export type UnitChoices = Record<Measure, string>;
 
-let system: UnitSystem = "metric";
+interface UnitSpec {
+  kind: "linear" | "pace" | "affine";
+  base_per_unit?: number;
+  metres?: number;
+  scale?: number;
+  offset?: number;
+  label: string;
+  name: string;
+  word: string;
+}
+interface MeasureSpec {
+  base: string;
+  units: Record<string, UnitSpec>;
+  presets: Record<UnitSystem, string>;
+}
+
+/**
+ * The table of units and exact factors (`unitsTable.json`, shared with `odeda/units.py`; a
+ * test on each side fails if they drift). Stored values are metres, seconds (pace: seconds
+ * per km), m/s, degrees Celsius, millimetres and kilograms.
+ */
+export const UNIT_TABLE = unitsTable.measures as unknown as Record<Measure, MeasureSpec>;
+
+/** The table entry for a unit. An unknown unit is a bug, never converted by guess. */
+function unitSpec(measure: Measure, unit: string): UnitSpec {
+  const found = UNIT_TABLE[measure].units[unit];
+  if (!found) throw new Error(`unknown ${measure} unit: ${unit}`);
+  return found;
+}
+
+/** 1 international mile, exactly. */
+export const METRES_PER_MILE = unitSpec("distance", "mi").base_per_unit as number;
+/** 1 international foot, exactly. */
+export const METRES_PER_FOOT = unitSpec("elevation", "ft").base_per_unit as number;
+const KMH_PER_MPS = 3.6;
+
+/** The units a Metric or Imperial preset stands for. */
+export function presetChoices(preset: UnitSystem): UnitChoices {
+  return Object.fromEntries(MEASURES.map((m) => [m, UNIT_TABLE[m].presets[preset]])) as UnitChoices;
+}
+
+/**
+ * A saved set of choices made safe: a measure that is missing or names a unit not in the
+ * table falls back to the preset's, never to a guess.
+ */
+export function normalizeChoices(
+  raw: Partial<Record<string, unknown>> | null | undefined,
+  preset: UnitSystem = "metric",
+): UnitChoices {
+  const base = presetChoices(preset);
+  for (const m of MEASURES) {
+    const unit = raw?.[m];
+    if (typeof unit === "string" && Object.hasOwn(UNIT_TABLE[m].units, unit)) base[m] = unit;
+  }
+  return base;
+}
+
+/** "metric" or "imperial" when the choices are exactly that preset, otherwise null (custom). */
+export function presetOf(choices: UnitChoices): UnitSystem | null {
+  for (const preset of ["metric", "imperial"] as const) {
+    const want = presetChoices(preset);
+    if (MEASURES.every((m) => choices[m] === want[m])) return preset;
+  }
+  return null;
+}
+
+let choices: UnitChoices = presetChoices("metric");
 
 /** Set once at startup from the saved choice, and again when it changes. */
+export function setUnitChoices(next: UnitChoices): void {
+  choices = next;
+}
+
+export function getUnitChoices(): UnitChoices {
+  return choices;
+}
+
+/** Puts a whole preset in force. */
 export function setUnitSystem(next: UnitSystem): void {
-  system = next;
+  choices = presetChoices(next);
 }
 
+/** The preset the current choices equal, or "metric" when they are a mix. */
 export function getUnitSystem(): UnitSystem {
-  return system;
+  return presetOf(choices) ?? "metric";
 }
 
-const imperial = () => system === "imperial";
+function spec(measure: Measure): UnitSpec {
+  return unitSpec(measure, choices[measure]);
+}
+
+/** A stored value in a given unit of its measure. `delta` treats it as a difference. */
+export function convertValue(measure: Measure, unit: string, base: number, delta = false): number {
+  const u = unitSpec(measure, unit);
+  if (u.kind === "pace") return (base * (u.metres as number)) / 1000;
+  if (u.kind === "affine") return base * (u.scale as number) + (delta ? 0 : (u.offset as number));
+  return base / (u.base_per_unit as number);
+}
+
+/** The inverse of `convertValue`: what was typed in a unit, as the stored value. */
+export function toStored(measure: Measure, unit: string, value: number): number {
+  const u = unitSpec(measure, unit);
+  if (u.kind === "pace") return (value * 1000) / (u.metres as number);
+  if (u.kind === "affine") return (value - (u.offset as number)) / (u.scale as number);
+  return value * (u.base_per_unit as number);
+}
+
+/** What is printed after a number of this measure in the unit now chosen: "km", "/mi", "°F". */
+export function unitLabel(measure: Measure): string {
+  return spec(measure).label;
+}
+
+const inUnit = (measure: Measure, base: number, delta = false) =>
+  convertValue(measure, choices[measure], base, delta);
 
 /** "km" or "mi": the unit `distanceValue` is in. */
-export function distanceUnit(): "km" | "mi" {
-  return imperial() ? "mi" : "km";
+export function distanceUnit(): string {
+  return unitLabel("distance");
 }
 
 /** Metres as a number of kilometres or miles, unrounded, for chart axes and labels. */
 export function distanceValue(metres: number): number {
-  return imperial() ? metres / METRES_PER_MILE : metres / 1000;
+  return inUnit("distance", metres);
 }
 
 /** What someone typed in a distance box (km or miles, whichever is on) as metres. */
 export function distanceToMetres(value: number): number {
-  return imperial() ? value * METRES_PER_MILE : value * 1000;
+  return toStored("distance", choices.distance, value);
 }
 
 /** Metres as the text of a distance box in the unit on screen: 10000 is "10", or "6.214" in miles. */
@@ -78,48 +191,83 @@ export function kmValue(km: number): number {
 }
 
 /** "/km" or "/mi". */
-export function paceUnit(): "/km" | "/mi" {
-  return imperial() ? "/mi" : "/km";
+export function paceUnit(): string {
+  return unitLabel("pace");
 }
 
 /** Seconds per km as seconds per km or per mile, whichever is on: 300 s/km is 483 s/mile. */
 export function paceValue(secondsPerKm: number): number {
-  return imperial() ? (secondsPerKm * METRES_PER_MILE) / 1000 : secondsPerKm;
+  return inUnit("pace", secondsPerKm);
 }
 
-/** "km/h" or "mph". */
-export function speedUnit(): "km/h" | "mph" {
-  return imperial() ? "mph" : "km/h";
+/** "km/h", "mph", "m/s" or "kn". */
+export function speedUnit(): string {
+  return unitLabel("speed");
 }
 
-/** A speed in km/h as km/h or miles per hour, unrounded. */
+/** A speed in km/h as the speed unit on screen, unrounded. */
 export function speedValue(kmh: number): number {
-  return imperial() ? (kmh * 1000) / METRES_PER_MILE : kmh;
+  return inUnit("speed", kmh / KMH_PER_MPS);
+}
+
+/** A speed in m/s as the speed unit on screen, unrounded. */
+export function speedFromMps(mps: number): number {
+  return inUnit("speed", mps);
+}
+
+/** "km/h", "mph", "m/s" or "kn" for a wind. */
+export function windUnit(): string {
+  return unitLabel("wind");
+}
+
+/** A wind speed stored in km/h (weather is kept in km/h) as the wind unit on screen, unrounded. */
+export function windValue(kmh: number): number {
+  return inUnit("wind", kmh / KMH_PER_MPS);
 }
 
 /** "m" or "ft". */
-export function elevationUnit(): "m" | "ft" {
-  return imperial() ? "ft" : "m";
+export function elevationUnit(): string {
+  return unitLabel("elevation");
 }
 
 /** Metres of height as metres or feet, unrounded. */
 export function elevationValue(metres: number): number {
-  return imperial() ? metres / METRES_PER_FOOT : metres;
+  return inUnit("elevation", metres);
 }
 
 /** "°C" or "°F". */
-export function temperatureUnit(): "°C" | "°F" {
-  return imperial() ? "°F" : "°C";
+export function temperatureUnit(): string {
+  return unitLabel("temperature");
 }
 
 /** A temperature *difference* in Celsius degrees as display degrees: 10 °C apart is 18 °F apart. */
 export function temperatureDelta(celsiusDegrees: number): number {
-  return imperial() ? (celsiusDegrees * 9) / 5 : celsiusDegrees;
+  return inUnit("temperature", celsiusDegrees, true);
 }
 
 /** Degrees Celsius as Celsius or Fahrenheit, unrounded. */
 export function temperatureValue(celsius: number): number {
-  return imperial() ? (celsius * 9) / 5 + 32 : celsius;
+  return inUnit("temperature", celsius);
+}
+
+/** "mm" or "in". */
+export function rainUnit(): string {
+  return unitLabel("rain");
+}
+
+/** Millimetres of rain as the unit on screen, unrounded. */
+export function rainValue(mm: number): number {
+  return inUnit("rain", mm);
+}
+
+/** "kg", "lb" or "st". */
+export function weightUnit(): string {
+  return unitLabel("weight");
+}
+
+/** Kilograms as the weight unit on screen, unrounded. A *change* converts the same way. */
+export function weightValue(kg: number): number {
+  return inUnit("weight", kg);
 }
 
 function isNumber(value: MaybeNumber): value is number {
@@ -135,7 +283,7 @@ function roundTo(value: number, digits: number): number {
 
 export function formatDistance(metres: MaybeNumber): string {
   if (!isNumber(metres)) return MISSING;
-  if (imperial()) return formatMiles(metres);
+  if (distanceUnit() === "mi") return formatMiles(metres);
   // Decide the unit on the rounded value, so 999.6 m becomes "1.0 km", not "1,000 m".
   if (Math.abs(Math.round(metres)) < 1000) return `${integer.format(metres)} m`;
 
@@ -146,7 +294,7 @@ export function formatDistance(metres: MaybeNumber): string {
 /** Imperial distance: "0.25 mi" under a mile, "6.2 mi", "104 mi"; a few feet below 0.05 mi. */
 function formatMiles(metres: number): string {
   const miles = metres / METRES_PER_MILE;
-  if (Math.abs(miles) < 0.05) return `${integer.format(metres / METRES_PER_FOOT)} ft`;
+  if (Math.abs(miles) < 0.05) return `${integer.format(elevationValue(metres))} ${elevationUnit()}`;
   if (Math.abs(miles) < 1) return `${fixedDigits(2).format(roundTo(miles, 2))} mi`;
   const rounded = roundTo(miles, 1);
   return Math.abs(rounded) >= 100
@@ -270,6 +418,12 @@ export function formatKmhBare(kmh: MaybeNumber, digits = 1): string {
   return fixedDigits(digits).format(speedValue(kmh));
 }
 
+/** A wind speed stored in km/h, in the wind unit chosen: "19 km/h", "12 mph", "5 m/s", "10 kn". */
+export function formatWind(kmh: MaybeNumber, digits = 0): string {
+  if (!isNumber(kmh)) return MISSING;
+  return `${fixedDigits(digits).format(windValue(kmh))} ${windUnit()}`;
+}
+
 export function formatSwimPace(mps: MaybeNumber): string {
   if (!isNumber(mps) || mps <= MIN_SWIMMING_SPEED_MPS) return MISSING;
   return formatPer100m(100 / mps);
@@ -311,19 +465,21 @@ export function formatTemperatureBand(lo: MaybeNumber, hi: MaybeNumber): string 
   return MISSING;
 }
 
-/** Stride length given in centimetres: "1.12 m", or "3.7 ft" on imperial. */
+/** Stride length given in centimetres: "1.12 m", or "3.7 ft" when height is in feet. */
 export function formatStride(cm: MaybeNumber): string {
   if (!isNumber(cm)) return MISSING;
   const metres = cm / 100;
-  return imperial()
-    ? `${oneDecimal.format(metres / METRES_PER_FOOT)} ft`
+  return elevationUnit() === "ft"
+    ? `${oneDecimal.format(elevationValue(metres))} ft`
     : `${fixedDigits(2).format(metres)} m`;
 }
 
-/** Rain or snow depth in millimetres, as "1.4 mm" or "0.06 in" on imperial. */
+/** Rain or snow depth in millimetres, as "1.4 mm" or "0.06 in". */
 export function formatPrecipitation(mm: MaybeNumber): string {
   if (!isNumber(mm)) return MISSING;
-  return imperial() ? `${fixedDigits(2).format(mm / 25.4)} in` : `${oneDecimal.format(mm)} mm`;
+  return rainUnit() === "in"
+    ? `${fixedDigits(2).format(rainValue(mm))} in`
+    : `${oneDecimal.format(mm)} mm`;
 }
 
 /** "22°C", or "72°F" on imperial. Takes degrees Celsius. */
@@ -567,17 +723,40 @@ export function formatExerciseName(
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** Garmin weighs in grams; people lift in kilos. "22.5 kg", and whole kilos from 100 up. */
+/** A weight of kilograms in the weight unit chosen: "72.4 kg", "159.6 lb", "11.4 st". */
+export function formatBodyWeight(kg: MaybeNumber, digits = 1): string {
+  if (!isNumber(kg)) return MISSING;
+  return `${fixedDigits(digits).format(weightValue(kg))} ${weightUnit()}`;
+}
+
+/** A weight in kilograms as a bare number of the unit chosen, for tables that carry the unit once. */
+export function formatBodyWeightBare(kg: MaybeNumber, digits = 1): string {
+  if (!isNumber(kg)) return MISSING;
+  return fixedDigits(digits).format(weightValue(kg));
+}
+
+/** A change in weight, signed: "+0.4 kg", "-1.0 lb". Takes kilograms. */
+export function formatBodyWeightChange(kg: MaybeNumber, digits = 1): string {
+  if (!isNumber(kg)) return MISSING;
+  const value = weightValue(kg);
+  const text = fixedDigits(digits).format(Math.abs(value));
+  const sign = Number(text) === 0 ? "" : value > 0 ? "+" : "−";
+  return `${sign}${text} ${weightUnit()}`;
+}
+
+/** Garmin weighs a lift in grams; shown in the weight unit chosen. "22.5 kg", whole from 100 up. */
 export function formatWeight(grams: MaybeNumber): string {
   if (!isNumber(grams)) return MISSING;
-  const kg = grams / 1000;
-  return Math.abs(kg) >= 100 ? `${integer.format(kg)} kg` : `${oneDecimal.format(kg)} kg`;
+  const value = weightValue(grams / 1000);
+  return Math.abs(value) >= 100
+    ? `${integer.format(value)} ${weightUnit()}`
+    : `${oneDecimal.format(value)} ${weightUnit()}`;
 }
 
 /** Volume is weight × reps, so it is grams too, and it gets large: "4,850 kg". */
 export function formatVolume(grams: MaybeNumber): string {
   if (!isNumber(grams)) return MISSING;
-  return `${integer.format(grams / 1000)} kg`;
+  return `${integer.format(weightValue(grams / 1000))} ${weightUnit()}`;
 }
 
 /** "14 sets · 135 reps"; either part is left out when Garmin has no count for it. */

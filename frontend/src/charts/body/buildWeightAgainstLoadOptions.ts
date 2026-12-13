@@ -17,7 +17,7 @@ import type { ChartOption } from "@/charts/echarts";
 import type { WeightLoadPoint } from "@/api/queries/useBody";
 import type { ColorTokens } from "@/design/tokens";
 import { fontFamily } from "@/design/typography";
-import { formatDate, formatDecimal, formatWithUnit } from "@/lib/format";
+import { formatDate, formatDecimal, formatWithUnit, weightUnit, weightValue } from "@/lib/format";
 
 export interface WeightAgainstLoadInput {
   points: readonly WeightLoadPoint[];
@@ -76,7 +76,7 @@ export function weightLoadTooltip(
   if (point === undefined) return "";
   return [
     formatDate(point.day, today),
-    formatWithUnit(point.trend_kg, "kg", 1),
+    formatWithUnit(weightValue(point.trend_kg), weightUnit(), 1),
     `CTL ${formatDecimal(point.ctl, 0)}`,
   ].join(" · ");
 }
@@ -168,7 +168,7 @@ export function buildWeightAgainstLoadOptions({ points, tokens, today }: WeightA
   weight: ChartOption;
   load: ChartOption;
 } {
-  const weights = points.map((point) => point.trend_kg);
+  const weights = points.map((point) => weightValue(point.trend_kg));
   const loads = points.map((point) => point.ctl);
   const shared = { points, xAxis: sharedXAxis(points, tokens, today), tokens, today };
 
@@ -176,10 +176,10 @@ export function buildWeightAgainstLoadOptions({ points, tokens, today }: WeightA
     weight: panel({
       ...shared,
       values: weights,
-      scale: panelScale(weights, MIN_WEIGHT_SPAN_KG),
+      scale: panelScale(weights, weightValue(MIN_WEIGHT_SPAN_KG)),
       color: tokens.ink,
       digits: 1,
-      unit: "kg",
+      unit: weightUnit(),
     }),
     load: panel({
       ...shared,

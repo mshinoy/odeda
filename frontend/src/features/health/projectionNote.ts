@@ -6,14 +6,14 @@
 // nothing about this athlete. Saying so is the difference between a rule of thumb and a
 // prediction, and this section is not allowed to make the second kind.
 import type { RaceWeightProjection } from "@/api/queries/useBody";
-import { formatDays, formatDuration, formatSigned } from "@/lib/format";
+import { formatBodyWeightChange, formatDays, formatDuration } from "@/lib/format";
 
 /** [what the projection is, what the pace figure is not]. */
 export function projectionSentences(projection: RaceWeightProjection): [string, string] {
   const basis =
     `${projection.race_name} is ${formatDays(projection.days_out)} away; the projection ` +
     `carries the last ${formatDays(projection.window_days)} of trend ` +
-    `(${projection.readings_used} weigh-ins, ${formatSigned(projection.slope_kg_per_week, 2)} kg ` +
+    `(${projection.readings_used} weigh-ins, ${formatBodyWeightChange(projection.slope_kg_per_week, 2)} ` +
     `a week) forward to ${projection.race_day}.`;
 
   const seconds = Math.abs(projection.rule_of_thumb_race_s);

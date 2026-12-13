@@ -31,7 +31,8 @@ import { dayAxis, HEALTH_CHART_GRID } from "@/charts/health/dayAxis";
 import type { BodySeries } from "@/api/queries/useBody";
 import type { ColorTokens } from "@/design/tokens";
 import { fontFamily } from "@/design/typography";
-import { formatDate, formatDecimal, formatSigned } from "@/lib/format";
+import { formatDate, formatDecimal, formatSigned, weightUnit, weightValue } from "@/lib/format";
+import { inWeightUnit } from "./weightUnit";
 
 export interface MassSplitInput {
   series: BodySeries;
@@ -42,7 +43,7 @@ export interface MassSplitInput {
 const MAX_Y_INTERVALS = 4;
 const Y_PADDING = 0.1;
 
-/** The smallest y span, in kg. Under this a steady block fills the chart with nothing. */
+/** The smallest y span, in kg (converted to the unit on screen). Under this a steady block fills the chart with nothing. */
 export const MIN_MASS_SPAN_KG = 2;
 
 export const MASS_SERIES = [
@@ -76,13 +77,14 @@ export function changeFromStart(values: readonly (number | null)[]): (number | n
 
 /** One axis covering both changes, with zero inside it whatever the data did. */
 export function massScale(series: BodySeries): { min: number; max: number; step: number } | null {
-  const changes = [...changeFromStart(series.fat_kg), ...changeFromStart(series.lean_kg)];
+  const shown = inWeightUnit(series);
+  const changes = [...changeFromStart(shown.fat_kg), ...changeFromStart(shown.lean_kg)];
   const range = quantileRange(changes, 0, 1);
   if (range === null) return null;
   // Zero is the baseline every reading is measured against; an axis that excluded it
   // would put the origin of both series off the chart.
   const withZero: [number, number] = [Math.min(range[0], 0), Math.max(range[1], 0)];
-  const spread = padded(withMinSpan(withZero, MIN_MASS_SPAN_KG), Y_PADDING);
+  const spread = padded(withMinSpan(withZero, weightValue(MIN_MASS_SPAN_KG)), Y_PADDING);
   const step = decimalStep(spread[1] - spread[0], MAX_Y_INTERVALS);
   const [min, max] = snapToStep(spread, step);
   return { min, max, step };
@@ -98,12 +100,13 @@ export function massTooltip(
   const day = series.days[index];
   if (day === undefined) return null;
   const colors = tokens === undefined ? undefined : massColors(tokens);
+  const shown = inWeightUnit(series);
   const row = (key: (typeof MASS_SERIES)[number]["key"], label: string) => {
-    const change = changeFromStart(series[key])[index] ?? null;
-    const level = series[key][index] ?? null;
+    const change = changeFromStart(shown[key])[index] ?? null;
+    const level = shown[key][index] ?? null;
     return {
       label,
-      value: `${formatSigned(change, 1)} kg · ${formatDecimal(level, 1)} kg`,
+      value: `${formatSigned(change, 1)} ${weightUnit()} · ${formatDecimal(level, 1)} ${weightUnit()}`,
       color: colors?.[label],
     };
   };
@@ -135,7 +138,7 @@ export function buildMassSplitOption({ series, tokens, today }: MassSplitInput):
         // "1" above a "−1" would read as a level.
         formatter: (value: number) =>
           scale !== null && value === scale.max
-            ? `${formatSigned(value, 1)} kg`
+            ? `${formatSigned(value, 1)} ${weightUnit()}`
             : formatSigned(value, 1),
       },
     },

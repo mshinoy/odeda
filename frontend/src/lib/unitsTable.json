@@ -5,69 +5,197 @@
     "distance": {
       "base": "m",
       "units": {
-        "km": { "kind": "linear", "base_per_unit": 1000, "label": "km", "name": "Kilometres", "word": "kilometres" },
-        "mi": { "kind": "linear", "base_per_unit": 1609.344, "label": "mi", "name": "Miles", "word": "miles" }
+        "km": {
+          "kind": "linear",
+          "base_per_unit": 1000,
+          "label": "km",
+          "name": "Kilometres",
+          "word": "kilometres"
+        },
+        "mi": {
+          "kind": "linear",
+          "base_per_unit": 1609.344,
+          "label": "mi",
+          "name": "Miles",
+          "word": "miles"
+        }
       },
       "presets": { "metric": "km", "imperial": "mi" }
     },
     "pace": {
       "base": "s/km",
       "units": {
-        "min/km": { "kind": "pace", "metres": 1000, "label": "/km", "name": "min/km", "word": "per kilometre" },
-        "min/mi": { "kind": "pace", "metres": 1609.344, "label": "/mi", "name": "min/mi", "word": "per mile" }
+        "min/km": {
+          "kind": "pace",
+          "metres": 1000,
+          "label": "/km",
+          "name": "min/km",
+          "word": "per kilometre"
+        },
+        "min/mi": {
+          "kind": "pace",
+          "metres": 1609.344,
+          "label": "/mi",
+          "name": "min/mi",
+          "word": "per mile"
+        }
       },
       "presets": { "metric": "min/km", "imperial": "min/mi" }
     },
     "speed": {
       "base": "m/s",
       "units": {
-        "km/h": { "kind": "linear", "base_per_unit": 0.2777777777777778, "label": "km/h", "name": "km/h", "word": "km/h" },
-        "mph": { "kind": "linear", "base_per_unit": 0.44704, "label": "mph", "name": "mph", "word": "mph" },
-        "m/s": { "kind": "linear", "base_per_unit": 1, "label": "m/s", "name": "m/s", "word": "m/s" },
-        "kn": { "kind": "linear", "base_per_unit": 0.5144444444444445, "label": "kn", "name": "Knots", "word": "knots" }
+        "km/h": {
+          "kind": "linear",
+          "base_per_unit": 0.2777777777777778,
+          "label": "km/h",
+          "name": "km/h",
+          "word": "km/h"
+        },
+        "mph": {
+          "kind": "linear",
+          "base_per_unit": 0.44704,
+          "label": "mph",
+          "name": "mph",
+          "word": "mph"
+        },
+        "m/s": {
+          "kind": "linear",
+          "base_per_unit": 1,
+          "label": "m/s",
+          "name": "m/s",
+          "word": "m/s"
+        },
+        "kn": {
+          "kind": "linear",
+          "base_per_unit": 0.5144444444444445,
+          "label": "kn",
+          "name": "Knots",
+          "word": "knots"
+        }
       },
       "presets": { "metric": "km/h", "imperial": "mph" }
     },
     "wind": {
       "base": "m/s",
       "units": {
-        "km/h": { "kind": "linear", "base_per_unit": 0.2777777777777778, "label": "km/h", "name": "km/h", "word": "km/h" },
-        "mph": { "kind": "linear", "base_per_unit": 0.44704, "label": "mph", "name": "mph", "word": "mph" },
-        "m/s": { "kind": "linear", "base_per_unit": 1, "label": "m/s", "name": "m/s", "word": "m/s" },
-        "kn": { "kind": "linear", "base_per_unit": 0.5144444444444445, "label": "kn", "name": "Knots", "word": "knots" }
+        "km/h": {
+          "kind": "linear",
+          "base_per_unit": 0.2777777777777778,
+          "label": "km/h",
+          "name": "km/h",
+          "word": "km/h"
+        },
+        "mph": {
+          "kind": "linear",
+          "base_per_unit": 0.44704,
+          "label": "mph",
+          "name": "mph",
+          "word": "mph"
+        },
+        "m/s": {
+          "kind": "linear",
+          "base_per_unit": 1,
+          "label": "m/s",
+          "name": "m/s",
+          "word": "m/s"
+        },
+        "kn": {
+          "kind": "linear",
+          "base_per_unit": 0.5144444444444445,
+          "label": "kn",
+          "name": "Knots",
+          "word": "knots"
+        }
       },
       "presets": { "metric": "km/h", "imperial": "mph" }
     },
     "temperature": {
       "base": "°C",
       "units": {
-        "C": { "kind": "affine", "scale": 1, "offset": 0, "label": "°C", "name": "°C", "word": "°C" },
-        "F": { "kind": "affine", "scale": 1.8, "offset": 32, "label": "°F", "name": "°F", "word": "°F" }
+        "C": {
+          "kind": "affine",
+          "scale": 1,
+          "offset": 0,
+          "label": "°C",
+          "name": "°C",
+          "word": "°C"
+        },
+        "F": {
+          "kind": "affine",
+          "scale": 1.8,
+          "offset": 32,
+          "label": "°F",
+          "name": "°F",
+          "word": "°F"
+        }
       },
       "presets": { "metric": "C", "imperial": "F" }
     },
     "elevation": {
       "base": "m",
       "units": {
-        "m": { "kind": "linear", "base_per_unit": 1, "label": "m", "name": "Metres", "word": "metres" },
-        "ft": { "kind": "linear", "base_per_unit": 0.3048, "label": "ft", "name": "Feet", "word": "feet" }
+        "m": {
+          "kind": "linear",
+          "base_per_unit": 1,
+          "label": "m",
+          "name": "Metres",
+          "word": "metres"
+        },
+        "ft": {
+          "kind": "linear",
+          "base_per_unit": 0.3048,
+          "label": "ft",
+          "name": "Feet",
+          "word": "feet"
+        }
       },
       "presets": { "metric": "m", "imperial": "ft" }
     },
     "rain": {
       "base": "mm",
       "units": {
-        "mm": { "kind": "linear", "base_per_unit": 1, "label": "mm", "name": "Millimetres", "word": "mm" },
-        "in": { "kind": "linear", "base_per_unit": 25.4, "label": "in", "name": "Inches", "word": "inches" }
+        "mm": {
+          "kind": "linear",
+          "base_per_unit": 1,
+          "label": "mm",
+          "name": "Millimetres",
+          "word": "mm"
+        },
+        "in": {
+          "kind": "linear",
+          "base_per_unit": 25.4,
+          "label": "in",
+          "name": "Inches",
+          "word": "inches"
+        }
       },
       "presets": { "metric": "mm", "imperial": "in" }
     },
     "weight": {
       "base": "kg",
       "units": {
-        "kg": { "kind": "linear", "base_per_unit": 1, "label": "kg", "name": "Kilograms", "word": "kilograms" },
-        "lb": { "kind": "linear", "base_per_unit": 0.45359237, "label": "lb", "name": "Pounds", "word": "pounds" },
-        "st": { "kind": "linear", "base_per_unit": 6.35029318, "label": "st", "name": "Stone", "word": "stone" }
+        "kg": {
+          "kind": "linear",
+          "base_per_unit": 1,
+          "label": "kg",
+          "name": "Kilograms",
+          "word": "kilograms"
+        },
+        "lb": {
+          "kind": "linear",
+          "base_per_unit": 0.45359237,
+          "label": "lb",
+          "name": "Pounds",
+          "word": "pounds"
+        },
+        "st": {
+          "kind": "linear",
+          "base_per_unit": 6.35029318,
+          "label": "st",
+          "name": "Stone",
+          "word": "stone"
+        }
       },
       "presets": { "metric": "kg", "imperial": "lb" }
     }

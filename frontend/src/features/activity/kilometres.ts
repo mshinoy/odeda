@@ -13,7 +13,7 @@ export interface KilometreRow {
 
 export interface Kilometres {
   /** What a row covers, for the panel's title: a kilometre or a mile, one split or five. */
-  unit: "km" | "mi";
+  unit: string;
   every: 1 | 5;
   rows: KilometreRow[];
   /** "Fastest: kilometre 1 (8:20). Slowest: kilometre 6 (10:25)." */

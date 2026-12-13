@@ -1,5 +1,5 @@
 import type { RaceWeather } from "@/api/queries/useRaceWeather";
-import { formatKmh, formatTemperature, temperatureValue } from "@/lib/format";
+import { formatWind, formatTemperature, temperatureValue } from "@/lib/format";
 
 export interface WeatherView {
   /** "18 °C, 15 to 21 on a cool or warm morning". */
@@ -34,7 +34,7 @@ export function weatherView(w: RaceWeather): WeatherView | null {
   const air = [
     t.dew_point_c != null && `dew point ${deg(t.dew_point_c)}`,
     t.humidity_pct != null && `humidity ${Math.round(t.humidity_pct)}%`,
-    t.wind_kmh != null && `wind ${formatKmh(t.wind_kmh, 0)}`,
+    t.wind_kmh != null && `wind ${formatWind(t.wind_kmh, 0)}`,
   ]
     .filter(Boolean)
     .join(" · ");
