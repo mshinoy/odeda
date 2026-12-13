@@ -60,9 +60,13 @@ function outcomeLine(session: PlanSession): string {
 }
 
 /**
- * The tile's tint: the worst thing that happened, and only for sessions that count. An
- * optional session skipped is not a miss, one done turns a day green when nothing else counts,
- * and a day still to come has no tint at all.
+ * The tile's tint, judged from the sessions that count (not optional, not ignored, not still
+ * to come). The rule for mixed days (T172): a day is red only when nothing counted was done,
+ * that is, every counted session was missed. A day with at least one done session is not red,
+ * whatever else happened: green, or amber when another session was only short (or a run on a
+ * rest day). A missed session is shown red on its own line (see `sessionTone`), not on the tile.
+ * An optional session skipped is not a miss; one done turns a day green when nothing else
+ * counts; a day still to come has no tint.
  */
 function dayTone(sessions: readonly PlanSession[]): DayView["tone"] {
   const counted = sessions.filter(
@@ -72,9 +76,32 @@ function dayTone(sessions: readonly PlanSession[]): DayView["tone"] {
   if (counted.length === 0) {
     return sessions.some((s) => s.optional && !s.ignored && s.verdict === "done") ? "good" : null;
   }
-  if (counted.some((s) => s.verdict === "missed")) return "critical";
+  const doneOptional = sessions.some((s) => s.optional && !s.ignored && s.verdict === "done");
+  if (counted.every((s) => s.verdict === "missed") && !doneOptional) return "critical";
   if (counted.some((s) => s.verdict === "short" || s.verdict === "rest-broken")) return "warning";
   return "good";
+}
+
+/**
+ * The colour of one session's own outcome words: red for a missed session that counts, so a
+ * half-done day shows exactly which part was missed. A skipped optional session stays neutral.
+ */
+export function sessionTone(
+  s: Pick<DaySession, "verdict" | "optional" | "outcome">,
+): DayView["tone"] {
+  if (!s.outcome) return null;
+  switch (s.verdict) {
+    case "done":
+    case "substituted":
+      return "good";
+    case "missed":
+      return s.optional ? null : "critical";
+    case "short":
+    case "rest-broken":
+      return "warning";
+    default:
+      return null;
+  }
 }
 
 function addDays(iso: string, n: number): string {

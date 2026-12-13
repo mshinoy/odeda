@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { PlanSession } from "@/api/queries/usePlan";
 import type { DailyRow } from "@/api/queries/useHealth";
 import {
+  sessionTone,
   daySummary,
   headline,
   previousWeekStart,
@@ -103,6 +104,46 @@ describe("weekDays", () => {
       "2026-11-02",
     );
     expect(done[0]?.tone).toBe("good");
+  });
+
+  describe("a day with several sessions (T172)", () => {
+    const tone = (...verdicts: Array<[string, boolean?]>) =>
+      weekDays(
+        "2026-11-02",
+        verdicts.map(([v, optional]) =>
+          session({ verdict: v as never, optional: optional ?? false }),
+        ),
+        "2026-11-09",
+      )[0];
+
+    it("is green when a run was done and another session missed, the miss red on its own line", () => {
+      const d = tone(["done"], ["missed"]);
+      expect(d?.tone).toBe("good");
+      expect(d?.sessions.map((s) => sessionTone(s))).toEqual(["good", "critical"]);
+    });
+    it("stays red when every session was missed", () => {
+      expect(tone(["missed"], ["missed"])?.tone).toBe("critical");
+    });
+    it("is green when everything was done", () => {
+      expect(tone(["done"], ["done"])?.tone).toBe("good");
+    });
+    it("is amber for done plus short, and for short plus missed", () => {
+      expect(tone(["done"], ["short"])?.tone).toBe("warning");
+      expect(tone(["short"], ["missed"])?.tone).toBe("warning");
+    });
+    it("is green for done plus a skipped optional session, whose line stays neutral", () => {
+      const d = tone(["done"], ["missed", true]);
+      expect(d?.tone).toBe("good");
+      expect(d?.sessions.map((s) => sessionTone(s))).toEqual(["good", null]);
+    });
+    it("is green when the only counted session missed but an optional one was done", () => {
+      expect(tone(["missed"], ["done", true])?.tone).toBe("good");
+    });
+    it("has no tint while everything is still to come", () => {
+      const d = tone(["upcoming"], ["upcoming"]);
+      expect(d?.tone).toBeNull();
+      expect(d?.sessions.map((s) => sessionTone(s))).toEqual([null, null]);
+    });
   });
 
   it("types a session by its sport", () => {
