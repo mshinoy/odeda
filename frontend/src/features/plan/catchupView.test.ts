@@ -129,12 +129,6 @@ describe("catchupView", () => {
     expect(text).toMatch(/none needed \(plan 7\.3 km\)/);
   });
 
-  it("says the path is a floor when the last week is already above it", () => {
-    const text = warningText({ code: "above_path", last7_km: 27.8, path_km: 17.3 });
-    expect(text).toContain("a floor");
-    expect(text).toContain("27.8 km");
-  });
-
   it("carries the suggestion label and the rule", () => {
     expect(SUGGESTION_NOTE).toMatch(/not coaching or medical advice/);
     expect(rulesLine(catchup())).toContain("10% a week");

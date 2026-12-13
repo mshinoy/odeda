@@ -152,7 +152,7 @@ def catchup_path(store, args: Mapping[str, Any]) -> dict[str, Any]:
     out = catchup_mod.compute_catchup(store)
     out["source"] = "plan, activities"
     out["note"] = (
-        "Weekly km follow a fixed +10% ramp from the 28-day average; the long run builds +15% a "
+        "Weekly km follow a fixed +10% ramp from the higher of the 28-day average and the last 7 days; the long run builds +15% a "
         "week and never passes the plan's. It moves the plan's own sessions and invents none. "
         + catchup_mod.LABEL
     )

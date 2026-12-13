@@ -199,9 +199,14 @@ class TestWarnings:
             "recent_jump", 20.0, 24.0, 20.0)
         assert out["status"] == "ok" and out["weeks"], "a warning never blocks"
 
-    def test_running_above_this_weeks_path_is_noted(self):
+    def test_base_is_the_higher_of_the_average_and_the_last_seven_days(self):
+        # 28-day average 16.0, but 21.0 run in the last 7 days: the ramp starts from 21.0.
         out = build(act=acts(last7=21.0, prior7=21.0))
-        assert [w["code"] for w in out["warnings"]] == ["above_path"]
+        assert out["progress"]["base_km"] == 21.0
+        assert out["weeks"][0]["path_km"] == 20.0  # was 17.6 from the average; the plan's week caps it
+        # A quieter last week does not pull the base below the 28-day average.
+        out = build(act=acts(last7=8.0, prior7=16.0))
+        assert out["progress"]["base_km"] == 16.0
 
     def test_no_prior_week_means_no_percentage_to_judge(self):
         assert build(act=acts(last7=10.0, prior7=0.0))["warnings"] == []
@@ -266,6 +271,7 @@ def seed_run(store, uid: str, day: str, km: float) -> None:
         "distance_m, duration_s) VALUES (?, ?, ?, 'running', ?, ?)",
         (uid, day, f"{day}T05:00:00", km * 1000, km * 360),
     )
+    store.conn.commit()
 
 
 def seed_plan(store) -> None:
