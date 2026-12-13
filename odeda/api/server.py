@@ -881,9 +881,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return cached(settings, "performance", lambda: perf.compute_performance(st))
 
     @app.get("/api/race", response_model=RacePanel)
-    def api_race() -> dict[str, Any]:
+    def api_race(weeks: int = Query(ready_mod.RACE_WEEKS, ge=1, le=520)) -> dict[str, Any]:
+        """`weeks` is how far back `weekly_km` reaches (the Today chart scrolls through it)."""
         with store() as st:
-            return _race(st)
+            return _race(st, weeks)
 
     @app.get("/api/race/pacing", response_model=RacePacing)
     def api_race_pacing(
@@ -2170,7 +2171,7 @@ def _mount_ui(app: FastAPI, settings: Settings) -> None:
         return FileResponse(str(index), headers={"Cache-Control": "no-cache"})
 
 
-def _race(st: Store) -> dict[str, Any]:
+def _race(st: Store, weeks: int = ready_mod.RACE_WEEKS) -> dict[str, Any]:
     """`compute_race`, plus `projection.from_seconds`: the time of the best effort the
     projection starts from, which the analytics only return as a string.
 
@@ -2178,7 +2179,7 @@ def _race(st: Store) -> dict[str, Any]:
     all-time bests when there are no recent ones, the entry at `from_distance_m`
     (there is one best per standard distance).
     """
-    race = ready_mod.compute_race(st)
+    race = ready_mod.compute_race(st, weeks_back=weeks)
     proj = race["projection"]
     if proj is not None:
         bests = race["recent_bests"] or perf.personal_bests(st)

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
@@ -333,3 +333,48 @@ class TestRacePanel:
         out = R.compute_race(store, today=date(2026, 9, 22))
         assert out["projection"] is None
         assert out["ctl_now"] == 0.0
+
+
+class TestRaceWeeklyKmWindow:
+    """`weeks_back` (`/api/race?weeks=`) is how far `weekly_km` reaches. The default is
+    unchanged; the Today chart asks for more so it can scroll."""
+
+    def _runs(self, store, *days):
+        for i, day in enumerate(days):
+            store.upsert(
+                "activities", ["activity_id"],
+                {"activity_id": f"w{i}", "day": day, "start_time_local": f"{day} 06:00:00",
+                 "activity_type": "running", "distance_m": 10000.0, "duration_s": 3000.0,
+                 "moving_time_s": 3000.0},
+            )
+        store.conn.commit()
+
+    def test_default_reaches_26_weeks_back(self, store):
+        self._runs(store, *[(date(2026, 1, 5) + timedelta(weeks=i)).isoformat() for i in range(40)])
+        out = R.compute_race(store, today=date(2026, 12, 13))
+        assert len(out["weekly_km"]) == 26
+        assert len(R.compute_race(store, today=date(2026, 12, 13), weeks_back=40)["weekly_km"]) == 40
+
+    def test_a_window_longer_than_the_history_is_all_of_it(self, store):
+        self._runs(store, "2026-11-02", "2026-11-09")
+        out = R.compute_race(store, today=date(2026, 12, 13), weeks_back=520)
+        assert [w["start"] for w in out["weekly_km"]] == ["2026-11-02", "2026-11-09"]
+
+    def test_no_activity_is_an_empty_series(self, store):
+        assert R.compute_race(store, today=date(2026, 12, 13), weeks_back=52)["weekly_km"] == []
+
+    def test_weeks_run_monday_to_sunday(self, store):
+        # Sunday the 8th belongs to the week of Monday the 2nd; Monday the 9th starts the next.
+        self._runs(store, "2026-11-02", "2026-11-08", "2026-11-09")
+        out = R.compute_race(store, today=date(2026, 12, 13))["weekly_km"]
+        assert [(w["start"], w["km"]) for w in out] == [("2026-11-02", 20.0), ("2026-11-09", 10.0)]
+
+    def test_the_new_year_week_is_one_iso_week(self, store):
+        # 2026-12-28 is a Monday; 2027-01-03 is the Sunday of that week (ISO 2026-W53).
+        self._runs(store, "2026-12-28", "2027-01-01", "2027-01-03", "2027-01-04")
+        out = R.compute_race(store, today=date(2027, 1, 10))["weekly_km"]
+        assert [(w["start"], w["week"], w["km"]) for w in out] == [
+            ("2026-12-28", "2026-W53", 30.0),
+            ("2027-01-04", "2027-W01", 10.0),
+        ]
+

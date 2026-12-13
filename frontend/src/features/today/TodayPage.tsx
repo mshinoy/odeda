@@ -41,6 +41,9 @@ import {
 } from "@/features/today/todayView";
 import { formatWeekday } from "@/lib/format";
 
+/** Weeks of running the Today chart can scroll back through (three years). */
+const WEEKLY_KM_HISTORY = 156;
+
 /**
  * Today: what to do, how ready you are, where the race is heading, and whether the
  * week is going to plan. The load and gym detail the old Status page held moved to Train.
@@ -49,7 +52,7 @@ export function TodayPage() {
   const summary = useSummary();
   const load = useTrainingLoad();
   const plan = usePlan();
-  const race = useRace();
+  const race = useRace(WEEKLY_KM_HISTORY);
   const forecast = useRaceForecast();
   const daily = useDaily(7);
   const latest = useActivities({ limit: 1, offset: 0 });
@@ -84,7 +87,9 @@ export function TodayPage() {
     next ? { weekday: formatWeekday(next.day), title: next.title } : null,
   );
   const raceSummary = summary.data.race;
-  const weeklyKm = race.data ? weeklyKmSeries(race.data.weekly_km, plan.data?.weeks ?? []) : [];
+  const weeklyKm = race.data
+    ? weeklyKmSeries(race.data.weekly_km, plan.data?.weeks ?? [], 520)
+    : [];
 
   return (
     <div className="short:gap-3 flex flex-col gap-5">
@@ -111,7 +116,11 @@ export function TodayPage() {
             kmDonePct={forecast.data?.form?.km_done_pct ?? null}
           />
           {plan.data?.subscribed && (
-            <ProgressCard weeklyKm={weeklyKm} thisStart={thisStart ?? today} />
+            <ProgressCard
+              weeklyKm={weeklyKm}
+              thisStart={thisStart ?? today}
+              raceDate={raceSummary?.date ?? null}
+            />
           )}
         </div>
 

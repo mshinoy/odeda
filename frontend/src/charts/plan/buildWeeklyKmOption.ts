@@ -25,6 +25,8 @@ export interface WeeklyKmInput {
   weeks: readonly WeeklyKmWeek[];
   tokens: ColorTokens;
   today?: Date;
+  /** Monday of the week that is under way, marked on the axis and by an outline on its bar. */
+  currentStart?: string;
 }
 
 /** "Week of Sep 15 · 24.1 km run, 25.2 km planned" (miles when imperial). */
@@ -43,7 +45,12 @@ export function weeklyKmTooltip(week: WeeklyKmWeek, today?: Date): string {
  * the line is absent and the bars are the whole chart, which is the empty state D12
  * asks for — curves without a goal line rather than a goal nobody set.
  */
-export function buildWeeklyKmOption({ weeks, tokens, today }: WeeklyKmInput): ChartOption {
+export function buildWeeklyKmOption({
+  weeks,
+  tokens,
+  today,
+  currentStart,
+}: WeeklyKmInput): ChartOption {
   const hasPlan = weeks.some((w) => w.plannedKm !== null);
 
   return {
@@ -57,7 +64,10 @@ export function buildWeeklyKmOption({ weeks, tokens, today }: WeeklyKmInput): Ch
       axisLabel: {
         ...axisLabelStyle(tokens),
         interval: Math.max(Math.floor(weeks.length / 5) - 1, 0),
-        formatter: (value: string) => formatDate(value, today),
+        hideOverlap: true,
+        formatter: (value: string) =>
+          value === currentStart ? `{now|${formatDate(value, today)}}` : formatDate(value, today),
+        rich: { now: { color: tokens.ink, fontWeight: 700 } },
       },
     },
     yAxis: {
@@ -81,7 +91,20 @@ export function buildWeeklyKmOption({ weeks, tokens, today }: WeeklyKmInput): Ch
       {
         name: "Run",
         type: "bar",
-        data: weeks.map((w) => kmValue(w.km)),
+        // A plain number, except the week under way, which carries its outline.
+        data: weeks.map((w) =>
+          w.start === currentStart
+            ? {
+                value: kmValue(w.km),
+                itemStyle: {
+                  color: tokens.kind.run,
+                  borderRadius: BAR_TOP_RADIUS,
+                  borderColor: tokens.ink,
+                  borderWidth: 1.5,
+                },
+              }
+            : kmValue(w.km),
+        ),
         color: tokens.kind.run,
         itemStyle: { color: tokens.kind.run, borderRadius: BAR_TOP_RADIUS },
         barCategoryGap: "35%",

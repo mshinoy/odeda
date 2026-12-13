@@ -87,11 +87,15 @@ export function useRaceReview() {
   });
 }
 
-/** Countdown, 26 weeks of running kilometres, and the targets the plan sets. */
-export function useRace() {
+/**
+ * Countdown, running kilometres by week, and the targets the plan sets. The kilometres
+ * reach back 26 weeks unless `weeks` asks for more (Today's chart scrolls through them).
+ */
+export function useRace(weeks?: number) {
   return useQuery({
-    queryKey: queryKeys.race,
-    queryFn: async () => unwrap(await api.GET("/api/race")),
+    queryKey: weeks === undefined ? queryKeys.race : [...queryKeys.race, weeks],
+    queryFn: async () =>
+      unwrap(await api.GET("/api/race", { params: { query: weeks ? { weeks } : {} } })),
   });
 }
 

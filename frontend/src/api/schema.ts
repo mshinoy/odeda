@@ -519,7 +519,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Api Race */
+        /**
+         * Api Race
+         * @description `weeks` is how far back `weekly_km` reaches (the Today chart scrolls through it).
+         */
         get: operations["api_race"];
         put?: never;
         post?: never;
@@ -9414,7 +9417,9 @@ export interface operations {
     };
     api_race: {
         parameters: {
-            query?: never;
+            query?: {
+                weeks?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9428,6 +9433,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RacePanel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
