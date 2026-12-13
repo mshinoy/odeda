@@ -3,6 +3,8 @@ import type { components } from "@/api/schema";
 import { StatusDot } from "@/components/StatusDot";
 import { ForecastWorking } from "@/features/today/ForecastWorking";
 import { Link } from "react-router-dom";
+import { useRaceWeather } from "@/api/queries/useRaceWeather";
+import { weatherView } from "@/features/race/weatherView";
 import { TaperCheck } from "@/features/today/TaperCheck";
 import { finishRange, morningForm, verdictShort } from "@/features/status/forecast";
 import { formatDate, formatDays, formatDuration, formatSigned } from "@/lib/format";
@@ -15,6 +17,8 @@ export function RaceCard({ race, forecast }: { race: SummaryRace; forecast?: Rac
   const form = forecast?.form ?? null;
   const finish = time ? finishRange(time) : null;
   const warn = form?.verdict.level === "warning";
+  const weather = useRaceWeather().data;
+  const weatherLine = weather ? weatherView(weather) : null;
 
   return (
     <section className="bg-card shadow-card short:gap-2 short:p-5 flex flex-col gap-4 rounded-2xl border p-7">
@@ -41,6 +45,15 @@ export function RaceCard({ race, forecast }: { race: SummaryRace; forecast?: Rac
             </span>
           </div>
         )
+      )}
+
+      {weatherLine && (
+        <div className="flex flex-col gap-0.5 text-sm">
+          <span className="text-ink-secondary">
+            {weatherLine.conditions.split(",")[0]} on race morning · {weatherLine.cost}
+          </span>
+          <span className="text-muted-foreground text-xs">{weatherLine.label}</span>
+        </div>
       )}
 
       {form && (

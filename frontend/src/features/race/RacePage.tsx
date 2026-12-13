@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { RaceWeatherCard } from "@/features/race/RaceWeatherCard";
 import { pacingRows, pacingText, parseTarget } from "@/features/race/pacingView";
 import {
   distanceUnit,
@@ -71,6 +72,8 @@ export function RacePage() {
           {plan.race.start_local ? `, ${plan.race.start_local}` : ""}
         </span>
       </div>
+
+      <RaceWeatherCard />
 
       <SectionCard
         title="Target"

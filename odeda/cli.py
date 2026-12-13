@@ -344,6 +344,18 @@ def cmd_weather(args: argparse.Namespace) -> int:
     return 0 if result["state"] == "done" else 1
 
 
+def cmd_race_weather(args: argparse.Namespace) -> int:
+    """Fetch the goal race's weather now: typical conditions, and the forecast when in reach."""
+    from .analytics import race_weather as race_weather_mod
+
+    with _store() as st:
+        result = race_weather_mod.refresh(st)
+        shown = race_weather_mod.compute_race_weather(st)
+    print(result["message"])
+    _emit(shown if args.json else result, args.json)
+    return 0 if result["state"] != "error" else 1
+
+
 def cmd_plan(args: argparse.Namespace) -> int:
     """Subscribe to the training calendar, and read what it prescribes.
 
@@ -776,6 +788,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp = add("weather", cmd_weather,
              "look up the weather of every outdoor activity that has none (Open-Meteo)")
     sp.add_argument("--limit", type=int, default=None, help="stop after this many activities")
+
+    add("race-weather", cmd_race_weather,
+        "fetch the goal race's weather now: typical for the date, or the forecast when in reach")
 
     sp = add("import-zip", cmd_import_zip, "load Garmin's official data-export ZIP")
     sp.add_argument("path")

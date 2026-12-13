@@ -18,6 +18,7 @@ from ..analytics import catchup as catchup_mod
 from ..analytics import forecast as forecast_mod
 from ..analytics import garmin_view as garmin_view_mod
 from ..analytics import plan as plan_mod
+from ..analytics import race_weather as race_weather_mod
 from ..analytics import readiness as readiness_mod
 from ..analytics import routes as routes_mod
 from ..analytics import steer as steer_mod
@@ -123,6 +124,17 @@ def race_outlook(store, args: Mapping[str, Any]) -> dict[str, Any]:
         "form_forecast": form, "finish_time_range": fc.get("time"), "taper": fc.get("taper"),
         "long_run": fc.get("long_run"), "against_plan": steer_mod.compute_steer(store),
     }
+
+
+def race_weather(store, args: Mapping[str, Any]) -> dict[str, Any]:
+    """Weather on race morning and what the athlete's own heat curve says it costs."""
+    out = race_weather_mod.compute_race_weather(store)
+    # Per-km and per-degree working figures stay out: the assistant is told `seconds`, in one
+    # unit, and the imperial conversion has no safe rename for a slope per degree.
+    if out.get("cost"):
+        out["cost"] = {k: v for k, v in out["cost"].items()
+                       if k not in ("per_km_s", "slope_s_per_km_per_c")}
+    return {"source": "race-day weather, heat curve", **out}
 
 
 def plan_upcoming(store, args: Mapping[str, Any]) -> dict[str, Any]:
@@ -268,6 +280,11 @@ TOOLS: tuple[Tool, ...] = (
          "day, finish-time range, taper, long-run check, and where the athlete stands against the plan "
          "with the biggest risks.",
          _schema({}), race_outlook),
+    Tool("race_weather",
+         "The weather on race morning (typical for the date, or the forecast once in reach, and which "
+         "it is) and what this athlete's own heat curve says it adds to the finish time. No cost is "
+         "given when the curve is held back for thin data; say so.",
+         _schema({}), race_weather),
     Tool("plan_upcoming",
          "The plan sessions still to come in the next N days (default 14): sport, kind, distance, optional.",
          _schema({"days": {"type": "integer", "minimum": 1, "maximum": 60}}), plan_upcoming),

@@ -113,7 +113,7 @@ activity page's plan card.
 
 ## 4. Weather analytics (T94 in `PLAN.md`)
 
-*Built 2026-11-29 as T94: the first two directions below. What is left is the race-day forecast.*
+*Built 2026-11-29 as T94: the first two directions below; the race-day weather followed as T169 (2026-12-10). Nothing is left here.*
 
 Done already (T89 to T93): weather stored per activity from Open-Meteo, the weather chip, wind
 against the route and "Headwind" as a colour-by. T94 added the analytics on top (a Trends card,
@@ -122,7 +122,7 @@ and a weather-adjusted pace in the weather chip). Directions, in order of payoff
   of thumb.~~ Built.
 - ~~A weather-adjusted pace, so a hot week is not read as a fitness drop.~~ Built. Using it in
   the fitness and load numbers is not.
-- Race-day weather forecast for the Doha half, and what it costs on the finish range.
+- ~~Race-day weather forecast for the Doha half, and what it costs on the finish range.~~ Built (T169): typical for the date until the forecast is in reach, then the forecast.
 
 ---
 

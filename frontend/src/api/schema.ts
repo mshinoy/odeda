@@ -563,6 +563,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/race/weather": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Api Race Weather
+         * @description Race-morning weather (typical for the date, or the forecast when in reach) and
+         *     what the owner's heat curve says it adds. Reads the kept copy; never the network.
+         */
+        get: operations["api_race_weather"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/race/review": {
         parameters: {
             query?: never;
@@ -6704,6 +6725,84 @@ export interface components {
             /** Avg Hr */
             avg_hr: number | null;
         };
+        /**
+         * RaceWeather
+         * @description `GET /api/race/weather`: the weather on race morning and what it costs on the finish
+         *     time. The finish range itself is never changed (D21).
+         */
+        RaceWeather: {
+            race: components["schemas"]["RaceInfo"] | null;
+            /** Days To Go */
+            days_to_go: number | null;
+            /** Mode */
+            mode: ("typical" | "forecast") | null;
+            /**
+             * Label
+             * @description "Typical for this date, not a forecast", or "Forecast, fetched <time>".
+             */
+            label: string | null;
+            /** Fetched At */
+            fetched_at: string | null;
+            /** Window */
+            window: string | null;
+            weather: components["schemas"]["RaceWeatherReading"] | null;
+            /** Years */
+            years: number | null;
+            /** Samples */
+            samples: number | null;
+            cost: components["schemas"]["RaceWeatherCost"] | null;
+            /** Notes */
+            notes: string[];
+        };
+        /** RaceWeatherCost */
+        RaceWeatherCost: {
+            /**
+             * State
+             * @description `cost`: the curve adds `seconds`. `none`: at or under 15 °C, nothing to add.
+             *     `held_back`: the owner's heat curve is not trustworthy yet; `reason` says why.
+             * @enum {string}
+             */
+            state: "cost" | "none" | "held_back";
+            /** Seconds */
+            seconds: number | null;
+            /**
+             * Seconds Warm
+             * @description Typical mode: the same at a warm morning (the 90th percentile).
+             */
+            seconds_warm: number | null;
+            /** Per Km S */
+            per_km_s: number | null;
+            /** Slope S Per Km Per C */
+            slope_s_per_km_per_c: number | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Near Runs
+             * @description How many of the owner's runs were within 3 °C of the race temperature.
+             */
+            near_runs: number | null;
+        };
+        /** RaceWeatherReading */
+        RaceWeatherReading: {
+            /** Temp C */
+            temp_c: number | null;
+            /**
+             * Temp Low C
+             * @description Typical mode only: the 10th percentile, a cool morning.
+             */
+            temp_low_c?: number | null;
+            /**
+             * Temp High C
+             * @description Typical mode only: the 90th percentile, a warm morning.
+             */
+            temp_high_c?: number | null;
+            /** Dew Point C */
+            dew_point_c: number | null;
+            /** Humidity Pct */
+            humidity_pct: number | null;
+            /** Wind Kmh */
+            wind_kmh: number | null;
+        };
         /** RaceWeekKm */
         RaceWeekKm: {
             /**
@@ -9382,6 +9481,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RaceForecast"];
+                };
+            };
+        };
+    };
+    api_race_weather: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RaceWeather"];
                 };
             };
         };
