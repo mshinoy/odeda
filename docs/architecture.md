@@ -4,12 +4,20 @@ How the pieces fit.
 
 ```
 odeda/          Python package (FastAPI, stdlib sqlite3, no ORM)
-  ingest/                  Garmin Connect client, backfill, export-ZIP and FIT parsers
-  analytics/               load, trends, performance, readiness, routes, aggregates
-  edits/                   overrides and gear
-  db/                      schema.sql and the editable-field registry
+  ingest/                  Garmin Connect client, backfill, laps, zones and run/walk,
+                           Garmin's own scores, weather, the export ZIP and FIT parsers,
+                           the Google Health scale, the plan calendar and plan uploads
+  analytics/               load, trends, performance, readiness, routes, aggregates, the
+                           plan's judgement and steer, the race forecast, pacing, race
+                           weather and review, the catch-up path, the digest
+  plan/                    reading a plan: calendar text, tables and rows
+  edits/                   overrides, gear and the gym exercise catalogue
+  assistant/               the read-only functions, the MCP server and the Ask chat
+  db/                      schema.sql, the store and the editable-field registry
   api/server.py            JSON API, session gate, and the built SPA
-  api/schemas.py           Pydantic response models → /openapi.json
+  api/schemas.py           Pydantic response models → the OpenAPI document
+  seed/                    the synthetic data behind the demo
+  units.py                 metric/imperial for the text the server writes itself
   ui/                      frontend build output (gitignored)
 frontend/                  React 19 + TypeScript 5.9 (strict) + Vite
 ```
@@ -17,8 +25,9 @@ frontend/                  React 19 + TypeScript 5.9 (strict) + Vite
 The frontend uses Tailwind v4 and shadcn/ui, TanStack Query for server state,
 Zustand for UI state, ECharts for charts, and react-map-gl with deck.gl and turf for
 maps, over MapLibre (or Mapbox with a token). Its API types are generated from
-`/openapi.json` into `frontend/src/api/schema.ts`, which is committed so a build never
-needs a running backend. Numbers become strings only in `frontend/src/lib/format.ts`;
+the OpenAPI document into `frontend/src/api/schema.ts` (`npm run gen:api`, which builds the
+document in-process with `python -m odeda.api.openapi`), and the file is committed so a build
+never needs a running backend. Numbers become strings only in `frontend/src/lib/format.ts`;
 the API returns values in the units they are stored in.
 
 In production FastAPI serves the build from `odeda/ui/`: `/assets/*` as
@@ -33,18 +42,32 @@ SQLite on a Docker volume. Stdlib `sqlite3`, no ORM.
 
 ```
 raw_documents          verbatim payloads, deduped on content hash — the source of truth
+sync_watermark         where each incremental sync resumes
 activities             what Garmin said (a sync rewrites this)
-activity_samples       per-sample streams: distance, HR, speed, cadence, altitude, lat/lon
+activity_samples       per-sample streams: distance, HR, speed, cadence, altitude, lat/lon,
+                       and power and running form where the watch records them
+activity_hr_zones      time in each heart-rate zone
+activity_laps, activity_workout_steps   the watch's laps and the workout it ran
+activity_run_walk      Garmin's typed run and walk splits
+activity_running_summary   per-run power and form summaries
+activity_weather       weather per outdoor activity (Open-Meteo)
+activity_devices, devices  which watch recorded each activity
 overrides              what you said, per (activity, field) — a sync never touches it
 v_activities           COALESCE(override, garmin_value) — what everything reads
 v_activities_included  the same, minus anything excluded from stats — what aggregates read
-gear, activity_gear    gear and its many-to-many assignment, with gear_defaults
+gear, activity_gear, gear_defaults   gear, its many-to-many assignment, and per-type defaults
 routes, route_members  clusters of activities that follow the same path
 route_segment_efforts  per-attempt, per-segment splits, cached
-sleep, daily_wellness, hrv_daily, fitness, body_composition     per-day wellness
+gap_paths              a path you drew across a recording gap
+sleep, daily_wellness, hrv_daily, fitness, body_composition, body_battery_events   per-day wellness
+v_daily                one row per day with everything joined, for the trends
+garmin_scores          Garmin's own daily scores, kept apart from Odeda's numbers
 best_efforts           rolling best efforts extracted from sample streams
+plan_sources, plans, plan_sessions, plan_links, plan_edits   the plan: where it comes from,
+                       its sessions, how they match activities, and your edits to it
 sync_status            resumable backfill progress, and the last automatic run
-sessions, app_settings session cookies (hashed) and the app password hash (PBKDF2)
+sessions, app_settings session cookies (hashed), the app password hash (PBKDF2), basics
+schema_migrations      which schema steps have run
 ```
 
 Full DDL: [`odeda/db/schema.sql`](../odeda/db/schema.sql).

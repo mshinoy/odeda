@@ -1,7 +1,7 @@
 """Fitbit: the second data source, and the only one that knows what the owner weighs.
 
 The Aria scale writes to Fitbit, not to Garmin, which is why `body_composition` has a
-schema and no rows. This module is the OAuth flow and the HTTP client; `fitbit_body.py`
+schema and no rows. This module is the OAuth flow and the HTTP client; `fitbit_sync.py`
 turns what it fetches into rows.
 
 Three things shape the design.

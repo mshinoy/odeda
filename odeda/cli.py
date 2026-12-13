@@ -803,7 +803,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp = add("backfill", cmd_backfill,
              "pull EVERYTHING back to the start of the account (resumable)")
     sp.add_argument("--phases", help="comma-separated subset of: "
-                    "activities,details,wellness,derive")
+                    "activities,details,laps,scores,wellness,derive")
     sp.add_argument("--detail-limit", type=int,
                     help="stop after this many activity streams (for a trial run)")
     sp.add_argument("--since", help="earliest day for wellness, ISO date")

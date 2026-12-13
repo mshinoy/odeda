@@ -9,7 +9,7 @@ enterprise-only. So there are three routes in, in order of convenience:
 |---|---|---|
 | Garmin Connect (default) | Your Garmin login | Everything, including sleep, HRV, Body Battery, stress, training readiness |
 | Official data export | Garmin's GDPR export ZIP, no credentials | Most of it, as a one-off |
-| `.fit` / `.gpx` / `.tcx` | The files themselves | Full per-second streams including GPS |
+| `.fit` | The files themselves (`odeda import-fit`) | Full per-second streams including GPS |
 
 **The backfill pulls everything, back to the start of your account** — not a recent
 window. For a multi-year account that is thousands of requests, so it:
@@ -26,7 +26,7 @@ window. For a multi-year account that is thousands of requests, so it:
 * has a **scores step**: Garmin's own race predictions (a year of daily history in one request), endurance score, running tolerance, fitness age, heat acclimation and thresholds, kept in `garmin_scores` apart from Odeda's own numbers;
 * is safely re-runnable — archived payloads dedupe on content hash.
 
-`backfill --estimate` gives the request count and a time range before you commit. On
+`backfill --estimate` gives the request count and a time range before you commit (it counts the activity list, the streams and the wellness days; the laps, zones, run/walk and scores steps add requests on top of that). On
 the synthetic 3.3-year seed that was about 7 500 requests and 1¼–3 hours; the range
 is derived from the configured per-request delay, and Garmin's real throttling is
 undocumented. `backfill --detail-limit 50` fetches fifty activity streams and stops,
@@ -45,8 +45,11 @@ Settings shows how the last run went. `GA_AUTO_SYNC_HOURS` changes the interval,
 `0` turns it off.
 
 Raw payloads are archived **verbatim** before anything is normalised, so improving a
-parser never means re-fetching. `odeda renormalize` rebuilds every table
-from the archive with no network access at all.
+parser never means re-fetching. `odeda renormalize` rebuilds the daily series and the activities
+from the archive with no network access at all. The running power and dynamics, the Garmin
+scores and the watch tags are re-read from the archive by the `derive` phase
+(`odeda backfill --phases derive`); the watch's laps come back with `odeda laps --reparse`; zones and run/walk splits are not
+rebuilt from the archive by any command.
 
 ## Signing in to Garmin
 

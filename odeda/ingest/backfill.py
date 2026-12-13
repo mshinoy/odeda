@@ -19,8 +19,11 @@ design constraints are the ones that matter for long jobs rather than short ones
 Phases, in order:
   1. `activities` — page the activity list until exhausted, oldest day discovered wins.
   2. `details`    — per-activity streams (GPS, HR, cadence, altitude). The expensive one.
-  3. `wellness`   — the per-day endpoints, walked across the whole account lifetime.
-  4. `derive`     — best efforts and route clustering, computed locally.
+  3. `laps`       — per activity: the watch's laps, its workout, HR zones and typed run/walk splits.
+  4. `scores`     — Garmin's own scores, thresholds and sleep need (kept apart from Odeda's numbers).
+  5. `wellness`   — the per-day endpoints, walked across the whole account lifetime.
+  6. `derive`     — best efforts, route clustering, and running dynamics, Garmin scores and watch
+                    tags re-read from the archive; all local.
 """
 
 from __future__ import annotations

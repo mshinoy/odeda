@@ -11,9 +11,8 @@ It does not write plans or coach.
 
 ## Easier to start
 
-- **Garmin's own data export.** Import the ZIP from Garmin's "Export Your Data", so a
-  first run needs no Garmin login at all. The import command exists; the aim is to make
-  it a first-class way in, from the Settings page.
+- **Garmin's own data export.** *In: Settings has an "Import your Garmin export" card, so a
+  first run needs no Garmin login at all.*
 - **A faster first run.** Less hand-editing of `.env`. A first-run checklist and a
   Settings page for time zone, heart rate and password are already in; a backup button too.
 - **A live demo.** *In: odeda.run is a hosted copy with synthetic data, read-only.*
@@ -30,27 +29,31 @@ It does not write plans or coach.
   about it.
 - **Training insights.** A few plain sentences instead of charts to read: load jumped
   this week, the long run is far longer than the last, you are due an easy day.
-- **Bring your own plan, any sport.** Higdon's running plans work today. Next: rides, swims
-  and triathlon blocks judged by time, zone or load, not only distance; more ways to bring a
-  plan in (templates, TrainingPeaks and Intervals.icu exports); a run plan and a ride plan
-  tracked side by side.
-- **Weather.** Weather is already stored per run and shown on the map as headwind. Next
-  comes what it did to your pace.
+- **A way back when you are behind.** *In: a catch-up path on Train's Plan tab, labelled a
+  suggestion, from where you are now to race day.*
+- **Bring your own plan, any sport.** *In: a pasted table (Higdon's, in km or miles), a
+  calendar or a file with a row per session, sessions that are not distance runs, and
+  several plans side by side (a run plan and a strength plan).* Next: rides, swims and
+  triathlon blocks judged by time, zone or load, not only distance; templates and
+  TrainingPeaks and Intervals.icu exports.
+- **Weather.** *In: stored per run, shown on the map as headwind, what heat does to your
+  pace (Trends), and race-morning weather with what it costs on the finish range.*
 
 ## Comes to you
 
-- **Ask your data.** A chat inside Odeda that answers questions about your own training
-  ("why am I slower, is it effort or weight?") from the same numbers the pages show. It works
-  with the model you choose: a hosted one with your own key, or one running on your machine.
-
-- **Summaries.** A weekly note on Today and in `odeda digest` is in. Next: a monthly one, and
-  sending it to you instead of waiting for you to open the app.
+- **Ask your data.** *In: a chat inside Odeda and an MCP server for Claude, over read-only
+  functions that do the arithmetic ([Ask your data](docs/assistant.md)). It works with the
+  model you choose: a hosted one with your own key, or one running on your machine.* Next:
+  a plan drafted from your history, checked by code.
+- **Summaries.** A weekly note under Today's Last week and in `odeda digest` is in. Next: a
+  monthly one. Sending it to you instead of waiting for you to open the app was weighed and
+  set aside (`FUTURE.md` section 19).
 - **Shareable pages and images.** A clean image or page for a run or a ride, in the
   spirit of the flyover video export.
 
 ## Wider reach
 
-- **Miles as well as kilometres**, with min/mile and feet of climb.
+- **Miles as well as kilometres.** *In: Settings, Units; weight stays in kilograms.*
 - **Gear components.** Chains, tyres and cleats, not only shoes.
 - **Other languages.**
 - **More sources.** Strava and others, next to Garmin.
