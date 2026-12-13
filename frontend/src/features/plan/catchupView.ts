@@ -1,7 +1,7 @@
 // The catch-up path in words. The backend returns facts and stable codes; this is the only
 // place they become sentences, so the wording is tested and changed in one spot.
 import type { Catchup, CatchupSession, CatchupWarning } from "@/api/queries/usePlan";
-import { standingTitle } from "@/features/plan/steerView";
+import { distanceWord, standingTitle } from "@/features/plan/steerView";
 import { formatDate, formatKm, formatKmBare, formatPercent, formatWeekday } from "@/lib/format";
 
 /** The label the card carries: the app reads and judges a plan, it does not coach. */
@@ -56,7 +56,7 @@ export function progressLine(c: Catchup): string | null {
   const done =
     p.km_done_pct === null
       ? ""
-      : `: ${formatPercent(p.km_done_pct)} of the plan's kilometres over the last four weeks`;
+      : `: ${formatPercent(p.km_done_pct)} of the plan's ${distanceWord()} over the last four weeks`;
   const adherence =
     p.adherence_4wk === null ? "" : `, ${formatPercent(p.adherence_4wk)} of its sessions credited`;
   const peak =

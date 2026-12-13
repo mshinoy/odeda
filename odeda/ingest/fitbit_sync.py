@@ -128,9 +128,9 @@ def sync_body(
             result["state"] = "stopped"
             return result
 
-        # Body fat is its own data type and its own permission-shaped risk: the scope is
-        # shared with weight, so if weight came back this will too. A failure here is
-        # still not allowed to discard the weights already in hand.
+        # Body fat is its own data type, but the scope is shared with weight, so if weight
+        # came back this will too. A rate limit here ends the run before anything is
+        # written (the watermark is not moved); the next run fetches both again.
         fat_points = client.data_points(
             fitbit_mod.BODY_FAT_DATA_TYPE,
             since_filter("body_fat", begin),

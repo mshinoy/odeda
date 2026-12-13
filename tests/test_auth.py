@@ -141,6 +141,19 @@ class TestGate:
         assert protected.get("/login").status_code == 200
         assert protected.get("/assets/index-abc123.js").status_code == 200
 
+    def test_the_public_routes_name_no_folders(self, protected):
+        """Before sign-in a stranger learns neither the database path nor the token folder."""
+        health = protected.get("/api/health").json()
+        assert "db" not in health
+        before = protected.get("/api/auth/status").json()
+        assert before["authenticated"] is False
+        assert set(before["garmin"]) == {"connected"}
+
+        protected.post("/api/auth/login", json={"password": "test-gate-password"})
+        after = protected.get("/api/auth/status").json()
+        assert after["authenticated"] is True
+        assert "token_dir" in after["garmin"]
+
     def test_wrong_password_is_rejected(self, protected):
         assert protected.post("/api/auth/login", json={"password": "nope"}).status_code == 401
 

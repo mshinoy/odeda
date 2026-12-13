@@ -193,7 +193,7 @@ Being rebuilt view by view; as of 2026-09-23 no view exists yet.
 2. `seed` loads 3+ years of synthetic data including **repeated GPS routes**, so clustering, segment
    analysis and maps have something real to chew on.
 3. `docker compose up -d` builds and runs **from a clean state**; the app is reachable, login works,
-   and the container survives a restart with data intact. `scripts/verify_docker.sh` records it.
+   and the container survives a restart with data intact. `scripts/verify_docker.sh` recorded it (the script was removed on 2026-12-13: it deleted the Docker volume named `garmin-analytics-data`, which is also the production volume's name).
 4. Every API endpoint exercised with curl against the running container; responses non-empty and
    well-shaped; `scripts/verify.sh` records it.
 5. *Dropped:* the headless-browser proof that the dashboard renders. The UI it proved was deleted, and

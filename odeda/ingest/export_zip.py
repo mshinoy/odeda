@@ -143,7 +143,6 @@ def count_json_members(zip_path: Path | str) -> int:
 def import_zip(
     store,
     zip_path: Path | str,
-    limit_members: int | None = None,
     progress: Callable[[int, int], None] | None = None,
 ) -> dict[str, Any]:
     """Load an export ZIP: archive every document raw, then normalise what we recognise.
@@ -167,8 +166,6 @@ def import_zip(
             members += 1
             if progress:
                 progress(members, total)
-            if limit_members and members > limit_members:
-                break
 
             # Raw-first: archived whether or not we know what it is.
             raw_id = store.store_raw("export_zip", "document", member, doc)

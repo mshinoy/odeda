@@ -110,7 +110,7 @@ def race_outlook(store, args: Mapping[str, Any]) -> dict[str, Any]:
     """The goal race: days to go, the projected finish, fitness against what the plan needs,
     form on race day, the taper, and where the athlete stands against the plan."""
     race = readiness_mod.compute_race(store)
-    fc = forecast_mod.compute_forecast(store)
+    fc = forecast_mod.compute_forecast(store, ride_to_run=store.settings.ride_to_run)
     form = dict(fc.get("form") or {})
     form.pop("curve", None)
     return {

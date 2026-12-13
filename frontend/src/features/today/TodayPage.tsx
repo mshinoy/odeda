@@ -1,4 +1,5 @@
 import { useSetup } from "@/api/queries/useBasics";
+import { useGarminStatus } from "@/api/queries/useGarmin";
 import { useDaily } from "@/api/queries/useHealth";
 import { useGarminScores } from "@/api/queries/useGarminScores";
 import { sleepNeed } from "@/features/train/garminView";
@@ -12,7 +13,6 @@ import {
   useRaceReview,
 } from "@/api/queries/usePlan";
 import {
-  useGarminStatus,
   useStartSync,
   useSummary,
   useSyncStatus,

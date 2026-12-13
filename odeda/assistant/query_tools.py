@@ -50,10 +50,6 @@ _SELECT, _READ, _FUNCTION, _RECURSIVE = (
 )
 
 
-class _Refused(Exception):
-    pass
-
-
 def _authorizer(denied: list[str]):
     readable = set(READABLE)
 

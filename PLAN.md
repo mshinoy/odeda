@@ -60,65 +60,76 @@ the app, and the order is the owner's to change.
 **Versions.** The MVP is `v0.1.0`. A release is cut whenever the owner says, using the
 steps under Versions in `CONTRIBUTING.md`, and each phase that ships adds a changelog entry.
 
+**Safety copies.** Before a risky change to the live database a session may keep a copy named
+`garmin.db.bak-before-<what>-<YYYYMMDD>` next to it (see `CONTRIBUTING.md`); the app's own backup is
+the normal restore point. Delete a copy a week after the change, delete by exact name, keep at most two.
+
 **One branch per task or phase**, named for the work, from `main`, merged and deleted
 when approved. Work one thing at a time: the box has four CPUs and 7.6 GB, shared with the running app.
 
-## Where things stand (29 Nov 2026)
+## Where things stand (13 Dec 2026)
 
 `main` is `v0.3.0` plus everything merged since (see the Unreleased list in `CHANGELOG.md`); the
-last tag is `v0.3.0` (19 Nov 2026). Nothing is in progress on a branch. The repository is public
-(github.com/mshinoy/odeda, no stars yet) and the demo is live at odeda.run.
+last tag is `v0.3.0` (19 Nov 2026). Nothing is in progress on a branch. The repository
+is public (github.com/mshinoy/odeda) and the demo is live at odeda.run.
 
 **Built and in the app:**
 - **MVP** (`v0.1.0`, phases 0 to 15), the tidy-up (16) and the data defects (19).
-- **Today** (17, 21): the day's session and what became of it, readiness and sleep, the race countdown with a
-  finish range, this week and last week by day (last week also says how weight, resting HR and HRV went),
-  the weeks of kilometres against the plan, a banner when a sync source keeps failing or the Garmin
-  login lapses (T83), and the named plan driving the numbers (T130).
-- **Train** (17, 26): one nav entry with Plan, Race, Load and Trends. The plan steers (verdict, this week,
-  the road to race day), a session can be edited, and a plan can be uploaded.
-- **Race prep** (20): the pacing plan, the taper check, the missed-long-run warning, and a review
-  for three weeks after a race: the result against the finish range kept before the start, then a
-  recovery block (T81). It has never shown on real data, since no race has happened yet.
-- **Weekly digest** (21, T85): last week against the plan, on Today and in `odeda digest`.
-- **Backup** (21, T84): a button in Settings and `odeda backup`.
-- **Weather and wind** (22): stored per activity, shown on the activity page and map. Analytics (T94): heat and pace, and a weather-adjusted pace.
-- **Plan rules** (23), **flyover and video export** (24), **activity page additions** (25).
-- **Page redesign** (18, partly): Map and Routes as one page, Health and Trends as cards, Settings as
-  cards, every page in the card style (T73). The Map, Activities and Trends filters are chips (T69, T72).
-- **Publishing** (27): README and docs, screenshots, the rename to Odeda, CI, demo mode, the demo at
-  odeda.run, laptop sizing, and the Today polish.
+- **Today** (17, 21): the day's session and what became of it, readiness and sleep, the race countdown
+  with a finish range and the race-morning weather, this week and last week by day, the weeks of
+  kilometres against the plan, a banner when a sync source keeps failing or the Garmin login lapses,
+  the named plan driving the numbers, and Garmin's ask for tonight's sleep. A day with one session done and one missed is green, not red (T172), and the weekly-km chart scrolls in time (T173).
+- **Train** (17, 26, 30): Plan, Race, Load, Garmin and Trends. The plan steers (verdict, this week, the
+  road to race day, a catch-up path to race day that is labelled a suggestion), a session can be edited,
+  and a plan can be brought in as a pasted table, a calendar, a file or several plans at once (28).
+- **Race prep** (20): the pacing plan, the taper check, the missed-long-run warning, the race-morning
+  weather and what heat costs on the finish range (T169), and a review for three weeks after a race
+  (T81). The review has never shown on real data, since no race has happened yet.
+- **Weekly digest** (21, T85), **backup** (21, T84), **weather and wind** (22, T94, T169), **plan rules** (23),
+  **flyover and video export** (24), **activity page additions** (25).
+- **Assistant** (29): read-only functions over the data (31 of them), as an MCP server for Claude and as the
+  Ask page. T148, a plan drafted from your history, is not started.
+- **Fenix 8** (30): a complete sync (laps, zones, run/walk), running power and form, Garmin's own scores
+  beside ours, sleep need, and which watch recorded what. T159 (Garmin's zone settings) is not built.
+- **Units** (T170): kilometres or miles, with a few server-worded paces still per kilometre
+  (`docs/honest-limits.md`).
+- **Page redesign** (18): Map and Routes as one page, Health and Trends as cards, Settings as cards,
+  every page in the card style; T68 (the activity page) was approved on 2026-12-10.
+- **Dev preview** (T174, D36): one port (:5173) switched to one session at a time with `scripts/dev-preview.sh`, on a fresh copy of the prod data.
+- **Publishing** (27, 31): README and docs, screenshots, the rename to Odeda, CI, demo mode, the demo at
+  odeda.run kept current, Garmin-export upload, `SECURITY.md` and launch-post drafts (none posted).
 
-**Left to build** (none blocks using the app): nothing from the redesign; T68 (the activity page) was approved by the owner on 2026-12-10.
+**Left to build** (none blocks using the app): T148 and T159 (above), and the open questions the T171
+pull request lists. Nothing is left from the redesign.
 
-**Shelved until there is data:** weight against calories (`FUTURE.md` section 25: needs a daily food intake).
+**Shelved or set aside:** weight against calories (`FUTURE.md` section 25: needs a daily food intake);
+sending the weekly digest to the owner (`FUTURE.md` section 19, set aside 2026-12-10).
 
-**Waiting on the owner:** nothing is open in Open decisions. Two chores are the owner's: a dedicated, URL-restricted Mapbox token for `deploy/demo/.env` so the demo's map keys are its own,
-and renewing the Fitbit (Google Health) sign-in, which lapses every 7 days while the Google app is
-in Testing (next on 6 Dec 2026).
+**Waiting on the owner:** nothing is open in Open decisions. Chores that are the owner's: a dedicated,
+URL-restricted Mapbox token for `deploy/demo/.env`, Cloudflare analytics for the demo (T164 step 1),
+and renewing the Google Health sign-in, which lapses every 7 days while the Google app is in Testing.
 
-**Direction beyond that** is in [`FUTURE.md`](FUTURE.md): grow the open-source project first (D29), and
-the next large pieces are bringing a plan in for any sport (section 24), and an assistant over your data
-(section 23). Both need the owner's go-ahead and a first step chosen.
+**Direction beyond that** is in [`FUTURE.md`](FUTURE.md): grow the open-source project first (D29).
 
 ## The date that matters
 
-**Doha Half Marathon, Friday 15 January 2027, 07:35.** On 29 Nov 2026 that is 47 days away. The race
-card gives a finish range of **3:15 to 3:23**, most likely 3:19:38 (9:28 /km), and warns that fitness
-falls from 36 to 28 by race morning at the current pace: about half of the plan's kilometres were run
-in the last four weeks (52%). Anything that helps the training happen comes before anything that makes
-the app nicer.
+**Doha Half Marathon, Friday 15 January 2027, 07:35.** On 13 Dec 2026 that is 33 days away. The Race
+tab gives the finish range and the Plan tab the catch-up path from where the last weeks left things;
+the numbers change with every run, so they are not copied here. Anything that helps the training
+happen comes before anything that makes the app nicer.
 
 ## Suggested order
 
 1. **Phase 16**: tidy and ship what is built. *Done.*
-2. **Phase 19**: the data defects. Small, and each one makes a number wrong. *All done (T88 dropped).*
-3. **Phase 20**: race prep. Has a deadline. *All four done.*
-4. **Phases 17 and 18**: the nav and the page redesign. *Nav done; the redesign is done, and T68 was approved 2026-12-10 (see docs/history/REDESIGN.md).*
+2. **Phase 19**: the data defects. *All done (T88 dropped).*
+3. **Phase 20**: race prep. *All four done.*
+4. **Phases 17 and 18**: the nav and the page redesign. *Done; T68 was approved 2026-12-10.*
 5. **Phase 21**: platform. *All four done.*
-6. **Phase 27**: ready to publish. *All 24 rows done; the checkpoint is waiting for the owner.*
-7. **Next**: nothing is scheduled. Candidates, in no order: bringing a plan in for any sport (`FUTURE.md` 24), an assistant over your data (23), what heat does to a race-day finish range (`FUTURE.md` 4), and sending the digest to the owner instead of waiting for them to open the app (8).
-8. **Fenix 8** (T150 to T156, owner decided 2026-12-02): complete the sync first (T150), then the running data (T151, T152), run/walk (T153), Garmin's own numbers (T154, T155) and the two-watch tag (T156). One branch and PR per row.
+6. **Phase 27**: ready to publish. *All 29 rows done; the checkpoint is waiting for the owner.*
+7. **Phases 28 to 31**: plans from any source, the assistant, the Fenix 8 and the launch. *All done except
+   T148, T159 and the owner's Cloudflare click (T164 step 1).*
+8. **Next**: nothing is scheduled. Candidates, in no order: a plan drafted from your history (T148),
+   Garmin's zone settings (T159), what the cleanup's open questions decide, and the ideas in `FUTURE.md`.
 
 ## Status
 
@@ -141,6 +152,10 @@ the app nicer.
 | 25 Activity page additions and dev setup | Y: `approved` | 4 / 4 |
 | 26 The Plan page: steer, and change the plan | Z: `approved` | 8 / 8 |
 | 27 Ready to publish: the README and docs | AA: `ready for review` | 29 / 29 |
+| 28 Bring your own plan, further | AB: `open` | 2 / 2 |
+| 29 Assistant over your data | AC: `open` | 5 / 6 (T148 todo) |
+| 30 Fenix 8 | AD: `open` | 10 / 11 (T159 todo) |
+| 31 Launch, and what followed | AE: `open` | 12 / 16 (T164 step 1 is the owner's; T176, T177 and T178 todo) |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
 
@@ -164,7 +179,7 @@ design groups it as **Today, Train, Activities, Places, Body**, so there is less
 | T112 | The Load tab on Train in the card style: Training load and Gym this week each a card with a question (they were bare panels moved from Today) | done (2026-11-16) | T64 |
 | T113 | The Gear page in the card style: one Gear card holding the add and retired controls and the items, then the Default gear card | done (2026-11-16) | T73 |
 
-### Phase 18 — Page redesign · Checkpoint R: `open`
+### Phase 18 — Page redesign · Checkpoint R: `approved`
 
 The brief is ease of retrieval: the answer first, the working one click away, and no wall
 of information. Today is the pattern: a few numbers, then what it means.
@@ -330,13 +345,35 @@ ideas are in `FUTURE.md` section 15.
 | T140 | The decisions from the bring-your-own-plan discussion written into `FUTURE.md` section 24 (the calendar as baseline, the plan as the main focus, sports the plan does not cover still judged from the calendar, bring your own table, safe import, fit the plan to the owner's week, take over from next Monday), with what a real Higdon table showed the parser lacks. No code | done (2026-11-29) | T139 |
 | T141 | Follow a plan from a pasted table (bring your own plan, slice 1): paste a weeks-by-Monday-to-Sunday table (Higdon's, in km or miles) on the Plan page; a preview shows where every day lands, every cell it could not read, the goal race and what the calendar stops being judged for; it takes over from the next Monday. The plan is a record (`plans`; its sessions are `plan_sessions` rows with `plan_id`) that is the main focus: for the sports it covers the calendar's sessions in its window are set aside and the plan's are judged, a ride on a cross day is the cross session, and every other sport is still judged from the calendar, which returns after the plan or when it is stopped. Fit-to-my-week reads your usual week from the calendar (Higdon Novice 1 lands Fri long, Mon and Tue runs, Wed and Sat cross, as it does for the owner). New in the parser and judging: `or cross` (a cross session counts), `cross` (any ride, swim or walk, judged on time), `Rest or easy run` (optional), races with their distance, a plan's own goal race (a tune-up is never the goal and is optional), and weekly run km no longer counts a run-or-cross done as a ride or an optional session (a tune-up race on offer is owed nothing). A column that only holds optional runs (`Rest or easy run`) has its own role and is placed last, with a plain note. The preview says that weeks before the takeover day keep the calendar's numbers, and offers one click to take over from the plan's first week instead, which judges the earlier weeks against the plan too. `GET/POST /api/plan/table`, `POST /api/plan/table/preview`, `DELETE /api/plan/table/{id}`; the demo may preview but not follow. Checked on a copy of the real data: week 1 falls on 26 Oct so week 5 is 23 to 29 Nov, as in the owner's notes | done (2026-11-29) | T140 |
 | T142 | The fit to the owner's week is the same every time: the usual week was read by picking one sport per weekday from a set, so a Monday holding a run and a gym session (the owner's real calendar) came out as run in one process and gym in another, and the plan was laid out differently on dev and on prod (found when applying it). A weekday now keeps every sport that is on at least half its days, a day with a run is a run day whatever else is on it, the gym days are kept to avoid separately, and a one-off ride no longer makes a ride day. Tested under every hash seed and any row order | done (2026-11-29) | T141 |
+
+### Phase 28 — Bring your own plan, further · Checkpoint AB: `open`
+
+Slices 2 and 3 of the plan from any source (`FUTURE.md` section 24); slice 1 is T141 above.
+
+| ID | Task | Status | Depends on |
+|---|---|---|---|
 | T143 | More ways to bring a plan in, and sessions that are not distance runs (bring your own plan, slice 3, and the measures of slice 2): a file with a row per session (`week,day,session`, or `sport,amount,unit`), a dated file from a training site (ISO dates, the unit named in the column), a **Choose a file** button, an **Edit as a table** grid on the Plan page, and `odeda plan-check` for a plan converted from a PDF. A cell can hold several sessions (a swim and a run; a bike then a run, a brick), swims are judged in metres and rides by time, two sessions of one sport on a day are added with a warning, and a dated file keeps its own days. Documented in `docs/importing-plans.md`. Not built: load or TSS targets, several plans side by side (T144) | done (2026-12-01) | T142 |
 | T144 | Several plans at once (bring your own plan, slice 2): a plan for other sports (a strength plan) runs beside the one already followed instead of replacing it, while a plan for the same sports still replaces it from the day it takes over. Each plan is judged on its own sports, each can be stopped on its own, Today names them together, and the Plan page lists every plan followed. A strength session needs no amount. Not built: load or TSS targets | done (2026-12-01) | T143 |
+
+### Phase 29 — Assistant over your data · Checkpoint AC: `open`
+
+The functions, the MCP server and the Ask page (`FUTURE.md` section 23, `docs/assistant.md`). T148 is not started.
+
+| ID | Task | Status | Depends on |
+|---|---|---|---|
 | T145 | Assistant over your data, step 1: the functions it may call (`odeda/assistant/tools.py`): ten read-only tools over the analytics the pages use (overview, weekly summary, personal bests, a distance's best effort by year, two periods side by side, heat effect, load, a body or recovery measure by month, activity search, plan status). Each returns finished numbers with their source, validates its arguments, never raises and never writes. Tried against a copy of the real data. Not reachable from anywhere yet | done (2026-12-01) | T144 |
 | T146 | Assistant step 2: the same functions as an MCP server (`odeda mcp`, `odeda/assistant/mcp.py`), so Claude (Code, Desktop) can answer questions over your data with no key in Odeda. It talks over a pipe the AI app starts, opens no network port, and opens the database read-only so a write fails. Written against the standard library; tried end to end over a pipe on a copy of the real data. Connect with `claude mcp add odeda -- docker exec -i odeda odeda mcp` after a redeploy; see `docs/assistant.md` | done (2026-12-01) | T145 |
 | T147 | Assistant step 3: **Ask**, a chat page inside Odeda over the same functions. Provider settings (Anthropic; the OpenAI-style API for OpenAI, Gemini, OpenRouter, Ollama, LM Studio and others), the key held server-side in a private file a backup does not copy and never sent to the page, a plain line on what leaves the machine, a read-only database connection, bounded conversations and an hourly cap, each answer listing the functions it looked at, no assistant on the public demo. Both wire formats tested against a local fake model server. Not tried against a live model yet | done (2026-12-01) | T146 |
 | T148 | Assistant step 4: draft a training plan from your own history (a marathon, say) in the row format of `docs/importing-plans.md`, checked by code (weekly ramp, a long run that builds then tapers, the race on the last day) and imported through the same preview. Needs `docs/honest-limits.md` reworded: it drafts for you to review, it does not coach | todo | T147 |
 | T149 | Assistant step 5: **the detail behind a question**. Sixteen more read-only functions so the assistant can answer analytical questions with numbers the code has checked: one run in full (`activity_detail`: splits in moving time, pacing, decoupling, zones, weather, plan session, and what the athlete came into it with), its intervals (`activity_intervals`: laps judged against the watch's workout targets, ported from the page's `adherence.ts`; and, for a run with no workout recorded, the faster and slower stretches read from the speed stream), `interval_history`, `similar_activities`, `activity_series` and `hr_zone_mix` (any measure by week to year, filtered to one distance or effort), `recovery_detail`, `readiness_now`, `body_trend`, `race_outlook`, `plan_upcoming`, `gear_status`, `routes_summary`, `habits`, and for what none covers `describe_data` + `run_query`, one SELECT behind SQLite's authorizer (reads of listed tables only, no positions, time and row limits). Prompted by the first live question, which could not say whether intervals were followed because no function read laps or the stream. Km splits moved to `analytics/detail.py` so the page and the assistant share them | done (2026-12-02) | T147 |
+| T157 | **Ask answers formatted, in a bubble.** The answer showed raw markdown (asterisks, dashes) with no bubble; headings, lists and bold now render, each answer in a card opposite the owner's bubble | done 2026-12-03 | T147 |
+
+### Phase 30 — Fenix 8 · Checkpoint AD: `open`
+
+The owner got a Fenix 8 on 2026-12-02 (decided the same day). T159 is the one row left, and T161 draws heart rate in zone colours only once it lands.
+
+| ID | Task | Status | Depends on |
+|---|---|---|---|
 | T150 | **Fenix 8, step 1: a sync that is complete.** The Sync button and the automatic sync both fetch the watch's laps, the workout it ran and the HR zones for every activity that lacks them (today only the automatic sync and `odeda laps` do, so every run since 27 Nov has none and the assistant could not judge an interval). Backfill those runs from the archive's gaps. A status line says how many activities still lack laps. Found 2026-12-02 after the Fenix 8 arrived | done 2026-12-02 | T149 |
 | T151 | **Fenix 8, step 2: the running data it records.** Parse and store, raw-first and reparsable from the archive, per-second power, ground contact time, vertical oscillation and ratio, stride length, impact load, stamina and grade-adjusted speed (stream), and per-activity power, normalized power, ground contact, vertical oscillation, stride length, training load, training-effect label, power time in zone and body-battery change (summary and laps). Runs from the Forerunner leave these empty and the pages say so rather than show zero. Activity page gets a Power and form panel and the metric toggle gains power, ground contact, bounce and stride; the assistant's `activity_detail`, `activity_series` and `run_query` read them. Per-second impact load is stored but Garmin gives no total for it in the list, so the weekly impact figure is Garmin's running tolerance (T154), not a sum of ours | done 2026-12-03 | T150 |
 | T152 | **Fenix 8, step 3: analytics on the new data.** Efficiency (pace per watt at the same heart rate) over months, form fade inside a run (ground contact and vertical oscillation first half against last), power-judged intervals beside the pace and heart-rate ones, and stamina drop per run. Each ranks against the athlete's own history and says how few Fenix runs there are while there are few | done 2026-12-03 | T151 |
@@ -344,19 +381,25 @@ ideas are in `FUTURE.md` section 15.
 | T154 | **Garmin's own numbers beside ours.** Fetch and keep as daily series training readiness (score and its factors), endurance score, running tolerance, load balance against its targets, race predictions, running threshold power, heat acclimation and fitness age. A **Garmin** tab under Train sets Garmin's race predictions (a year of daily history, one request) against your actual bests and Odeda's projection, its readiness and factors beside Odeda's score, its load balance against its target ranges, and the other readings; the assistant reads the same through `garmin_scores`. Garmin's history exists only where it kept it (race predictions a year, load balance back years, readiness and endurance score from the Fenix). SpO2 and HRV stay off until Garmin returns data for them | done 2026-12-03 | T150 |
 | T155 | **Sleep need and recovery cost.** Store sleep need, the ideal bedtime window and sleep alignment, and body-battery events with their feedback. Today shows Garmin's ask for tonight, the Garmin tab sets it against last night and lists the Body Battery events (the run page already shows what the run cost, from T151); `run_query` can read both tables | done 2026-12-03 | T154 |
 | T156 | **Two watches in one history.** Tag every activity and day with the watch that recorded it (device id and name, from the archive), mark the switch on trend charts, and flag comparisons that cross it (wrist heart rate, VO2max and load can read differently). The assistant states it when an answer spans both (`activity_series` and `similar_activities`). A watch counts as a switch when it has at least 10 activities or is the watch of the latest one, so a week on a borrowed watch in 2023 is not marked. Found on real data: the earlier watch is a Forerunner 245 Music | done 2026-12-03 | T150 |
-| T157 | **Ask answers formatted, in a bubble.** The answer showed raw markdown (asterisks, dashes) with no bubble; headings, lists and bold now render, each answer in a card opposite the owner's bubble | done 2026-12-03 | T147 |
 | T158 | **Fix: sync status errored in the laps step.** `/api/sync/status` rejected the `laps` cursor phase added in T150; found when starting the first real Sync after the Fenix deploy | done 2026-12-03 | T150 |
-| T159 | **Garmin zone settings, with their history.** Fetch `/biometric-service/heartRateZones/v2` (method, max and resting heart rate, lactate threshold heart rate, zone floors, whether resting auto-updates) on each Sync and keep a dated row whenever it changes, so Odeda shows which zones each run used and how the threshold moves. Try the current sign-in first (same service as the other biometric calls); the official Personal API answers it with a key, so use that only if the current sign-in is refused. Found 2026-12-03: the account is on heart rate reserve, max 188, resting 53 (auto-update off), threshold 163, floors 121/134/148/161/175, unchanged since Nov 2023. The assistant can read it (`garmin_scores`) | open | T150 |
+| T159 | **Garmin zone settings, with their history.** Fetch `/biometric-service/heartRateZones/v2` (method, max and resting heart rate, lactate threshold heart rate, zone floors, whether resting auto-updates) on each Sync and keep a dated row whenever it changes, so Odeda shows which zones each run used and how the threshold moves. Try the current sign-in first (same service as the other biometric calls); the official Personal API answers it with a key, so use that only if the current sign-in is refused. Found 2026-12-03: the account is on heart rate reserve, max 188, resting 53 (auto-update off), threshold 163, floors 121/134/148/161/175, unchanged since Nov 2023. The assistant can read it (`garmin_scores`) | todo: not implemented (checked 2026-12-13: no code fetches `heartRateZones`, no table holds zone floors); owner decided to build, 2026-12-13, after the open work (D40) | T150 |
 | T160 | **Run and walk panel like Garmin Connect's, in colour.** Run time and walk time totals, and a step chart over the session (run lower, walk higher) with a legend, in the run orange and the lightest zone blue from the design tokens, instead of a black and grey strip | done 2026-12-03 | T153 |
 | T161 | **Along the run: red heart rate, one grain, visible tab.** Heart rate drawn red (was blue); heart rate shown raw as recorded (2 s on the Fenix), power and form lightly smoothed (10 s), pace smoothed over three minutes; the chosen tab stands out as a white pill, and the buttons stay put when the tab changes. Zone-coloured heart rate waits for T159 (zone floors) | done 2026-12-03 | T151 |
+
+### Phase 31 — Launch, and what followed · Checkpoint AE: `open`
+
+Publishing the demo and the project, then the catch-up path, race-morning weather, miles, and the cleanup. T164 step 1 is the owner's Cloudflare click.
+
+| ID | Task | Status | Depends on |
+|---|---|---|---|
 | T162 | **A done optional session shows green.** On the week list, a day whose only session was optional (a race, an easy spin) stayed grey after it was done; it now turns green, and a skipped optional one still stays neutral. `todayView.ts`. | done |
 | T163 | **The demo stays current.** `scripts/demo-refresh.sh` reseeds the demo into a scratch volume so its newest activity is today, loads the plan, then swaps it in (a few seconds down). `scripts/demo-plan.py` now rolls with today (four weeks done, a half marathon eight weeks ahead) instead of fixed November dates. Host cron runs it every other day at 04:00 (`~/garmin-work/logs/demo-refresh.log`). Live demo reseeded to 2026-12-04 | done (2026-12-04) | T126 |
 | T164 | **Know who visits odeda.run.** Step 1: turn on Cloudflare analytics for the zone (visitors, page views, countries, referrers; no cookies, no code, no banner), the owner's click in the Cloudflare dashboard. Step 2: the edge logs the real visitor address (`CF-Connecting-IP`) and the path in a log format of its own, and `scripts/demo-stats.py` summarises the logs on this machine (`deploy/demo/logs/`, 90 days, rotated by `demo-refresh.sh`; `--exclude-ip` leaves out your own visits): unique visitors and page views per day, top pages, referrers, with bots, the health check and `/mapbox/` and `/assets/` requests left out. Nothing leaves the machine and no cookie is set. In-app events (which tab people open) only if the logs prove too coarse | step 2 done (2026-12-04); step 1 is the owner's Cloudflare click | T163 |
-| T165 | **Upload your Garmin export in the app** (FUTURE §6, step 1). Settings has an "Import your Garmin export" card: choose the ZIP Garmin emailed, it uploads as the raw request body (not multipart; streamed to a file in the data folder, 6 GB cap, refused if it is not a ZIP), is read in the background with a files-read progress count and a plain result (activities, sleep, HRV, daily stats, weigh-ins, files skipped), and the upload is deleted afterwards. Reading an export twice adds nothing. Refused on the demo, which holds no one's data (D29). `PUT /api/import/garmin-export`, `GET /api/import/garmin-export/status`. Left: a first-run screen that offers this or Connect Garmin, linking the export's FIT files for per-second detail, and tests against real exports | done (2026-12-06) | T164 |
-| T167 | **Fixed: "All time" on Activities.** `ActivityFilters` passed the store's 30-day range as the chip's "all time", so choosing it kept the last 30 days. It now passes none, so All time is no date bound and the default view lights "30 days". Same PR: the filter bar is one row (search, Type, Dates and Filters menus) with removable chips and Clear all, and the list pages 100 at a time. `scripts/dev-idle-stop.sh` (cron, every 2 hours) stops the dev servers after 2 idle hours. Tests in `datePresets.test.ts` and `listState.test.ts`. | done (2026-12-08) | T69 |
+| T165 | **Upload your Garmin export in the app** (FUTURE §6, step 1). Settings has an "Import your Garmin export" card: choose the ZIP Garmin emailed, it uploads as the raw request body (not multipart; streamed to a file in the data folder, 6 GB cap, refused if it is not a ZIP), is read in the background with a files-read progress count and a plain result (activities, sleep, HRV, daily stats, weigh-ins, files skipped), and the upload is deleted afterwards. Reading an export twice adds nothing. Refused on the demo, which holds no one's data (D29). `PUT /api/import/garmin-export`, `GET /api/import/garmin-export/status`. Left: the first-run card (T116) does not yet offer this beside Connect Garmin, linking the export's FIT files for per-second detail, and tests against real exports | done (2026-12-06) | T164 |
 | T166 | **Launch preparation.** README says Garmin's export is a way in with no sign-in; `docs/launch.md` holds drafts for Show HN, r/selfhosted and r/Garmin / r/running (none posted); `SECURITY.md` (reports go through a contact-only issue, since private vulnerability reporting is not enabled on the repository) and a pull request template added. Also fixed two tests that read the real clock (`test_a_taper_reaches_race_morning_fresher_than_today`, `test_seeded_store_produces_a_plausible_curve`) and failed once enough days had passed. Left, for the owner: a timed cold start on a clean machine, a code of conduct, a container image on GHCR, enabling private vulnerability reporting, and the posting itself | done (2026-12-06) | T165 |
+| T167 | **Fixed: "All time" on Activities.** `ActivityFilters` passed the store's 30-day range as the chip's "all time", so choosing it kept the last 30 days. It now passes none, so All time is no date bound and the default view lights "30 days". Same PR: the filter bar is one row (search, Type, Dates and Filters menus) with removable chips and Clear all, and the list pages 100 at a time. `scripts/dev-idle-stop.sh` (cron, every 2 hours) stops the dev servers after 2 idle hours. Tests in `datePresets.test.ts` and `listState.test.ts`. | done (2026-12-08) | T69 |
 | T168 | **A catch-up path to race day** (decided with the owner in the brainstorm chat, 2026-12-10; `FUTURE.md` section 26). A card on Train's Plan tab, labelled a suggestion, that says what to run each remaining week to be ready for the goal race from where the athlete actually is. Rules decided: (1) it is recalculated every week from what was really run (last 7 and 28 days), so running more than asked moves the later weeks up; (2) the weekly total follows a fixed ramp of about +10% a week; (3) the long run has its own, steeper build and is never asked to go past the plan's own long run; (4) a jump bigger than about +15% a week shows a warning and never blocks; (5) when the ramp cannot reach the plan's weekly totals before race day it says so plainly, with the figure it can reach, instead of quietly under-delivering; (6) the sessions that matter most (the long run) and the ones that cost little to skip (the "or cross" days) are named; (7) it moves the plan's own sessions and distances and never invents sessions, and it shows its own progress line so it does not contradict "behind" and the adherence figure. Same numbers readable by the Ask chat and the MCP tools. Honest limit stays: a suggestion from the data, not coaching or medical advice (`docs/honest-limits.md`). Deadline: useful only before 2027-01-15. Built: `odeda/analytics/catchup.py`, `GET /api/plan/catchup`, the Plan tab's CatchupCard (beside the road to race day), the `catchup_path` assistant/MCP function. Fixed ramp +10% a week from the higher of the 28-day average and the last 7 days (owner chose this 2026-12-13, so the path never asks for less than was just run; the `above_path` warning is gone); long run +15% a week from the longest run of 28 days, capped at the plan's; race week is the plan's own; a path week is never above the plan's; the plan's own runs are scaled to fit and none is invented. Left: a personal ramp limit once there is a long unbroken run of training | done (2026-12-10) | T130 |
-| T170 | **Miles as well as kilometres** (FUTURE §16), one branch, one PR, one row per layer. Storage stays metres, seconds and Celsius; only the display changes, metric stays the default The catch-up card (T168) follows the unit too. | done (2026-12-10), PR open | T116 |
+| T170 | **Miles as well as kilometres** (FUTURE §16), one branch, one PR, one row per layer. Storage stays metres, seconds and Celsius; only the display changes, metric stays the default The catch-up card (T168) follows the unit too. | done (2026-12-10, PR #52) | T116 |
 | T170a | **The setting.** `basics.units` (metric or imperial) in `app_settings`, on `GET /api/basics` and `PUT /api/units`; a units store the app reads at start (remembered in the browser for the first paint; on the read-only demo the browser's choice is the only record); a Units toggle in the Basics card | done (2026-12-10) | T170 |
 | T170b | **One seam.** `lib/format.ts` reads the unit: distance, pace, speed, climb and temperature (`formatTemperature` gives °F), plus `distanceValue`/`paceValue`/`speedValue`/`elevationValue` for chart axes; frontend files audited for literals ("km", "/km", "km/h", "°C", metres); activity splits and the race pacing table are a mile long on imperial (`?split=mile`, `split_m`); `odeda/units.py` for the server side | done (2026-12-10) | T170a |
 | T170c | **The backend's own words.** Digest text, race-review lines and recovery block, readiness notes, record labels and the assistant follow the saved unit: tool results are converted and renamed (`miles`, `pace_s_per_mile`, `temp_f`), the Ask prompt says miles, a mile split replaces a km split. API numbers stay metric and the page words them (weather bands give `lo_c`/`hi_c`). Names stored at creation (a route's "9.4 km loop", a plan's imported title) are left as written | done (2026-12-10) | T170a |
@@ -365,7 +408,11 @@ ideas are in `FUTURE.md` section 15.
 | T169 | **Race-morning weather and what it costs on the finish range** (FUTURE §4). The goal race's weather for its start hours (07:00 to 09:59 local, Doha), in two modes: **typical for the date** (Open-Meteo archive, same date ±3 days over the last 15 years: median temperature with a cool-to-warm spread, dew point, humidity, wind; labelled "not a forecast") and the **real forecast** once the race is within 15 days (labelled with its fetch time; a forecast older than 48 h falls back to typical). Kept in `app_settings`, fetched by the existing automatic sync step (`odeda race-weather` does it by hand), never on read, never on a demo (a fixed stand-in is shown). Cost: the T94 heat curve (s/km per °C above 15) times the race temperature and 21.1 km, shown beside the finish range as "Weather adds about X on top" / "No heat cost expected", never folded into the raw range (D21); held back, with the reason, when the curve is. `GET /api/race/weather`, a card on Train > Race, a line on the Today race card, assistant function `race_weather`. On the real data: 15.6 °C typical (13.6 to 20.1), about 35 s | done (2026-12-10) | T94 |
 | T174 | **The dev preview: one port, one session at a time** (D36). `scripts/dev-preview.sh <worktree \| branch \| session \| main>` points the Vite UI and the dev API at that checkout's `frontend/` and `odeda/` (compose mounts `${DEV_SRC:-.}`; the default still serves the main checkout), recreates both, waits until healthy and prints the `:5173` link, the branch and the data copy time; `status`, `stop` and `--keep-data` (keeps a data task's transformed copy). Each switch takes a fresh copy of prod: a snapshot made inside the prod container (SQLite online backup, prod only read) into `~/.cache/odeda-preview/seed`, which `api-dev` mounts read-only; **no prod volume is mounted in the dev API any more**, it has no tokens and cannot sync. A branch's own lockfile triggers `npm ci` into the shared modules volume. A corner note in the dev UI only (`VITE_PREVIEW_BRANCH`) and a Preview line on the sessions board say what is on the port; `dev-idle-stop.sh` watches the previewed worktree; `scripts/dev-preview-check.sh` checks a running preview. CONTRIBUTING: no session starts its own dev servers. `:8444` should point at `:5173` (one `sudo tailscale serve` command, for the owner). | done (2026-12-13), PR open | T103 |
 | T172 | **A half-done day is green, not red.** The week list tinted the whole day red when any session was missed. Rule (`todayView.ts` `dayTone`, `sessionTone`): the tile is red only when every counted session (not optional, not ignored, not still to come) was missed and no optional one was done; otherwise amber if any was short or a run on a rest day, else green. So done + missed is green, done + short amber (a judgement call), short + missed amber. A missed session shows red on its own outcome words (a skipped optional one stays neutral). The Plan tab's week card already colours per session; its history calendar dot still shows the day's worst verdict. | done (2026-12-13), PR open |
-| T173 | **Scroll the Today weekly-km chart in time.** The chart was a fixed nine weeks (six back, this one, two ahead). Earlier/later arrows (and left/right keys) slide the window four weeks at a time, length unchanged; a "This week" button appears once moved. Earlier stops at the first week with data, later at the goal race's week plus two (or the plan's last week); weeks with no run are zero bars, weeks past the plan show an empty axis. The y-axis fits the weeks in view (per-window scale). The current week is outlined and bold on the axis. `GET /api/race` takes an optional `weeks` (1 to 520, default 26, response unchanged); Today asks for 156. No trend lines or labels. | done (2026-12-13), PR open | T170 |
+| T171 | **Cleanup and docs reconcile.** A review of the whole tree by area, then: dead code removed (the PR lists each removal), two small bugs fixed (the Garmin sign-in check counted the Google Health token file; the Today strip and Settings read the Garmin status under one cache key in two shapes), the catch-up lines and the road card follow the unit setting, and every plan and doc brought up to date with the code. Findings that need the owner are listed in the PR, not guessed. | done (2026-12-13) | — |
+| T176 | **Retire `GA_RAW_DIR` and `raw_archive/`** (D42). Remove the setting and its wiring: `config.py`, `backup.py`, `api/openapi.py`, the Dockerfile, both compose files, `docker/entrypoint.sh`, `deploy/demo`, the scripts, `.gitignore`/`.dockerignore`, the tests and the docs. Leave any existing `raw_archive` folder untouched on disk; make restore and backup tolerate an old backup that holds a `raw_archive` entry; remove the empty folder only with this change, since `config.py` recreates it on every start. Nothing is lost: the folder is empty on prod and dev. | todo | — |
+| T177 | **The race's place and time zone from the goal race** (D43). Take the place and time zone from the goal race's own calendar event where it states one, with a Settings field to set the race location when the calendar does not say. The race-weather card (T169), the forecast, the plan upload and calendar defaults (`RACE_TIMEZONE`) and the `import-fit` time offset read it. No behaviour change for the Doha race. Until it lands the Doha values stay hard-coded and `docs/honest-limits.md` says so. | todo | T169 |
+| T178 | **`renormalize` rebuilds everything derived from the raw archive** (D44). Today it covers the daily endpoints and the activities; `derive` adds running dynamics, Garmin scores and watch tags; `runwalk.reparse` is not called by either; samples, laps, zones, run/walk and body rows are not rebuilt. Wire them all in, with tests, and make the command safe to try on a copy first, since it rewrites derived data (never run on prod without a backup). Until it lands `README.md` and `docs/connecting-garmin.md` say what it rebuilds. | todo | — |
+| T171 | **Cleanup and docs reconcile.** A review of the whole tree by area, then: dead code removed (the PR lists each removal), default gear applied to new activities by the incremental sync (a behaviour change, not cleanup: the Default gear card stored rules that nothing used; the owner decided to keep it, D37), two small bugs fixed (the Garmin sign-in check counted the Google Health token file; the Today strip and Settings read the Garmin status under one cache key in two shapes), the catch-up lines and the road card follow the unit setting, and every plan and doc brought up to date with the code. Findings that need the owner are listed in the PR, not guessed. | done (2026-12-13) | — |
 
 ### Open decisions
 
@@ -391,13 +438,23 @@ Numbering continues from `docs/history/PLAN-HISTORY.md`, which ends at D16.
 | D22 | **The analytics cache version carries today's date,** so answers about today (the load curve, the race countdown) recompute after midnight and not at the next write. | 2026-11-09 |
 | D26 | **Weather comes from Open-Meteo.** Free for personal use, no key, hourly history to 1940 and the same fields as a forecast. Stored per activity so the app never depends on it being up. klimat.app could not be verified. | 2026-11-12 |
 | D27 | **A named plan's number is the day's target.** While Higdon's plan is on it beats the club's and the owner's own number, on Mon, Tue and Fri alike. A `GA:` hint, an event stating its own distance, or a race wins. | 2026-11-14 |
-| D28 | **Mapbox Standard is the base map,** for its 3D buildings and the flyover. Google photorealistic 3D tiles are to be tried once there is a key. | 2026-11-14 |
+| D28 | **Mapbox Standard is the base map,** for its 3D buildings and the flyover. Google photorealistic 3D tiles were tried and removed; the flyover stays on Mapbox Standard. | 2026-11-14 |
 | D29 | **Publish as a self-hosted open-source project first.** Not a hosted service: that would hold other people's Garmin tokens and health data on an unofficial login. The official Garmin API is considered after about 500 stars. Detail and steps in `FUTURE.md`. | 2026-11-15 |
 | D31 | **A new plan takes over from a day the owner picks** (default next Monday). Earlier weeks keep the old plan's sessions and the judgement they already got; the old source is kept, switched off. | 2026-11-15 |
 | D33 | **A ride's totals use the recorded data as is.** A stretch estimated across a recording gap (T86) is drawn dashed and noted, and never counted in distance, heart rate, load or best efforts (T88 dropped). Whether to snap GPS to roads and estimate true numbers is an idea in `FUTURE.md`. | 2026-11-15 |
 | D34 | **The nav is Today, Train, Activities, Map, Health.** Train holds the plan, the race, the load and the trends as tabs (Trends folds in, D23). The page that was to be called Body stays **Health**, and the page that was to be called Places stays **Map**. Fewer renames, and each name says what is on the page. | 2026-11-16 |
 | D35 | **The default branch is `main`, not `master`.** Renamed 2026-11-16 here, on origin and as GitHub's default, to match the owner's other projects. Older entries in this file and in `docs/history/PLAN-HISTORY.md` keep saying `master` where they describe the past. | 2026-11-16 |
 | D36 | **The dev preview is one port, switched on request; dev data is a fresh copy of prod.** `:5173` always shows the working copy of ONE chosen session (`scripts/dev-preview.sh`), never two previews and no extra ports: the box has 4 CPUs and 7.6 GB. Every switch takes a new copy of prod's database so dev and prod do not drift; a data task transforms the copy (migrations run at startup, backfills by hand), never prod, and `--keep-data` keeps it. Prod is changed only by the owner's separate deploy. Sessions do not start their own dev servers. | 2026-12-13 |
+| D37 | **Default gear stays wired in.** The incremental sync puts the default gear on an activity it sees for the first time (never on history, never again on one the owner took it off). It had been saved by the Default gear card and used by nothing. | 2026-12-13 |
+| D38 | **The claim is "reads and judges your plan, and makes labelled suggestions; not a coach, does not write your plan".** The old line ("does not write plans or coach") was contradicted by the catch-up path, the recovery block and the readiness lines, so the claim was reworded and the features kept. README, ROADMAP, `docs/launch.md`, `docs/importing-plans.md` and `docs/honest-limits.md` use the one wording. | 2026-12-13 |
+| D39 | **A rider's share of a ride counted toward a missed long run (`GA_RIDE_TO_RUN`) is one setting.** The race forecast page, the pacing plan and Ask's `race_outlook` all read it (default 0.6); a test sets it and checks the three agree. | 2026-12-13 |
+| D40 | **T159 (Garmin zone settings) is to be built,** as its own task after the open work; not in the T171 cleanup. | 2026-12-13 |
+| D41 | **The imperial gaps get their own task, T175:** per-measure unit settings (distance, pace, speed, wind speed, temperature, elevation, weight), the server-worded paces and the assistant's keys fixed, conversions verified. Another session is starting it; `docs/honest-limits.md` keeps listing the gaps until it lands. | 2026-12-13 |
+| D42 | **`GA_RAW_DIR` and `raw_archive/` are retired, as their own change (T176), not in T171.** Nothing writes the folder (raw payloads live in `raw_documents`) and it is empty on prod and dev (checked read-only 2026-12-13). | 2026-12-13 |
+| D43 | **The race's place and time zone come from the goal race, not from the code** (T177). Today `RACE_TIMEZONE` (Asia/Qatar), the race latitude and longitude and `import-fit --tz-offset 3.0` are Doha's, for every install. They are to be read from the goal race's calendar event where it states a place, with a Settings field to set the race location when the calendar does not say; no change for the Doha race. | 2026-12-13 |
+| D44 | **`renormalize` (with `derive`) is to rebuild everything derived from the stored raw responses** (T178): streams, laps, zones, run/walk, Garmin scores and body rows, not only the daily series and the activities. Until then the docs say exactly what it rebuilds. | 2026-12-13 |
+| D45 | **`scripts/verify_docker.sh` is deleted.** It destroyed and rebuilt the volume `garmin-analytics-data`, the production volume's name, and nothing but a history document referred to it. Removed in T171. | 2026-12-13 |
+| D46 | **The small leftovers are cleared in T171** (owner, 2026-12-13): two unused screenshots, `frontend/scripts/verify-zoom.mjs`, the unused `@deck.gl/react` dependency, the `test_review_*` files renamed for what they test, `tools.call` catching every exception, the database and token paths no longer shown to a caller who is not signed in, and a security-contact issue template. The stale worktrees and branches were removed by the owner the same day. | 2026-12-13 |
 
 ### Parked (not planned; ask the owner before starting)
 

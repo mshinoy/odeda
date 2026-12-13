@@ -5,7 +5,7 @@ import { useAutoSync } from "@/api/queries/useStatus";
 import { syncAlert } from "@/features/settings/autoSyncSummary";
 import { cn } from "@/lib/utils";
 
-// Five: Today · Train (plan, race, load, trends) · Activities · Map · Health.
+// Five: Today · Train (plan, race, load, Garmin, trends) · Activities · Map · Health.
 const navItems = [
   { to: "/status", label: "Today" },
   { to: "/train", label: "Train" },

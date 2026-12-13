@@ -26,6 +26,13 @@ Read this part before you rely on the app. The short list is in the [README](../
   like over 15 past years, labelled as such. The heat cost on the finish range is your own
   curve carried to the race temperature; it is held back when your runs cannot support it, and
   near 15 °C it leans on few of your runs. It never changes the raw finish range.
+* **It is not a coach.** It judges a plan you bring and makes labelled suggestions from your own
+  data (a catch-up path, a recovery block, readiness). It does not write your plan, and the
+  suggestions rest on a few weeks of your history: read them as arithmetic, not advice.
+* **The race's place is Doha's.** The time zone used for calendars and plan uploads (`Asia/Qatar`), the
+  race-morning weather's latitude and longitude and the default time offset of `odeda import-fit`
+  (+3 h) are fixed in the code, so a race anywhere else gets Doha's weather and clock until the
+  place is read from the race itself (T177).
 * **Single-tenant.** There is no multi-user support and none is planned. Run your own
   container.
 * **`APP_PASSWORD` is one shared password, not an identity system.** It stops the
@@ -59,3 +66,9 @@ metres per 100 m. Names made earlier (a route called "9.4 km loop", an imported 
 keep the unit they were written in. The server's own sentences (the weekly digest, the race
 review) follow the unit saved on the install, so on the read-only demo, where the choice is
 kept in the visitor's browser, those lines stay in kilometres.
+
+A few paces written by the server are still per kilometre on an imperial install: the best-effort
+and interval panels on an activity page and the race projection's pace. The assistant's `race_outlook` (`weekly_km_*`), `plan_upcoming`
+(`km_min`, `km_max`) and weather-effect bands keep kilometres and degrees Celsius under their
+old key names, and its input arguments (`min_km`, `distance_m`) are metric on both settings.
+The weight cards and charts stay in kilograms.

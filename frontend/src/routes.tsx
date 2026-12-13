@@ -35,7 +35,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="/status" replace /> },
           { path: "status", element: <TodayPage /> },
           {
-            // Train: the plan, the race, the load and the trends, one tab each.
+            // Train: the plan, the race, the load, Garmin's own scores and the trends, one tab each.
             path: "train",
             element: <TrainLayout />,
             children: [

@@ -6,8 +6,9 @@
 
 Self-hosted analytics for athletes who follow a training plan. It reads the plan you already
 have (the calendar from your club or your coach), judges every session against it, and says
-plainly where you stand for your race: on plan, behind, and what the finish looks like. It does
-not write plans or coach you. It reads your numbers and tells you what they say.
+plainly where you stand for your race: on plan, behind, and what the finish looks like. Odeda reads and judges your
+plan. It also makes labelled suggestions from your own data (a catch-up path, a recovery block,
+readiness), but it is not a coach and does not write your plan.
 
 > **Odeda** (ഓടെടാ, say "OH-deh-dah") is Malayalam for **"run, da!"**
 >
@@ -34,11 +35,14 @@ not write plans or coach you. It reads your numbers and tells you what they say.
 | Page | The question it answers |
 |---|---|
 | **Today** | What is today's session, how ready am I, and how many days to the race? |
-| **Train** | Am I on plan? Four tabs: the **Plan** judged week by week, the **Race** with a finish range and a pacing plan, the **Load** (fitness, fatigue, form) and the **Trends** over the years. |
+| **Train** | Am I on plan? Five tabs: the **Plan** judged week by week (with a catch-up path to race day, a suggestion), the **Race** with a finish range, a pacing plan and the race-morning weather, the **Load** (fitness, fatigue, form), **Garmin**'s own scores beside ours, and the **Trends** over the years. |
 | **Activities** | What happened on that run, ride or gym session? Maps, heart-rate zones, splits, the watch's laps against the plan, weather and wind, a 3D flyover with MP4 export, editing, and comparing two to five. |
 | **Map** | Where do I go? Your routes clustered into the loops you actually run, segment analysis along each, and a lifetime heat map. |
 | **Health** | Am I recovering? Sleep, HRV, resting heart rate, Body Battery, weight and body composition against your own baselines. |
+| **Ask** | What does my data say about…? A chat over read-only functions that do the arithmetic, or the same functions for Claude through MCP: [Ask your data](docs/assistant.md). It needs a model key of your own and is left out of the read-only demo. |
 | **Gear** | When do these shoes retire? Mileage per pair or bike, with bulk reassign. It sits behind the corner icon, beside Settings. |
+
+Distances, pace, climb and temperature show in kilometres or miles (Settings, Units); metric is the default.
 
 More detail on each: [what it does](docs/features.md).
 
@@ -106,8 +110,9 @@ other ways in (Garmin's data export, `.fit` files, a Fitbit-connected scale):
 ## How it works
 
 * **Raw first.** Everything fetched is archived verbatim before it is read, so a better
-  parser never means fetching again. `odeda renormalize` rebuilds every table
-  from the archive with no network.
+  parser never means fetching again. `odeda renormalize` rebuilds the daily
+  series and the activities from the archive with no network (running dynamics, Garmin scores and watch
+  tags come back with `odeda backfill --phases derive`).
 * **Your edits win.** Garmin's values and yours live in separate tables, and nothing in
   the sync touches yours. Every edit can be reverted to what Garmin said.
 * **Routes by shape.** Tracks are compared by the ground they cover, not by their start
@@ -141,6 +146,8 @@ The full list: [honest limits](docs/honest-limits.md).
 | [Configuration](docs/configuration.md) | Settings, the command line, backups, running without Docker |
 | [Architecture](docs/architecture.md) | The pieces, the data model, security notes |
 | [Honest limits](docs/honest-limits.md) | What it cannot do and what can go wrong |
+| [Ask your data](docs/assistant.md) | The assistant: MCP for Claude, the chat inside Odeda, its functions |
+| [Importing a plan](docs/importing-plans.md) | Bringing a plan in: a pasted table, a calendar, a file |
 | [Google Health setup](docs/google-health-setup.md) | Connecting a Fitbit-linked scale step by step |
 | [History](docs/history/) | How it was planned and built, and every decision on the way |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Development setup, tests, how work is planned |

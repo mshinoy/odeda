@@ -9,7 +9,7 @@ Two endpoints, because the reanalysis archive (ERA5) lags by about five days:
 * **archive** for anything older than `ARCHIVE_LAG_DAYS`; final.
 * **forecast** with a start and end date for the recent past, up to 92 days back; the
   models' own analysis of those hours. Such a row is marked `forecast` and is fetched
-  again once the archive has the day (`refresh_provisional`).
+  again once the archive has the day (`pending` lists it).
 
 The fetch sits behind a one-method transport so tests never touch the network, as for
 the plan feed. A failure raises `WeatherError` with a message that is safe to show.

@@ -1,0 +1,18 @@
+name: Security report (contact only)
+description: Say you have a security report and how to reach you. No details here, please.
+title: "Security report: please contact me"
+labels: ["security"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. **Do not put the details, a working exploit or anyone's data in this
+        form.** Say only that you have a security report and how the maintainer can reach you,
+        and they will contact you to take it from there (see `SECURITY.md`).
+  - type: input
+    id: contact
+    attributes:
+      label: How to reach you
+      description: An email address or a handle. It will be public on this issue.
+    validations:
+      required: true

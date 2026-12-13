@@ -21,7 +21,7 @@ installed app never does; the code is MIT at https://github.com/mshinoy/odeda.
 I run with a club plan and kept finding that Garmin tells me what happened but not whether I am
 on track for my race. Odeda reads the plan you already have (your club's calendar, a pasted
 table, a CSV), judges every session against it, and says where you stand: on plan, behind, and
-what the finish looks like. It does not write plans or coach you.
+what the finish looks like. Odeda reads and judges your plan. It also makes labelled suggestions from your own data (a catch-up path, a recovery block, readiness), but it is not a coach and does not write your plan.
 
 It also finds the loops you repeat and times them, shows a speed profile along each, and keeps
 your edits across syncs. One install is one person's data: no accounts, no shared database, and

@@ -171,6 +171,13 @@ class TestDoctor:
                 if c["check"] == "data provenance"][0]
         assert prov["synthetic"] is False
 
+    def test_a_google_health_token_is_not_a_garmin_login(self, settings):
+        settings.token_dir.mkdir(parents=True, exist_ok=True)
+        (settings.token_dir / "fitbit_tokens.json").write_text("{}")
+        (settings.token_dir / "fitbit_tokens.json").chmod(0o600)
+        check = diagnostics.check_tokens(settings)
+        assert check["authenticated"] is False
+
     def test_auth_check_is_a_warning_not_a_failure(self, settings):
         """Synthetic data works without Garmin; a missing login must not read as broken."""
         auth = [c for c in diagnostics.run_doctor(settings)["checks"]

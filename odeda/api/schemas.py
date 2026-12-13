@@ -2657,8 +2657,6 @@ class Reports(_Model):
 class Health(_Model):
     status: Literal["ok"]
     version: str
-    db: str
-    """Path of the SQLite database file."""
     day_range: DayRange
     synthetic: bool
     server_time: str

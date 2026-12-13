@@ -1,5 +1,6 @@
 import { useConfig } from "@/api/queries/useSettings";
-import type { GarminStatus, SyncStatus } from "@/api/queries/useStatus";
+import type { GarminConnection } from "@/api/adapters";
+import type { SyncStatus } from "@/api/queries/useStatus";
 import { lastSyncedAt } from "@/api/queries/useStatus";
 import type { components } from "@/api/schema";
 import { StatusDot } from "@/components/StatusDot";
@@ -9,7 +10,7 @@ import { formatAgo, formatDate, formatPercent } from "@/lib/format";
 type DayRange = components["schemas"]["DayRange"];
 
 interface SyncStripProps {
-  garmin: GarminStatus;
+  garmin: Pick<GarminConnection, "connected">;
   sync: SyncStatus;
   dayRange: DayRange;
   onSync: () => void;

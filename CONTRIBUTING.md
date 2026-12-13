@@ -44,6 +44,14 @@ push the tag.
 5. **Pin dependencies.** `requirements.txt` holds exact versions; `frontend/package-lock.json`
    is committed and the image installs from it with `npm ci`.
 
+### Safety copies of the database
+
+The normal restore point is the app's own backup: `odeda backup` or the **Download backup** button
+in Settings. Before a risky change to a live database, a session may also take a safety copy,
+named `garmin.db.bak-before-<what>-<YYYYMMDD>` and kept next to the database. Delete it once the
+change has been live for a week, keep at most the last two, and delete by exact name, never with
+a script that guesses names.
+
 ## Setting up
 
 ```bash

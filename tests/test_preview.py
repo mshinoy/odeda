@@ -8,6 +8,7 @@ import math
 import pytest
 from fastapi.testclient import TestClient
 
+from odeda.analytics import gaps as gaps_mod
 from odeda.api import preview as preview_mod
 from odeda.api.preview import MAX_POINTS, encode_polyline, simplify
 from odeda.api.server import create_app
@@ -182,25 +183,25 @@ class TestRecordingGaps:
     ACROSS = (2471.0, 4010.0, 25.2837, 51.5590)
 
     def test_a_pause_that_ended_far_away_with_no_distance_recorded_is_a_gap(self):
-        assert preview_mod.is_recording_gap(self.BEFORE, self.ACROSS)
+        assert gaps_mod.is_recording_gap(self.BEFORE, self.ACROSS)
 
     def test_a_tunnel_is_not(self):
         """The signal went but the distance was still counted."""
         after = (830.0, 5100.0, 25.3173, 51.5066)
-        assert not preview_mod.is_recording_gap(self.BEFORE, after)
+        assert not gaps_mod.is_recording_gap(self.BEFORE, after)
 
     def test_a_short_pause_is_not(self):
         after = (790.0, 4000.0, 25.3173, 51.5066)
-        assert not preview_mod.is_recording_gap(self.BEFORE, after)
+        assert not gaps_mod.is_recording_gap(self.BEFORE, after)
 
     def test_a_long_pause_that_ended_where_it_began_is_not(self):
         after = (2471.0, 4000.0, 25.3174, 51.4966)
-        assert not preview_mod.is_recording_gap(self.BEFORE, after)
+        assert not gaps_mod.is_recording_gap(self.BEFORE, after)
 
     def test_no_recorded_distance_means_a_long_pause_and_a_long_way_is_enough(self):
         before = (self.BEFORE[0], None, self.BEFORE[2], self.BEFORE[3])
         after = (self.ACROSS[0], None, self.ACROSS[2], self.ACROSS[3])
-        assert preview_mod.is_recording_gap(before, after)
+        assert gaps_mod.is_recording_gap(before, after)
 
     def test_a_track_is_split_into_what_was_recorded(self):
         samples = [

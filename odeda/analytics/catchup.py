@@ -24,7 +24,7 @@ Rules, decided with the owner:
   can reach.
 
 It returns facts and stable codes; the page words them. It is a suggestion from the data,
-not coaching or medical advice (`docs/honest-limits.md`).
+not a coaching plan or medical advice; the card says so itself.
 """
 
 from __future__ import annotations

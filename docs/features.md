@@ -39,8 +39,8 @@ v_activities ← COALESCE(override, garmin_value).  Everything reads this.
 
 A sync *cannot* clobber an edit, because there is no code path where it would even
 look at the overrides table. Every edit is timestamped and revertible to the value
-Garmin supplied. Editable: title, activity type, notes, RPE, private, and
-exclude-from-stats — for the time you left the watch running in the car.
+Garmin supplied. Editable: title, activity type, notes, RPE, private, whether it
+counts as a race, and exclude-from-stats — for the time you left the watch running in the car.
 
 Excluding an activity removes it from *every* statistic, not just the obvious ones:
 the training-load curve, the records wall, the lifetime totals, the streaks, the
@@ -63,8 +63,9 @@ offset for mileage they already had, and a retirement threshold with a warning s
   gear to years of imported history that has none. A dry run tells you how many
   activities it would touch before you commit. By default it replaces an earlier
   assignment of the same kind; `only_unassigned` makes it additive.
-* Default gear per activity type, applied to **new** activities only — backfilling
-  four years of history with today's shoes would simply be a lie.
+* Default gear per activity type, applied to **new** activities only (the ones an incremental
+  sync sees for the first time; never to history, and never again to one you took the gear
+  off) — backfilling four years of history with today's shoes would simply be a lie.
 * Mileage counts activities you have not excluded from stats, so a bad GPS fix does
   not retire your shoes early.
 
@@ -131,7 +132,9 @@ a new one took over, and the assistant says so when an answer spans the change.
 ## And the rest
 
 **Units.** Metric or imperial, chosen in Settings. Imperial shows miles, min/mile, mph, feet
-and °F on every page, with mile splits, and the assistant and weekly digest say miles too.
+and °F across the pages, with mile splits, and the assistant and weekly digest say miles too.
+A few paces the server words itself stay per kilometre on an imperial install: the best-effort
+and interval panels and the pace in the race projection ([honest limits](honest-limits.md#units)).
 
 Training load (TRIMP → CTL/ATL/TSB with ramp-rate warnings), recovery trends against
 rolling baselines (RHR, HRV, sleep, Body Battery) with anomaly flags, rolling best

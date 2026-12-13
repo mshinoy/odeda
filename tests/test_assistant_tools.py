@@ -55,6 +55,18 @@ class TestCalling:
         assert "at most" in A.call(seeded_store, "weekly_summary", {"weeks": 9999})["error"]
         assert "date" in A.call(seeded_store, "personal_bests", {"since": "last year"})["error"]
 
+    def test_a_bug_inside_a_tool_is_an_error_result_too(self, seeded_store, monkeypatch):
+        from dataclasses import replace
+
+        def broken(store, args):
+            raise RuntimeError("boom with /secret/path in it")
+
+        monkeypatch.setitem(A.TOOLS, "overview", replace(A.TOOLS["overview"], run=broken))
+        out = A.call(seeded_store, "overview")
+        assert out["tool"] == "overview"
+        assert "RuntimeError" in out["error"]
+        assert "/secret/path" not in out["error"]  # the detail goes to the log, not the model
+
     def test_the_bounds_hold(self, seeded_store):
         assert len(ok(seeded_store, "find_activities", limit=25)["activities"]) <= 25
 

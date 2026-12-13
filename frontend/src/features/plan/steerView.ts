@@ -11,7 +11,7 @@ import {
 } from "@/lib/format";
 
 /** "kilometres" or "miles", for a sentence about the plan's distance. */
-const distanceWord = () => (distanceUnit() === "mi" ? "miles" : "kilometres");
+export const distanceWord = () => (distanceUnit() === "mi" ? "miles" : "kilometres");
 
 const STANDING_TITLE: Record<string, string> = {
   ahead: "Ahead of the plan",

@@ -159,7 +159,6 @@ def _old_health(st: Store, settings) -> dict[str, Any]:
     return {
         "status": "ok",
         "version": __version__,
-        "db": str(settings.db_path),
         "day_range": {"from": lo, "to": hi},
         "synthetic": synthetic.is_synthetic(st),
     }

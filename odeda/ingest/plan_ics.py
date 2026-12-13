@@ -47,7 +47,7 @@ HORIZON_DAYS = 400
 #: in the UI as "you have no plan" rather than "the link is dead".
 CALENDAR_CONTENT_TYPES = ("text/calendar", "application/octet-stream", "text/plain")
 
-USER_AGENT = "odeda/1.0 (+https://github.com/ ; personal use)"
+USER_AGENT = "odeda/1.0 (+https://github.com/mshinoy/odeda; personal use)"
 
 
 class PlanFeedError(RuntimeError):

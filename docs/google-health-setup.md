@@ -2,11 +2,11 @@
 
 The Aria writes to Fitbit, and Fitbit's data now reaches third-party apps through the
 **[Google Health API](https://developers.google.com/health)**, not the Fitbit Web API.
-The Fitbit Web API is being retired. This branch talks to Google Health.
+The Fitbit Web API is being retired. Odeda talks to Google Health.
 
-**None of it has ever spoken to Google**, because the credential did not exist while it
-was written. This file is what to do with the credential, and what is still unproven
-until you do it.
+The code was written from Google's documentation before a credential existed, and has since
+been used on one real account. This file is what to do with the credential, and what the
+tests cover and what only a real account can show.
 
 ---
 
@@ -161,12 +161,13 @@ says `lb` and you know the file is metric, that is a bug worth reporting.
 - **The export importer end to end against a running server**, with a ZIP built for the
   purpose: 168.4 lb came back as 76.38 kg and `/api/body` picked the rows up.
 - Every analytic and both views, against the seeded weigh-in series.
-- 1,150 Python tests and 706 frontend tests, green.
 
 ### Not proven — the honest list
 
-- **No request has ever left this machine for Google Health.** Not one. No authorize URL
-  opened, no code exchanged, no token refreshed, no weigh-in fetched.
+- **Your own account.** The tests use handcrafted payloads and a fake transport. The flow
+  has run against one real account, but anything particular to yours (a different
+  region, an older Fitbit profile) shows only when you try it. The sign-in lapses every 7
+  days while your Google app is in Testing, so expect to reconnect weekly.
 - **The exact shape of a real Aria record.** The normaliser is written from the published
   `Weight` and `BodyFat` schemas. If a real record has a field I have not seen, the
   payload is archived verbatim in `raw_documents`, so fixing the parser is a one-file
@@ -212,7 +213,7 @@ docker compose exec app odeda fitbit status   # no network call
 docker compose exec app odeda doctor
 ```
 
-Neither prints a credential. Nothing in this branch writes a client ID, a client secret,
+Neither prints a credential. Nothing in this code writes a client ID, a client secret,
 an authorization code, a PKCE verifier or a token to a log, to the database, or to any
 output — `Credentials` and `Tokens` both override `__repr__` so a traceback cannot leak
 one either.

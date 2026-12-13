@@ -1,7 +1,8 @@
 # Bringing a plan in
 
-Odeda reads a plan, judges it and shows it; it does not write or coach one. You bring the
-plan, in any of these shapes, on **Train → Plan → Follow a plan**. Every one ends in the same
+Odeda reads and judges your plan. It also makes labelled suggestions from your own data (a
+catch-up path, a recovery block, readiness), but it is not a coach and does not write your
+plan. You bring the plan, in any of these shapes, on **Train → Plan → Follow a plan**. Every one ends in the same
 preview, which writes nothing, lists every cell it could not read, and shows where each
 session would land before you follow it.
 

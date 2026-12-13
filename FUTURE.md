@@ -12,14 +12,14 @@ building it. When one is started, move it into `PLAN.md` as tasks and leave a po
 
 ---
 
-## Where each idea stands (29 Nov 2026)
+## Where each idea stands (13 Dec 2026)
 
 | § | Idea | Stands |
 |---|---|---|
 | 1 | Race-scoped plans | not built; waits for a second race in the calendar |
 | 2 | Moved and swapped runs | not built |
 | 3 | The plan against what the club did | not built |
-| 4, 4b | Weather analytics (T94); snap GPS to roads | T94 built (heat and pace, weather-adjusted pace); snapping to roads is not |
+| 4, 4b | Weather analytics (T94); snap GPS to roads | T94 built (heat and pace, weather-adjusted pace) and T169 (race-morning weather and its cost on the finish range); snapping to roads is not |
 | 5 | GitHub publishing | mostly done, see its status; the repo is public. Announcing and a container image are left |
 | 6 | Garmin export import as the front door | upload in Settings built (T165: progress, safe re-import); a first-run screen, FIT-file linking and real-export test cases are not |
 | 7 | Goals and race planning | not built |
@@ -38,10 +38,10 @@ building it. When one is started, move it into `PLAN.md` as tasks and leave a po
 | 20 | A live demo | built: odeda.run, with the read-only demo mode (T122 to T128) |
 | 21 | Writing edits back to a calendar | not built; decided to stay in the app (D32) |
 | 22 | Google Maps as a basemap | tried and removed; do not re-suggest |
-| 23 | Ask your data | started: the functions (T145) and the MCP server for Claude (T146) and the in-app chat (T147) are built; plan drafting comes next |
+| 23 | Ask your data | built: the functions (T145, T149), the MCP server for Claude (T146) and the in-app chat (T147, T157); drafting a plan from your history (T148) is not started |
 | 24 | Bring your own plan, any sport | mostly: a table, a row-per-session file, a dated file or a typed grid; runs, rides by time, swims in metres, bricks. Several plans at once when their sports differ. Left: load targets, a PDF upload |
 | 25 | Weight against calories | shelved until there is a daily food intake |
-| 26 | A catch-up path to race day | decided 2026-12-10 and in `PLAN.md` as T168; the pointer and the reasoning are here |
+| 26 | A catch-up path to race day | built (T168): a labelled suggestion on Train's Plan tab; the reasoning is kept here |
 
 ---
 
@@ -443,8 +443,7 @@ person's feedback.
 
 ## 16. Miles as well as kilometres
 
-*Raised 2026-11-17. Checked
-against the code the same day: the app is kilometres only, there is no unit setting.*
+*Raised 2026-11-17, when the app was kilometres only. Built as T170 (2026-12-10); the gaps that remain are in `docs/honest-limits.md`. What follows is the reasoning from before it was built.*
 
 **Why.** Most Garmin owners in the US and the UK think in miles, and "min/mile" and feet of climb are
 what they would look for in the first minute. A stranger who sees kilometres only may close the tab.

@@ -39,6 +39,7 @@ from urllib.parse import parse_qsl, quote
 from . import normalize as norm
 from . import devices as devices_mod
 from . import running as running_mod
+from ..edits import gear as gear_mod
 
 log = logging.getLogger("odeda.connect")
 
@@ -597,6 +598,7 @@ def sync_activities(
     offset = 0
     reached_start = False
     seen: set[str] = set()
+    new_ids: list[str] = []
 
     for _ in range(max_pages):
         payload = fetcher(ACTIVITIES_PATH.format(start=offset, limit=page_size))
@@ -630,7 +632,12 @@ def sync_activities(
 
             row["trimp"] = load_mod.activity_trimp(row, zones, store.settings)
             row["raw_id"] = raw_id
+            is_new = store.conn.execute(
+                "SELECT 1 FROM activities WHERE activity_id = ?", (aid,)
+            ).fetchone() is None
             store.upsert("activities", ["activity_id"], row)
+            if is_new:
+                new_ids.append(aid)
             running_mod.store_summary(store, entry)
             devices_mod.store_device(store, entry)
             written += 1
@@ -647,8 +654,15 @@ def sync_activities(
             break
         offset += page_size
 
+    # Default gear goes on activities this sync has never seen, and only on those: an
+    # activity already stored keeps what it has (see `edits/gear.apply_defaults`).
+    gear_applied = gear_mod.apply_defaults(store, new_ids) if new_ids else 0
+
     store.set_watermark("activities", end.isoformat(), "ok")
-    return {"endpoint": "activities", "written": written, "zones": zones_written}
+    return {
+        "endpoint": "activities", "written": written, "zones": zones_written,
+        "default_gear": gear_applied,
+    }
 
 
 def default_start(

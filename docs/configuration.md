@@ -20,7 +20,15 @@ Backend settings are documented in [`.env.example`](../.env.example). The ones t
 | `GA_DEMO` | `0` | `1` makes the instance a read-only demo: every change is refused, there is no sign-in, and a banner says the data is synthetic. Use it with `GA_SEED_DEMO=1` for a public demo. |
 | `GA_HR_REST` / `GA_HR_MAX` | 52 / 187 | Used by TRIMP and zone maths. |
 | `GA_RIDE_TO_RUN` | `0.6` | Share of a ride's heart-rate load that counts toward a missed long run, as running; `0` counts rides for nothing. |
+| `GA_SEX` | `male` | `male` or `female`, for the heart-rate-based load formula. |
 | `GA_AUTO_SYNC_HOURS` | `6` | Hours between automatic syncs; `0` turns them off. |
+| `GA_SESSION_DAYS` | `30` | How long a sign-in lasts. |
+| `GA_PLAN_ICS_URL` | *(empty)* | The training calendar's secret iCal address, subscribed to at start when nothing is subscribed yet. Settings or `odeda plan subscribe` do the same. |
+| `GA_SEED_MONTHS` | `40` | How many months of synthetic data `GA_SEED_DEMO=1` makes. |
+| `GA_PUBLIC_PORT` | `8000` | The host port `docker-compose.yml` publishes. |
+| `GA_CACHE_WARM` | `1` | `0` stops the Map's heatmap being recomputed in the background after the data changes. |
+| `GA_FITBIT_REDIRECT_URI` | the Google guide's address | The redirect address registered for the Google Health sign-in; see [Google Health setup](google-health-setup.md). |
+| `GOOGLE_HEALTH_CLIENT_ID` / `GOOGLE_HEALTH_CLIENT_SECRET` | *(empty)* | The Google Cloud client for the scale; see [Google Health setup](google-health-setup.md). |
 | `TZ` | `Etc/UTC` | Your IANA zone. Anything anchored on "today" needs it. |
 
 There is deliberately **no** `GARMIN_EMAIL` / `GARMIN_PASSWORD`. Credentials are
@@ -57,6 +65,15 @@ odeda laps           the watch's laps and the workout plans they followed (--rep
 odeda cluster        (re)group GPS activities into routes
 odeda import-zip     load Garmin's official data-export ZIP
 odeda import-fit     load .fit files
+odeda import-fitbit  load a Fitbit data export from Google Takeout (no credentials)
+odeda fitbit connect|sync|status|disconnect   the Google Health (Fitbit) scale, see google-health-setup.md
+odeda plan subscribe|sync|status|unsubscribe  the training calendar (an iCal address)
+odeda plan-check FILE   read a plan file and say what it makes of it, writing nothing
+odeda weather        look up weather for outdoor activities that have none (Open-Meteo)
+odeda race-weather   the goal race's weather: typical for the date, or the forecast when in reach
+odeda digest         last week against the plan, in a few lines
+odeda backup DIR     one zip with the database and course files
+odeda mcp            the assistant's read-only functions over a pipe (see assistant.md)
 odeda seed --reset   synthetic data for demos and tests
 odeda serve          run the API and the built UI
 odeda doctor         environment and data status (no credentials printed)
