@@ -204,6 +204,19 @@ class TestRace:
         assert body["race"]["date"] == "2027-01-15"
         assert isinstance(body["notes"], list)
 
+    def test_the_weeks_parameter_is_bounded(self, racing_client):
+        assert racing_client.get("/api/race?weeks=0").status_code == 422
+        assert racing_client.get("/api/race?weeks=521").status_code == 422
+
+    def test_a_longer_window_never_changes_the_rest_of_the_panel(self, racing_client):
+        default = racing_client.get("/api/race").json()
+        longer = racing_client.get("/api/race?weeks=200").json()
+        assert len(default["weekly_km"]) <= 26
+        assert len(longer["weekly_km"]) >= len(default["weekly_km"])
+        assert {k: v for k, v in longer.items() if k != "weekly_km"} == {
+            k: v for k, v in default.items() if k != "weekly_km"
+        }
+
     def test_no_race_in_the_calendar_is_null_not_a_stale_one(self, client):
         """T57. The four constants described a race whatever the calendar said, and
         went on counting down after it was run."""

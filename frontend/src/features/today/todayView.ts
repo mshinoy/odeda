@@ -235,22 +235,6 @@ export function sleepBarHeights(nights: readonly SleepNight[]): (number | null)[
 }
 
 /**
- * The weeks worth charting beside today: some behind it, which is the progress so far,
- * and a couple ahead for what is asked next. The series runs to race week, so taking its
- * tail would draw nothing but the future.
- */
-export function weeksAround<T extends { start: string }>(
-  weeks: readonly T[],
-  thisStart: string,
-  before = 6,
-  after = 2,
-): T[] {
-  const at = weeks.findIndex((w) => w.start >= thisStart);
-  const centre = at === -1 ? weeks.length : at;
-  return weeks.slice(Math.max(0, centre - before), centre + after + 1);
-}
-
-/**
  * A day in one line for the compact week: what became of it, in words. Several sessions
  * with the same fate are counted ("Missed, 2 sessions"); a mixed day leads with its worst
  * and says how many more there were.

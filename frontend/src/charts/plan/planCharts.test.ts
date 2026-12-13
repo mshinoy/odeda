@@ -29,6 +29,16 @@ function plannedLine(option: ReturnType<typeof buildWeeklyKmOption>): LineSeries
   return seriesOf(option).find((s): s is LineSeriesOption => s.type === "line");
 }
 
+describe("buildWeeklyKmOption current week", () => {
+  it("outlines the week under way and nothing else", () => {
+    const option = buildWeeklyKmOption({ weeks, tokens, today, currentStart: "2026-09-28" });
+    const bars = seriesOf(option).find((s) => s.type === "bar");
+    const data = (bars?.data ?? []) as unknown[];
+    expect(data[1]).toMatchObject({ value: 24.1, itemStyle: { borderWidth: 1.5 } });
+    expect(data[0]).toBe(18.4);
+  });
+});
+
 describe("buildWeeklyKmOption", () => {
   const option = buildWeeklyKmOption({ weeks, tokens, today });
 

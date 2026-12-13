@@ -10,7 +10,6 @@ import {
   sleepAverage,
   sleepBarHeights,
   sleepNights,
-  weeksAround,
   planCallLine,
   weekDays,
 } from "@/features/today/todayView";
@@ -226,37 +225,6 @@ describe("sleep", () => {
   });
   it("scales bars to the tallest night, leaving the unrecorded one empty", () => {
     expect(sleepBarHeights(nights)).toEqual([null, 69, 41, 100]);
-  });
-});
-
-describe("weeksAround", () => {
-  const weeks = Array.from({ length: 12 }, (_, i) => ({ start: `w${String(i).padStart(2, "0")}` }));
-
-  it("takes weeks behind this one, this one, and a couple ahead", () => {
-    expect(weeksAround(weeks, "w08").map((w) => w.start)).toEqual([
-      "w02",
-      "w03",
-      "w04",
-      "w05",
-      "w06",
-      "w07",
-      "w08",
-      "w09",
-      "w10",
-    ]);
-  });
-  it("stops at the start of the series", () => {
-    expect(weeksAround(weeks, "w01").map((w) => w.start)).toEqual(["w00", "w01", "w02", "w03"]);
-  });
-  it("shows the tail when this week is past the series", () => {
-    expect(weeksAround(weeks, "w99").map((w) => w.start)).toEqual([
-      "w06",
-      "w07",
-      "w08",
-      "w09",
-      "w10",
-      "w11",
-    ]);
   });
 });
 

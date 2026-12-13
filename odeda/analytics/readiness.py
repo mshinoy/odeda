@@ -311,7 +311,13 @@ def trailing_weekly_km(store, days: int = 28) -> float:
     return round(float(total or 0.0) / 1000.0 / (days / 7.0), 1)
 
 
-def compute_race(store, today: date | None = None) -> dict[str, object]:
+# Weeks of running kilometres the race panel carries unless asked for more.
+RACE_WEEKS = 26
+
+
+def compute_race(
+    store, today: date | None = None, weeks_back: int = RACE_WEEKS
+) -> dict[str, object]:
     """The race panel. The race itself comes from the calendar (T57), so with none
     named ahead the countdown and the projection are null rather than a constant
     counting backwards from a race already run."""
@@ -412,7 +418,7 @@ def compute_race(store, today: date | None = None) -> dict[str, object]:
         "ctl_target": ctl_target,
         "ctl_per_week_needed": ctl_per_week_needed,
         "tsb_now": current.get("tsb"),
-        "weekly_km": weeks[-26:],
+        "weekly_km": weeks[-weeks_back:],
         "weekly_km_avg_4wk": avg_km,
         "weekly_km_target": km_target,
         "targets": targets,
