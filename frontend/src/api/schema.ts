@@ -1902,7 +1902,8 @@ export interface paths {
         get?: never;
         /**
          * Api Units Save
-         * @description Metric or imperial. Only the display changes, so nothing is recomputed.
+         * @description A Metric or Imperial preset and/or a unit per measure. Only the display changes,
+         *     so nothing is recomputed.
          */
         put: operations["api_units_save"];
         post?: never;
