@@ -69,20 +69,55 @@ You do not need a Garmin account to develop against this. The seeder produces
 physiologically coupled data including repeated GPS routes, which is enough to exercise
 clustering, segment analysis, gear mileage and every chart.
 
-### Live dev servers in Docker
+### The dev preview (one port, one session at a time)
 
-If the app already runs under compose, the `dev` profile adds two services that reload
-on every edit to this checkout, without touching the `app` container:
+If the app already runs under compose, `scripts/dev-preview.sh` puts the working copy of
+**one** checkout on `:5173` (Vite UI plus a dev API), without touching the `app` container.
+The box is small (4 CPUs, 7.6 GB), so there is one dev pair, not one per session.
 
 ```bash
-docker compose --profile dev up -d --no-deps api-dev ui-dev   # open http://localhost:5173
-docker compose --profile dev restart api-dev                  # a fresh copy of the data
-docker compose --profile dev stop api-dev ui-dev
+scripts/dev-preview.sh <worktree path | branch | session name | main>
+scripts/dev-preview.sh --keep-data <target>   # keep the data copy (see below)
+scripts/dev-preview.sh status
+scripts/dev-preview.sh stop
 ```
 
-`ui-dev` is Vite on `frontend/`; `api-dev` is `serve --reload` on `odeda/`,
-serving a copy of the real database taken when it starts, so edits made while testing
-never reach your data. See the comments in `docker-compose.yml`.
+**The rule: do not start your own dev servers** (no `npm run dev`, no
+`docker compose --profile dev up`, no second port). Ask for the slot with the command above
+when your change is ready to look at; it switches the preview to your worktree (about a
+minute) and prints the link, `https://shinoyclaw.taild4d37e.ts.net:5173/`, the branch now on the
+port and the age of the data. The sessions board's first line, "Preview", says who has it.
+When several sessions develop at once the owner says "show session 2" and the slot is
+switched; with one dev session, it simply serves that one. A small corner note in the dev
+page names the branch (dev only: a build and the demo never show it).
+
+What a switch does: finds the checkout, takes a **fresh copy of prod's database** (SQLite's
+online backup run inside the prod container, which only reads; prod's volume is not mounted
+in the dev containers at all), recreates `ui-dev` and `api-dev` with that checkout's
+`frontend/` and `odeda/`, runs `npm ci` into the shared modules volume if the branch changed
+`package-lock.json`, waits until both answer and writes the Preview line on the board. The dev
+API has no Garmin tokens and its automatic sync is off, so it cannot sync or touch tokens.
+`docker compose --profile dev up -d --no-deps api-dev ui-dev` without the script still serves
+the main checkout (`DEV_SRC` unset), on the last snapshot.
+
+**Data tasks.** A migration or backfill runs on the copy, never on prod: the app's own startup
+migrations run when the dev API starts, a backfill by hand
+(`docker exec odeda-api-dev odeda <command>`). Re-running the switch re-copies prod and discards
+the transformation; `--keep-data` switches the source and keeps the transformed copy. Prod is
+changed only by the owner's separate deploy.
+
+`:8444` on the tailnet should show the same as `:5173`. It used to point at the dev API's
+old built bundle; one command, run by the owner (needs sudo), repoints it:
+
+```bash
+sudo tailscale serve --bg --https=8444 http://127.0.0.1:5173
+```
+
+`scripts/dev-preview-check.sh` checks a running preview (what it serves, `/api/health`, that prod is
+not mounted, no tokens). `scripts/dev-idle-stop.sh` (cron, every two hours) stops the pair
+after two idle hours, watching the previewed checkout's files; its log is
+`~/garmin-work/logs/dev-idle-stop.log`. To try the UI against a copy outside Docker, see
+`scripts/dev-real-data.sh`.
 
 ## Tests
 

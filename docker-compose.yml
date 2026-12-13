@@ -60,13 +60,18 @@ services:
   # Development only (the `dev` profile): watch work in progress live on :5173.
   # Neither service is part of the install, and starting them never touches `app`:
   #
-  #   docker compose --profile dev up -d --no-deps api-dev ui-dev   # open :5173
-  #   docker compose --profile dev restart api-dev   # fresh copy of the real data
+  #   scripts/dev-preview.sh <worktree | branch | session>   # the way to use it
+  #   docker compose --profile dev up -d --no-deps api-dev ui-dev   # main checkout
   #   docker compose --profile dev stop api-dev ui-dev
   #
-  # ui-dev is Vite on this checkout's frontend/ (reloads on every edit); its /api
-  # goes to api-dev, the API from this checkout's odeda/ (restarts on
-  # every edit), which serves a COPY of the real database taken when it starts.
+  # ui-dev is Vite on frontend/ of the source tree in DEV_SRC (default: this checkout;
+  # scripts/dev-preview.sh sets it to a session's worktree) and reloads on every edit;
+  # its /api goes to api-dev, the API from that tree's odeda/ (restarts on every
+  # edit), which serves a COPY of the real database. The copy comes from a snapshot
+  # of prod that scripts/dev-preview.sh takes through the prod container into
+  # ~/.cache/odeda-preview/seed; no prod volume is mounted here at all. One pair, one
+  # port: bind mounts are fixed when a container starts, so switching the source means
+  # recreating both, which the script does.
   # -------------------------------------------------------------------------
 
   # The app's own image, so the Python dependencies match production; the code comes
@@ -88,6 +93,9 @@ services:
       GA_DB: /data/garmin.db
       GA_RAW_DIR: /data/raw_archive
       GA_TOKEN_DIR: /data/tokens
+      # 1 keeps the copy already in /data (a data task's transformed copy) instead of
+      # taking a fresh one from the seed. Set by `dev-preview.sh --keep-data`.
+      GA_KEEP_DATA: "${GA_KEEP_DATA:-0}"
     # The built UI in odeda/ui is served here too: what the tailnet's :8444
     # points at (one bundle, fast over a tailnet; Vite's unbundled dev page is not).
     # Rebuild it with `npm run build` in frontend/ after UI changes.
@@ -100,22 +108,33 @@ services:
       - |
         set -e
         mkdir -p /data/raw_archive /data/tokens && chmod 700 /data/tokens
-        # SQLite's online backup, reading the live file read-only (safe while app runs).
-        python -c "
+        # The fresh copy: prod's snapshot (taken by scripts/dev-preview.sh with SQLite's
+        # online backup, inside the prod container) replaces whatever is in /data. Prod's
+        # own volume is not mounted here, so nothing in this service can write to it.
+        if [ "$$GA_KEEP_DATA" = 1 ] && [ -f /data/garmin.db ]; then
+          echo "api-dev: keeping the existing copy ($$(cat /data/copied_at 2>/dev/null || echo unknown))"
+        elif [ -f /seed/garmin.db ]; then
+          rm -f /data/garmin.db /data/garmin.db-wal /data/garmin.db-shm
+          cp /seed/garmin.db /data/garmin.db
+          cp /seed/taken_at /data/copied_at 2>/dev/null || date -Is > /data/copied_at
+          python -c "
         import sqlite3
-        src = sqlite3.connect('file:/live/garmin.db?mode=ro', uri=True)
-        dst = sqlite3.connect('/data/garmin.db')
-        src.backup(dst)
-        n = dst.execute('SELECT count(*) FROM activities').fetchone()[0]
+        n = sqlite3.connect('/data/garmin.db').execute('SELECT count(*) FROM activities').fetchone()[0]
         print(f'api-dev: fresh copy of the real database, {n} activities')
         "
+        elif [ -f /data/garmin.db ]; then
+          echo "api-dev: no seed; keeping the old copy. Run scripts/dev-preview.sh for a fresh one."
+        else
+          echo "api-dev: no data. Run scripts/dev-preview.sh (it snapshots prod first)." >&2
+          exit 1
+        fi
         exec odeda serve --host 0.0.0.0 --port 8000 --reload
     volumes:
-      - ./odeda:/src/odeda:ro
-      # The real data. Not mounted :ro because SQLite reads a WAL database through its
-      # shared-memory file, which a read-only mount can't hold; the copy above opens it
-      # with mode=ro, and nothing else in this service touches /live.
-      - garmin-data:/live
+      - ${DEV_SRC:-.}/odeda:/src/odeda:ro
+      # The snapshot of prod's database, read-only (see the entrypoint). Prod's WAL
+      # database cannot be opened from a read-only mount of its own volume, which is
+      # why the snapshot is taken in the prod container instead.
+      - ${GA_DEV_SEED:-${HOME}/.cache/odeda-preview/seed}:/seed:ro
       - api-dev-data:/data
     security_opt:
       - no-new-privileges:true
@@ -125,21 +144,34 @@ services:
     image: node:24-bookworm-slim
     container_name: odeda-ui-dev
     working_dir: /app/frontend
-    # npm ci only when the lockfile is newer than the installed modules.
+    # A worktree has no node_modules, and a branch may change the lockfile: npm ci runs
+    # whenever the lockfile differs from the one the shared volume was installed from.
     command:
       - sh
       - -c
       - |
-        [ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --no-audit --no-fund
+        h=$$(sha256sum package-lock.json | cut -d' ' -f1)
+        if [ "$$(cat node_modules/.lock-hash 2>/dev/null)" != "$$h" ]; then
+          echo "ui-dev: lockfile changed, running npm ci"
+          npm ci --no-audit --no-fund && echo "$$h" > node_modules/.lock-hash
+        fi
         exec npx vite --host 0.0.0.0 --port 5173 --strictPort
+    # The map tokens live in the main checkout's frontend/.env, which a worktree does
+    # not have; the environment below still wins over it.
+    env_file:
+      - path: ./frontend/.env
+        required: false
     environment:
       # Wins over VITE_API_URL in frontend/.env. Point it at http://app:8000 to try
       # the UI against the running app instead.
       VITE_API_URL: http://api-dev:8000
+      # Shown as a small corner note in the dev UI only (never in a build).
+      VITE_PREVIEW_BRANCH: "${PREVIEW_BRANCH:-}"
+      VITE_PREVIEW_DATA: "${PREVIEW_DATA:-}"
     ports:
       - "127.0.0.1:${GA_UI_DEV_PORT:-5173}:5173"
     volumes:
-      - ./frontend:/app/frontend
+      - ${DEV_SRC:-.}/frontend:/app/frontend
       # The container's own node_modules (and Vite's cache in it), so the host's
       # are never overwritten and no root-owned files land in the checkout.
       - ui-dev-node-modules:/app/frontend/node_modules

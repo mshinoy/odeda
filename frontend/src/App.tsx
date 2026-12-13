@@ -1,6 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "react-router-dom";
 import { queryClient } from "@/api/queryClient";
+import { PreviewNote } from "@/components/PreviewNote";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { UnitsSync } from "@/features/settings/UnitsSync";
 import { router } from "@/routes";
@@ -15,6 +16,7 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider delayDuration={150}>
         <UnitsSync />
+        <PreviewNote />
         <RouterProvider key={units} router={router} />
       </TooltipProvider>
     </QueryClientProvider>

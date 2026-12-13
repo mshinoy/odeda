@@ -71,7 +71,7 @@ I did not edit `.env` myself — it is yours, it is gitignored, and it is not a 
 write to on somebody's behalf.
 
 Restart to pick them up: `docker compose up -d app`, and
-`docker compose --profile dev restart api-dev` if you are working on :5173.
+`scripts/dev-preview.sh <your checkout>` if you are working on :5173 (it also takes a fresh copy of the data).
 
 ### 3. Connect — on :8000, not :5173
 
