@@ -251,8 +251,21 @@ def sync_weather(store, settings) -> dict[str, Any]:
     from . import weather as weather_mod
 
     result = weather_mod.sync_weather(store)
+    # The goal race's weather rides the same step: the climate once, the forecast when the
+    # race is in its reach. A demo never calls the network (T169).
+    race = {"state": "skipped", "message": ""}
+    if not settings.demo:
+        from ..analytics import race_weather as race_weather_mod
+
+        race = race_weather_mod.refresh(store)
+    quiet = result["state"] == "done" and not result["fetched"] and not result["left"]
+    if race["state"] == "error" and result["state"] != "error":
+        return {**result, "state": "error", "message": race["message"]}
+    if race["state"] == "done":
+        message = race["message"] if quiet else f"{result['message']} {race['message']}"
+        return {**result, "state": "done", "message": message}
     # Nothing to look up is the usual run, and says nothing in the status line.
-    if result["state"] == "done" and not result["fetched"] and not result["left"]:
+    if quiet:
         return {"state": "skipped", "message": result["message"]}
     return result
 

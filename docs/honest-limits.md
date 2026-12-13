@@ -21,6 +21,11 @@ Read this part before you rely on the app. The short list is in the [README](../
   build time, so rebuild after changing them: `npm run build` locally, or
   `docker compose build` for the image, which takes them as build args from the root
   `.env`.
+* **Race-morning weather is a climate until the race is about two weeks away.** Open-Meteo's
+  forecast does not reach further, so before that the app shows what that date and hour were
+  like over 15 past years, labelled as such. The heat cost on the finish range is your own
+  curve carried to the race temperature; it is held back when your runs cannot support it, and
+  near 15 °C it leans on few of your runs. It never changes the raw finish range.
 * **Single-tenant.** There is no multi-user support and none is planned. Run your own
   container.
 * **`APP_PASSWORD` is one shared password, not an identity system.** It stops the

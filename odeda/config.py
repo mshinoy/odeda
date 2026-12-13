@@ -20,6 +20,10 @@ from pathlib import Path
 # The timezone stays: it is where the owner trains, not a fact about any one race, and
 # the ICS parser needs it before there are any sessions to read a race out of.
 RACE_TIMEZONE = "Asia/Qatar"
+# Where the race weather is asked for: Doha, the Corniche. The race's place, nothing of the
+# owner's (T169). Like the timezone it is where the owner trains, not a fact of one race.
+RACE_LAT = 25.32
+RACE_LON = 51.53
 
 # --- Athlete defaults ---------------------------------------------------------------
 # Used by TRIMP and zone maths until real values are read from the Garmin profile.

@@ -50,6 +50,7 @@ from ..analytics import aggregate as agg_mod
 from ..analytics import body as body_mod
 from ..analytics import forecast as forecast_mod
 from ..analytics import race_review as review_mod
+from ..analytics import race_weather as race_weather_mod
 from ..analytics import gaps as gaps_mod
 from ..analytics import load as load_mod
 from ..analytics import pacing as pacing_mod
@@ -173,6 +174,7 @@ from .schemas import (
     PlanUploadSummary,
     PlanWeekDetail,
     RaceForecast,
+    RaceWeather,
     RaceReview,
     WeatherEffect,
     RacePacing,
@@ -906,6 +908,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             except Exception:  # noqa: BLE001
                 log.exception("could not keep the race projection")
             return forecast
+
+    @app.get("/api/race/weather", response_model=RaceWeather)
+    def api_race_weather() -> dict[str, Any]:
+        """Race-morning weather (typical for the date, or the forecast when in reach) and
+        what the owner's heat curve says it adds. Reads the kept copy; never the network."""
+        with store() as st:
+            return race_weather_mod.compute_race_weather(st, demo=settings.demo)
 
     @app.get("/api/race/review", response_model=RaceReview)
     def api_race_review() -> dict[str, Any]:

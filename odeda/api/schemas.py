@@ -2042,6 +2042,49 @@ class RaceForecast(_Model):
     taper: TaperCheck | None
 
 
+class RaceWeatherReading(_Model):
+    temp_c: float | None
+    temp_low_c: float | None = None
+    """Typical mode only: the 10th percentile, a cool morning."""
+    temp_high_c: float | None = None
+    """Typical mode only: the 90th percentile, a warm morning."""
+    dew_point_c: float | None
+    humidity_pct: float | None
+    wind_kmh: float | None
+
+
+class RaceWeatherCost(_Model):
+    state: Literal["cost", "none", "held_back"]
+    """`cost`: the curve adds `seconds`. `none`: at or under 15 °C, nothing to add.
+    `held_back`: the owner's heat curve is not trustworthy yet; `reason` says why."""
+    seconds: float | None
+    seconds_warm: float | None
+    """Typical mode: the same at a warm morning (the 90th percentile)."""
+    per_km_s: float | None
+    slope_s_per_km_per_c: float | None
+    reason: str | None
+    near_runs: int | None
+    """How many of the owner's runs were within 3 °C of the race temperature."""
+
+
+class RaceWeather(_Model):
+    """`GET /api/race/weather`: the weather on race morning and what it costs on the finish
+    time. The finish range itself is never changed (D21)."""
+
+    race: RaceInfo | None
+    days_to_go: int | None
+    mode: Literal["typical", "forecast"] | None
+    label: str | None
+    """"Typical for this date, not a forecast", or "Forecast, fetched <time>"."""
+    fetched_at: str | None
+    window: str | None
+    weather: RaceWeatherReading | None
+    years: int | None
+    samples: int | None
+    cost: RaceWeatherCost | None
+    notes: list[str]
+
+
 class SummaryRace(_Model):
     """The race countdown, cut down for the summary."""
 
