@@ -1,6 +1,6 @@
 // The training plan: the whole block, one week in detail, and the two corrections the
 // owner can make to a match the matcher got wrong.
-import { getUnitSystem } from "@/lib/format";
+import { distanceUnit } from "@/lib/format";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "@/api/client";
 import { queryKeys } from "@/api/queryClient";
@@ -113,7 +113,7 @@ export function useRaceForecast() {
  */
 export function useRacePacing(target: number | null, strategy: "even" | "negative") {
   // A split is a kilometre, or a mile when the page is in miles.
-  const split = getUnitSystem() === "imperial" ? "mile" : "km";
+  const split = distanceUnit() === "mi" ? "mile" : "km";
   return useQuery({
     queryKey: queryKeys.racePacing(target, strategy, split),
     queryFn: async () =>

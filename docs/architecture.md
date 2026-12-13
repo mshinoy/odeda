@@ -28,7 +28,9 @@ maps, over MapLibre (or Mapbox with a token). Its API types are generated from
 the OpenAPI document into `frontend/src/api/schema.ts` (`npm run gen:api`, which builds the
 document in-process with `python -m odeda.api.openapi`), and the file is committed so a build
 never needs a running backend. Numbers become strings only in `frontend/src/lib/format.ts`;
-the API returns values in the units they are stored in.
+the API returns values in the units they are stored in (metres, seconds, m/s, Celsius, mm,
+kilograms). The units a person chose per measure are read there and in `odeda/units.py`, both
+from one table; see [units](units.md).
 
 In production FastAPI serves the build from `odeda/ui/`: `/assets/*` as
 static files, and any other non-`/api` GET as `index.html` so client-side routes such

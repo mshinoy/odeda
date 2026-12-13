@@ -1,7 +1,7 @@
 import { ArrowUp } from "lucide-react";
 import type { WeatherReading } from "@/api/queries/useActivityWeather";
 import { compass } from "@/features/activity/wind";
-import { formatKmh, formatTemperature } from "@/lib/format";
+import { formatWind, formatTemperature } from "@/lib/format";
 
 /**
  * The wind over the map: an arrow that points the way the wind was blowing, with its
@@ -10,7 +10,7 @@ import { formatKmh, formatTemperature } from "@/lib/format";
 export function WindBadge({ weather }: { weather: WeatherReading }) {
   const { wind_kmh: speed, wind_dir_deg: from, temp_c: temp } = weather;
   if (speed === null || from === null) return null;
-  const label = `Wind ${formatKmh(speed, 0)} from the ${compass(from)}`;
+  const label = `Wind ${formatWind(speed, 0)} from the ${compass(from)}`;
 
   return (
     <div
@@ -26,7 +26,7 @@ export function WindBadge({ weather }: { weather: WeatherReading }) {
         aria-hidden
       />
       <span>
-        {formatKmh(speed, 0)} {compass(from)}
+        {formatWind(speed, 0)} {compass(from)}
       </span>
       {temp !== null && <span>{formatTemperature(temp)}</span>}
     </div>

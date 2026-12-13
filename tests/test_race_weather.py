@@ -114,7 +114,7 @@ class TestFetching:
         for url in fake.urls:
             assert set(parse_qs(urlparse(url).query)) == {
                 "latitude", "longitude", "start_date", "end_date", "hourly", "timezone",
-                "wind_speed_unit"}
+                "wind_speed_unit", "temperature_unit", "precipitation_unit"}
 
 
 class TestModes:

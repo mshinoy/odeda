@@ -21,6 +21,9 @@ import statistics
 from datetime import date
 from typing import Any, Sequence
 
+from .. import basics as basics_mod
+from .. import units as units_mod
+
 #: Runs shorter than this say little about pace: warm-ups, the first km of something else.
 MIN_RUN_KM = 3.0
 #: Fewest runs, and the narrowest spread of weather, from which a slope is worth quoting.
@@ -36,12 +39,18 @@ REFERENCE_C = 15.0
 BANDS = ((None, 20.0), (20.0, 26.0), (26.0, 32.0), (32.0, None))
 
 
-def band_label(lo: float | None, hi: float | None) -> str:
+def band_label(lo: float | None, hi: float | None, units=None) -> str:
+    """A band given by its Celsius edges, worded in the temperature unit chosen."""
+    unit = units_mod.temperature_unit(units)
+
+    def edge(celsius: float) -> str:
+        return f"{units_mod.round_half_up(units_mod.celsius_to_unit(celsius, units))}"
+
     if lo is None:
-        return f"under {hi:.0f} °C"
+        return f"under {edge(hi)} {unit}"
     if hi is None:
-        return f"{lo:.0f} °C and over"
-    return f"{lo:.0f} to {hi:.0f} °C"
+        return f"{edge(lo)} {unit} and over"
+    return f"{edge(lo)} to {edge(hi)} {unit}"
 
 
 def _inverse(matrix: list[list[float]]) -> list[list[float]] | None:
@@ -160,7 +169,7 @@ def adjusted_pace(pace: float, temp: float | None, slope: float | None) -> float
     return pace - slope * (temp - REFERENCE_C)
 
 
-def bands(runs: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+def bands(runs: Sequence[dict[str, Any]], units=None) -> list[dict[str, Any]]:
     """Median pace and heart rate by temperature band. Raw, not adjusted: it is the plain
     picture the regression is a more careful version of."""
     out = []
@@ -174,7 +183,7 @@ def bands(runs: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
         hrs = [r["hr"] for r in sel if r["hr"] is not None]
         out.append(
             {
-                "label": band_label(lo, hi),
+                "label": band_label(lo, hi, units),
                 # The edges in Celsius, so the page can word the band in the unit on screen.
                 "lo_c": lo,
                 "hi_c": hi,
@@ -187,6 +196,7 @@ def bands(runs: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def compute_effect(store) -> dict[str, Any]:
+    units = basics_mod.current_units(store)
     runs = [r for r in load_runs(store) if r["temp"] is not None]
     temps = [r["temp"] for r in runs]
     pace_temp = fit_slope(runs, "pace", "temp")
@@ -200,7 +210,7 @@ def compute_effect(store) -> dict[str, Any]:
         "reference_c": REFERENCE_C,
         "pace": {"temp": pace_temp, "dew_point": pace_dew},
         "hr": {"temp": hr_temp, "dew_point": hr_dew},
-        "bands": bands(runs),
+        "bands": bands(runs, units),
         "adjusted": [
             {
                 "activity_id": r["activity_id"],
@@ -214,7 +224,9 @@ def compute_effect(store) -> dict[str, Any]:
         "caveats": [
             "A regression across your runs, not an experiment: how hard you meant to go "
             "differs from run to run. Run length and the time of year are controlled for.",
-            f"Adjusted paces are what the run would have been at {REFERENCE_C:.0f} °C; "
+            "Adjusted paces are what the run would have been at "
+            f"{units_mod.round_half_up(units_mod.celsius_to_unit(REFERENCE_C, units))} "
+            f"{units_mod.temperature_unit(units)}; "
             "cooler runs are left as they were.",
         ],
     }

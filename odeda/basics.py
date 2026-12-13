@@ -12,20 +12,26 @@ Settings must not revert on the next restart.
 
 from __future__ import annotations
 
+import json
 import os
 import time
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from . import units as units_mod
 from .config import env_athlete
 
 KEY_TZ = "basics.timezone"
 KEY_REST = "basics.hr_rest"
 KEY_MAX = "basics.hr_max"
 KEY_UNITS = "basics.units"
+#: JSON object, measure -> unit, for the measures that differ from the saved preset.
+KEY_UNIT_OVERRIDES = "basics.unit_overrides"
 
-#: How distance, pace, speed, climb and temperature are shown. Storage is always metres,
-#: seconds and Celsius; this only changes the words.
+#: The one-click presets. Each measure (distance, pace, speed, wind, temperature, elevation,
+#: rain, weight) starts from the preset and can be changed on its own; `odeda/units.py` has the
+#: table of allowed units. Storage is always metres, seconds, m/s, Celsius, mm and kilograms;
+#: this only changes the words.
 UNIT_SYSTEMS = ("metric", "imperial")
 DEFAULT_UNITS = "metric"
 
@@ -66,16 +72,63 @@ def validate_units(name: str) -> str:
     return name
 
 
-def current_units(store) -> str:
-    """The unit system in force. An unreadable saved value falls back to metric."""
+def _saved_overrides(store) -> dict[str, str]:
+    """The per-measure choices that differ from the preset. A bad or unknown entry is
+    dropped, never guessed at."""
+    raw = store.get_setting(KEY_UNIT_OVERRIDES)
+    if not raw:
+        return {}
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {
+        m: u for m, u in data.items()
+        if isinstance(m, str) and isinstance(u, str) and u in units_mod.TABLE.get(m, {})
+    }
+
+
+def current_preset(store) -> str:
+    """The saved preset ("metric" or "imperial"). An unreadable saved value falls back to metric."""
     saved = (store.get_setting(KEY_UNITS) or "").strip().lower()
     return saved if saved in UNIT_SYSTEMS else DEFAULT_UNITS
 
 
-def save_units(store, units: str) -> str:
-    units = validate_units(units)
-    store.set_setting(KEY_UNITS, units)
-    return units
+def current_units(store) -> units_mod.UnitChoices:
+    """The unit in force for every measure: the preset, then each measure's own choice."""
+    return units_mod.choices_for(current_preset(store), _saved_overrides(store))
+
+
+def validate_measures(measures: dict[str, str]) -> dict[str, str]:
+    clean: dict[str, str] = {}
+    for measure, unit in measures.items():
+        if measure not in units_mod.TABLE:
+            raise ValueError(f"unknown measure: {measure}")
+        if unit not in units_mod.TABLE[measure]:
+            allowed = ", ".join(units_mod.TABLE[measure])
+            raise ValueError(f"{measure} must be one of: {allowed}")
+        clean[measure] = unit
+    return clean
+
+
+def save_units(store, units: str | None = None, measures: dict[str, str] | None = None) -> dict[str, Any]:
+    """Save the preset (which resets every measure to it) and/or individual measures.
+
+    Both together: the preset first, then the measures on top. Returns the preset and the
+    unit in force for each measure."""
+    clean = validate_measures(measures or {})
+    preset = current_preset(store)
+    overrides = _saved_overrides(store)
+    if units is not None:
+        preset, overrides = validate_units(units), {}
+    effective = units_mod.choices_for(preset, {**overrides, **clean}).as_dict()
+    default = units_mod.PRESETS[preset]
+    overrides = {m: u for m, u in effective.items() if default[m] != u}
+    store.set_setting(KEY_UNITS, preset)
+    store.set_setting(KEY_UNIT_OVERRIDES, json.dumps(overrides, sort_keys=True))
+    return {"units": preset, "unit_choices": effective}
 
 
 def validate_heart_rate(rest: int, maximum: int) -> tuple[int, int]:
@@ -124,7 +177,8 @@ def read(store, settings) -> dict[str, Any]:
         "timezone_default": default_timezone(),
         "hr_rest": settings.hr_rest,
         "hr_max": settings.hr_max,
-        "units": current_units(store),
+        "units": current_preset(store),
+        "unit_choices": current_units(store).as_dict(),
         # The environment's values, for "back to the defaults"; `settings.hr_*` may
         # already be overridden.
         "hr_rest_default": env_athlete()[0],

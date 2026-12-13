@@ -52,6 +52,11 @@ def _weight_change(store, monday: str, sunday: str) -> dict[str, Any] | None:
     }
 
 
+def _weight(kg: float, units=None) -> str:
+    """A weight given in kilograms, in the unit chosen: "74.4 kg", "164.0 lb"."""
+    return f"{units_mod.kg_to_unit(float(kg), units):.1f} {units_mod.weight_unit(units)}"
+
+
 def _km(value: float, units: str | None = None) -> str:
     """A distance given in km as a bare number in the unit in force ("12.3")."""
     value = units_mod.km_to_unit(value, units)
@@ -105,11 +110,12 @@ def compute_digest(store, today: date | None = None) -> dict[str, Any]:
     if weight is not None:
         delta = weight["change_kg"]
         if abs(delta) < WEIGHT_NOISE_KG:
-            notes.append(f"Weight steady at {weight['avg_kg']} kg (weekly average).")
+            notes.append(f"Weight steady at {_weight(weight['avg_kg'], units)} (weekly average).")
         else:
             word = "down" if delta < 0 else "up"
             notes.append(
-                f"Weight {word} {abs(delta)} kg to {weight['avg_kg']} kg (weekly average)."
+                f"Weight {word} {_weight(abs(delta), units)} to "
+                f"{_weight(weight['avg_kg'], units)} (weekly average)."
             )
 
     if report and report.get("hrv") is not None and report.get("rhr") is not None:

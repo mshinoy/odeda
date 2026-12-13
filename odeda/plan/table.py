@@ -35,6 +35,8 @@ from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from typing import Any, Collection, Mapping, Sequence
 
+from .. import units as units_mod
+
 #: The plan's sports. `cross` is any endurance activity that is not a run: a ride, a swim,
 #: a walk. It is the plan's word, and the matcher turns it into those.
 SPORT_RUN = "running"
@@ -53,7 +55,7 @@ _WEEKDAY_ALIASES = {
 
 HALF_MARATHON_M = 21097.5
 MARATHON_M = 42195.0
-MILE_M = 1609.344
+MILE_M = units_mod.METRES_PER_MILE
 
 #: A plan is a few dozen weeks of seven cells. Anything near this is not a plan.
 MAX_WEEKS = 60
@@ -504,7 +506,7 @@ def parse_cell(text: str) -> Cell | str | None:
     if lo is None and duration is None and sport not in (SPORT_RUN, SPORT_GYM):
         return "it names the sport but not how much"
     if lo is not None and lo > SANE_RUN_M and sport == SPORT_RUN:
-        return f"a {lo / 1000:.0f} km run is not believable; check the unit"
+        return f"a {lo / 1000:.0f} km ({lo / units_mod.METRES_PER_MILE:.0f} mi) run is not believable; check the unit"
     if duration is not None and duration > SANE_DURATION_S:
         return "that is more than eight hours; check the time"
     kind = None
@@ -948,14 +950,16 @@ def weekly_summary(built: Built) -> list[dict[str, Any]]:
     return out
 
 
-def describe(cell: Cell) -> str:
-    """The session as a short line: "Easy run 6.4 km", "Cross 40 min", "Race 21.1 km"."""
+def describe(cell: Cell, units=None) -> str:
+    """The session as a short line: "Easy run 6.4 km", "Cross 40 min", "Race 21.1 km" (miles
+    for someone who chose them: "Easy run 4 mi")."""
     parts = []
     parts.append({"race": "Race", "long": "Long run", "easy": "Easy run"}.get(cell.kind or "", "")
                  or {SPORT_RUN: "Run", SPORT_CROSS: "Cross", SPORT_RIDE: "Ride",
                      SPORT_SWIM: "Swim", SPORT_WALK: "Walk", SPORT_GYM: "Gym"}.get(cell.sport, cell.sport))
     if cell.distance_m:
-        parts.append(f"{cell.distance_m / 1000:.1f}".rstrip("0").rstrip(".") + " km")
+        shown = units_mod.metres_to_unit(cell.distance_m, units)
+        parts.append(f"{shown:.1f}".rstrip("0").rstrip(".") + f" {units_mod.distance_unit(units)}")
     elif cell.duration_s:
         parts.append(f"{cell.duration_s / 60:g} min")
     line = " ".join(parts)

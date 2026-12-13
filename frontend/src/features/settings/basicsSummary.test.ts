@@ -8,6 +8,7 @@ const saved = (recomputed: number): BasicsSaved => ({
   hr_rest: 50,
   hr_max: 190,
   units: "metric",
+  unit_choices: {},
   hr_rest_default: 52,
   hr_max_default: 187,
   saved: true,

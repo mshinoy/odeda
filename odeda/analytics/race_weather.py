@@ -78,7 +78,7 @@ def _url(base: str, first: date, last: date) -> str:
             "end_date": last.isoformat(),
             "hourly": HOURLY,
             "timezone": config.RACE_TIMEZONE,
-            "wind_speed_unit": "kmh",
+            **weather_mod.REQUEST_UNITS,
         }
     )
     return f"{base}?{query}"
@@ -86,6 +86,7 @@ def _url(base: str, first: date, last: date) -> str:
 
 def _day_means(body: Any, hours: Sequence[int]) -> dict[str, dict[str, float]]:
     """Per local day, the mean of each field over the race hours (local, as asked)."""
+    weather_mod.check_units(body)
     hourly = body.get("hourly") if isinstance(body, dict) else None
     if not isinstance(hourly, dict) or not isinstance(hourly.get("time"), list):
         raise WeatherError("the weather service sent no hourly data")

@@ -23,6 +23,7 @@ import logging
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Mapping
 
+from .. import basics as basics_mod
 from ..analytics import plan as plan_mod
 from ..plan import table as T
 
@@ -136,13 +137,14 @@ def _describe(store, built: T.Built, today: date) -> dict[str, Any]:
         }
         for wd in sorted(built.roles)
     ]
+    units = basics_mod.current_units(store)
     weekly = T.weekly_summary(built)
     first_week = min((s.week for s in built.sessions))
     sample = [
         {
             "day": s.day,
             "weekday": names[date.fromisoformat(s.day).weekday()],
-            "text": T.describe(s.cell),
+            "text": T.describe(s.cell, units),
             "role": s.role,
             "placed": s.placed,
         }
@@ -237,6 +239,7 @@ def apply(
             ),
         )
         plan_id = int(cur.lastrowid)
+        units = basics_mod.current_units(store)
         for s in built.sessions:
             c = s.cell
             store.conn.execute(
@@ -246,7 +249,7 @@ def apply(
                 "VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'plan', 'ok', ?, ?)",
                 (
                     f"plan:{plan_id}:{s.week}:{s.plan_weekday}" + (f":{s.order}" if s.order else ""), s.day, s.day, c.sport, c.kind,
-                    c.min_m, c.max_m, c.duration_s, T.describe(c), c.text,
+                    c.min_m, c.max_m, c.duration_s, T.describe(c, units), c.text,
                     1 if c.optional else 0, 1 if c.alt_cross else 0, plan_id, raw_id,
                 ),
             )

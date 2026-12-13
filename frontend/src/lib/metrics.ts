@@ -6,7 +6,7 @@ import {
   MISSING,
   formatElevation,
   formatHeartRate,
-  formatKmh,
+  formatWind,
   formatMinSec,
   formatPer100m,
   formatPercent,
@@ -97,8 +97,8 @@ export const metrics: Record<MetricKey, MetricDefinition> = {
     invertAxis: false,
     formatScaleValue: (kmh) =>
       Math.round(kmh) === 0
-        ? formatKmh(0, 0)
-        : `${formatKmh(Math.abs(kmh), 0)} ${kmh > 0 ? "head" : "tail"}`,
+        ? formatWind(0, 0)
+        : `${formatWind(Math.abs(kmh), 0)} ${kmh > 0 ? "head" : "tail"}`,
   },
   // Running form, from a watch that records it. Longer ground contact and more bounce are
   // the costlier end, so the high end of the ramp is still the hard end.

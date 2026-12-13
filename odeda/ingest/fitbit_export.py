@@ -36,6 +36,7 @@ import zipfile
 from pathlib import Path
 from typing import Any, Iterator, Mapping
 
+from .. import units as units_mod
 from . import normalize as norm
 
 log = logging.getLogger("odeda.fitbit_export")
@@ -51,7 +52,7 @@ ENDPOINT = "fitbit_body"
 #: start of the account, and a ZIP's coverage is not a day the sync has reached.
 WATERMARK = "fitbit_export"
 
-KG_PER_LB = 0.45359237
+KG_PER_LB = units_mod.KG_PER_POUND
 
 #: Heights a living adult can have, in metres. The unit check asks what height the
 #: record's own weight and BMI imply and rejects the answer if it is not one of these.

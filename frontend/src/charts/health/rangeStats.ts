@@ -6,7 +6,8 @@ import type { DailyRow, MetricTrend, ReadinessPoint } from "@/api/queries/useHea
 import { scaled, type HealthMetric } from "@/features/health/healthMetrics";
 import { nightTotalH, sleepNights } from "@/features/health/sleepStages";
 import { changeFromStart } from "@/charts/body/buildMassSplitOption";
-import { formatSigned, formatWithUnit, MISSING } from "@/lib/format";
+import { inWeightUnit } from "@/charts/body/weightUnit";
+import { formatSigned, formatWithUnit, MISSING, weightUnit } from "@/lib/format";
 
 export interface Stat {
   label: string;
@@ -106,11 +107,12 @@ export function summarizeReadiness(series: readonly ReadinessPoint[]): Stat[] {
 }
 
 export function summarizeWeight(series: BodySeries): Stat[] {
-  const kg = { unit: "kg", digits: 1 };
+  const kg = { unit: weightUnit(), digits: 1 };
+  const shown = inWeightUnit(series);
   return [
-    days(present(series.weight_kg).length, "Weigh-ins"),
-    ...spread("", series.weight_kg, kg),
-    { label: "Trend change", value: signedWithUnit(kg, movement(series.trend_kg)) },
+    days(present(shown.weight_kg).length, "Weigh-ins"),
+    ...spread("", shown.weight_kg, kg),
+    { label: "Trend change", value: signedWithUnit(kg, movement(shown.trend_kg)) },
   ];
 }
 
@@ -124,12 +126,13 @@ export function summarizeFatPct(series: BodySeries): Stat[] {
 }
 
 export function summarizeMass(series: BodySeries): Stat[] {
-  const kg = { unit: "kg", digits: 1 };
+  const kg = { unit: weightUnit(), digits: 1 };
+  const shown = inWeightUnit(series);
   const lastOf = (values: readonly (number | null)[]) => present(values).pop() ?? null;
   return [
-    { label: "Lean change", value: signedWithUnit(kg, movement(changeFromStart(series.lean_kg))) },
-    { label: "Fat change", value: signedWithUnit(kg, movement(changeFromStart(series.fat_kg))) },
-    { label: "Lean now", value: withUnit(kg, lastOf(series.lean_kg)) },
-    { label: "Fat now", value: withUnit(kg, lastOf(series.fat_kg)) },
+    { label: "Lean change", value: signedWithUnit(kg, movement(changeFromStart(shown.lean_kg))) },
+    { label: "Fat change", value: signedWithUnit(kg, movement(changeFromStart(shown.fat_kg))) },
+    { label: "Lean now", value: withUnit(kg, lastOf(shown.lean_kg)) },
+    { label: "Fat now", value: withUnit(kg, lastOf(shown.fat_kg)) },
   ];
 }

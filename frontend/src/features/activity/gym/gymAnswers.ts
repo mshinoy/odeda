@@ -12,6 +12,8 @@ import {
   formatInteger,
   formatVolume,
   formatWeight,
+  weightUnit,
+  weightValue,
 } from "@/lib/format";
 
 // ---------------------------------------------------------------- volume
@@ -93,8 +95,9 @@ export interface ExerciseComparison {
 const SAME_WEIGHT_G = 100;
 
 function kilos(grams: number): string {
-  const kg = Math.abs(grams) / 1000;
-  return `${Number.isInteger(kg) ? kg : kg.toFixed(1)} kg`;
+  const shown = weightValue(Math.abs(grams) / 1000);
+  const rounded = Math.round(shown * 10) / 10;
+  return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)} ${weightUnit()}`;
 }
 
 /**

@@ -4,7 +4,7 @@ import type { WeatherReading } from "@/api/queries/useActivityWeather";
 import {
   MISSING,
   formatKm,
-  formatKmh,
+  formatWind,
   formatPercent,
   formatPrecipitation,
   formatTemperature,
@@ -29,7 +29,7 @@ function windPhrase(w: WeatherReading): string | null {
   if (w.wind_kmh === null) return null;
   if (w.wind_kmh < CALM_KMH) return "calm";
   const from = w.wind_dir_deg === null ? "" : ` ${compass(w.wind_dir_deg)}`;
-  return `${formatKmh(w.wind_kmh, 0)}${from}`;
+  return `${formatWind(w.wind_kmh, 0)}${from}`;
 }
 
 /** "22°C · humid · 19 km/h NW": what the chip says. */
@@ -64,8 +64,8 @@ export function weatherRows(w: WeatherReading): WeatherRow[] {
   }
   if (w.wind_kmh !== null) {
     const from = w.wind_dir_deg === null ? "" : ` from the ${compass(w.wind_dir_deg)}`;
-    const gusts = w.gust_kmh === null ? "" : `, gusts ${formatKmh(w.gust_kmh, 0)}`;
-    rows.push({ label: "Wind", value: `${formatKmh(w.wind_kmh, 0)}${from}${gusts}` });
+    const gusts = w.gust_kmh === null ? "" : `, gusts ${formatWind(w.gust_kmh, 0)}`;
+    rows.push({ label: "Wind", value: `${formatWind(w.wind_kmh, 0)}${from}${gusts}` });
   }
   if (w.precip_mm !== null) {
     rows.push({

@@ -24,6 +24,11 @@ const FORBIDDEN: { name: string; pattern: RegExp }[] = [
   },
   { name: "a typed /km pace unit", pattern: /\}\s*\/km|\/km`|["']\s?\/km["']/ },
   { name: "a typed km/h", pattern: /km\/h["'`]/ },
+  { name: "a typed kg beside a formatted number", pattern: /\}\s*kg\b|["'`]kg["'`]/ },
+  {
+    name: "a unit read from the whole preset instead of the measure's own choice",
+    pattern: /getUnitSystem\(\)\s*[=!]==/,
+  },
   {
     name: "JSX text with a typed unit after a formatted number",
     pattern: /\{format\w+\([^}]*\)\}\s*km\b/,

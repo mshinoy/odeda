@@ -47,10 +47,13 @@ settings in the root `.env`, where `docker-compose.yml` forwards them as build a
 
 ## Units
 
-Settings > Basics > Units chooses metric or imperial (kilometres, min/km, metres, °C; or
-miles, min/mile, feet, °F, mph). It is stored with the other basics and changes only how
-numbers are shown: everything is kept in metres, seconds and Celsius. Metric is the default.
-Via the API: `PUT /api/units` with `{"units": "imperial"}`.
+Settings > Basics > Units has a Metric / Imperial preset and one choice per measure: distance,
+pace, speed, wind, temperature, climb and height, rain, weight. The preset sets all of them; each
+can then be changed (miles with °C, wind in knots, weight in stone). It is stored with the other
+basics and changes only how numbers are shown: everything is kept in metres, seconds, Celsius and
+kilograms. Metric is the default. Via the API: `PUT /api/units` with `{"units": "imperial"}` for
+the preset, `{"measures": {"wind": "kn"}}` for one measure; `GET /api/basics` returns `units` and
+`unit_choices`. The factors and what each data source sends are in [units](units.md).
 
 ## CLI
 

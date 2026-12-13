@@ -5,13 +5,13 @@ import { PreviewNote } from "@/components/PreviewNote";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { UnitsSync } from "@/features/settings/UnitsSync";
 import { router } from "@/routes";
-import { useUnitsStore } from "@/store/units";
+import { choicesSignature, useUnitsStore } from "@/store/units";
 
 export function App() {
   // The formatters read the unit from a module, not from React, so a change has to
   // remount what they draw: the pages, charts and maps all rebuild their labels. The
   // query cache lives outside the key and is kept.
-  const units = useUnitsStore((state) => state.units);
+  const units = useUnitsStore((state) => choicesSignature(state.choices));
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider delayDuration={150}>

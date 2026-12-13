@@ -131,10 +131,11 @@ a new one took over, and the assistant says so when an answer spans the change.
 
 ## And the rest
 
-**Units.** Metric or imperial, chosen in Settings. Imperial shows miles, min/mile, mph, feet
-and °F across the pages, with mile splits, and the assistant and weekly digest say miles too.
-A few paces the server words itself stay per kilometre on an imperial install: the best-effort
-and interval panels and the pace in the race projection ([honest limits](honest-limits.md#units)).
+**Units.** Metric or imperial in one click, then any measure on its own, in Settings: distance
+(km, mi), pace (min/km, min/mi), speed and wind (km/h, mph, m/s, knots), temperature (°C, °F), climb
+(m, ft), rain (mm, in) and weight (kg, lb, st). Every page, chart axis, tooltip, the mile splits, the
+assistant, the weekly digest and the race review follow each choice. What is stored never changes.
+[What each source sends, and how it is converted](units.md).
 
 Training load (TRIMP → CTL/ATL/TSB with ramp-rate warnings), recovery trends against
 rolling baselines (RHR, HRV, sleep, Body Battery) with anomaly flags, rolling best

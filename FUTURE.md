@@ -475,11 +475,18 @@ notes, the assistant's results and prompt) follows the saved unit through `odeda
 The calendar parser reads miles. Tests assert hand-worked values (5:00 /km is 8:03 /mi, 7:59.6
 rolls to 8:00, 100 m is 328 ft), and one test fails on a typed "km" beside a formatted number.
 
-**Left, on purpose:** body weight stays kilograms; swims stay per 100 m and in metres; the
-names given to things when they were made (a route's "9.4 km loop", a plan's imported title)
-and race names stay as written; the server's own lines (digest, review) use the install's saved
-unit, so a demo visitor who picks miles still reads kilometres there; the Ask chat is not on the
-demo. The video export was not touched.
+**Built next (T175).** The one switch became a preset over eight measures (distance, pace, speed,
+wind, temperature, elevation, rain, weight), each overridable in Settings, from one table of exact
+factors that the server and the page share and test against (`frontend/src/lib/unitsTable.json`).
+Weight (kg, lb, st), wind and rain follow the choice; the paces the server words (interval, lap,
+best-effort, race projection), the assistant's keys (`weekly_km_*` and the rest) and the plan line
+follow it too. `docs/units.md` records what each data source sends and where it is converted.
+
+**Left, on purpose:** swims stay per 100 m and in metres; gym lifts are grams until shown; the
+names given to things when they were made (a route's "9.4 km loop") and race names stay as written;
+the server's own lines (digest, review) use the install's saved choices, so a demo visitor who
+picks miles still reads kilometres there; the Ask chat is not on the demo. The video export was not
+touched. Still to do by hand: confirm the Garmin export's speed unit against a real export file.
 
 ---
 

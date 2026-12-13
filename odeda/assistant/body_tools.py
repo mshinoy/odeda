@@ -12,6 +12,8 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any, Mapping
 
+from .. import basics as basics_mod
+from .. import units as units_mod
 from ..analytics import aggregate as agg_mod
 from ..analytics import body as body_mod
 from ..analytics import catchup as catchup_mod
@@ -88,6 +90,7 @@ def readiness_now(store, args: Mapping[str, Any]) -> dict[str, Any]:
 def body_trend(store, args: Mapping[str, Any]) -> dict[str, Any]:
     """Weight and body fat with the day-to-day noise taken out, and how weight tracks speed."""
     days = int(args.get("days", 365))
+    units = basics_mod.current_units(store)
     out = body_mod.compute_body(store, days=days)
     monthly = store.query(
         "SELECT substr(day, 1, 7) AS month, AVG(weight_kg) AS weight_kg, AVG(body_fat_pct) AS body_fat_pct, "
@@ -101,7 +104,8 @@ def body_trend(store, args: Mapping[str, Any]) -> dict[str, Any]:
         "monthly": [{"month": r["month"], "weight_kg": _round(r["weight_kg"]),
                      "body_fat_pct": _round(r["body_fat_pct"]), "readings": r["readings"]} for r in monthly[-36:]],
         "speed_vs_weight_recent": (out.get("speed_vs_weight") or [])[-12:],
-        "note": "A single weigh-in is mostly hydration (about 0.6 kg between two mornings); read the "
+        "note": "A single weigh-in is mostly hydration (about "
+                f"{units_mod.kg_to_unit(0.6, units):.1f} {units_mod.weight_unit(units)} between two mornings); read the "
                 "monthly averages, not one reading. speed_index and weight_index are 100 at the start.",
     }
 
@@ -164,7 +168,7 @@ def catchup_path(store, args: Mapping[str, Any]) -> dict[str, Any]:
     out = catchup_mod.compute_catchup(store)
     out["source"] = "plan, activities"
     out["note"] = (
-        "Weekly km follow a fixed +10% ramp from the higher of the 28-day average and the last 7 days; the long run builds +15% a "
+        "Weekly distance follows a fixed +10% ramp from the higher of the 28-day average and the last 7 days; the long run builds +15% a "
         "week and never passes the plan's. It moves the plan's own sessions and invents none. "
         + catchup_mod.LABEL
     )
@@ -289,10 +293,10 @@ TOOLS: tuple[Tool, ...] = (
          "The plan sessions still to come in the next N days (default 14): sport, kind, distance, optional.",
          _schema({"days": {"type": "integer", "minimum": 1, "maximum": 60}}), plan_upcoming),
     Tool("catchup_path",
-         "A suggested week-by-week path from what the athlete really runs to race day: weekly km on a "
+         "A suggested week-by-week path from what the athlete really runs to race day: weekly distance on a "
          "fixed +10% ramp, the long run's own build capped at the plan's, the figure it can reach when "
          "it falls short of the plan, the sessions that matter and the ones cheap to skip, and warnings "
-         "(a jump over +15% in actual km). A suggestion, not coaching. Use for 'what should I run to be "
+         "(a jump over +15% in actual distance). A suggestion, not coaching. Use for 'what should I run to be "
          "ready', 'can I still get ready', 'how far do I get by race day'.",
          _schema({}), catchup_path),
     Tool("gear_status",

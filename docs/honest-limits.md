@@ -61,14 +61,11 @@ Read this part before you rely on the app. The short list is in the [README](../
 
 ## Units
 
-Imperial changes the display, not the data. Body weight stays in kilograms and swims stay in
-metres per 100 m. Names made earlier (a route called "9.4 km loop", an imported plan title)
-keep the unit they were written in. The server's own sentences (the weekly digest, the race
-review) follow the unit saved on the install, so on the read-only demo, where the choice is
-kept in the visitor's browser, those lines stay in kilometres.
-
-A few paces written by the server are still per kilometre on an imperial install: the best-effort
-and interval panels on an activity page and the race projection's pace. The assistant's `race_outlook` (`weekly_km_*`), `plan_upcoming`
-(`km_min`, `km_max`) and weather-effect bands keep kilometres and degrees Celsius under their
-old key names, and its input arguments (`min_km`, `distance_m`) are metric on both settings.
-The weight cards and charts stay in kilograms.
+Choosing units changes the display, not the data. Swims stay in metres per 100 m, and gym lifts
+keep Garmin's own grams until shown. Names made earlier (a route called "9.4 km loop") keep the
+unit they were written in; a plan imported from now on is titled in the unit chosen at that time.
+Rates that are named for their unit (`load_per_km`, `watts_per_kg`) are shown as they are. The
+server's own sentences (the weekly digest, the race review, the assistant's answers) follow the
+choices saved on the install, so on the read-only demo, where the choice is kept in the visitor's
+browser, those lines stay in the demo's own units. The Garmin export's speed unit is unverified
+against a real export (see [units](units.md)).

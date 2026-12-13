@@ -6,7 +6,14 @@
 // not news. Everything with a direction takes a tone — fat down is good, lean down is
 // not, and a scale that has not been stood on in a week is worth saying out loud.
 import type { BodyConsistency, BodyLatest, RaceWeightProjection } from "@/api/queries/useBody";
-import { formatDays, formatDecimal, formatSigned, formatWithUnit, MISSING } from "@/lib/format";
+import {
+  formatBodyWeight,
+  formatBodyWeightBare,
+  formatBodyWeightChange,
+  formatDays,
+  formatDecimal,
+  MISSING,
+} from "@/lib/format";
 
 export type CardTone = "good" | "bad" | "neutral";
 
@@ -32,11 +39,11 @@ function tone(change: number | null | undefined, goodWhenNegative: boolean): Car
 export function weightCard(latest: BodyLatest): BodyCard {
   return {
     label: "Weight trend",
-    value: formatWithUnit(latest.trend_kg, "kg", 1),
+    value: formatBodyWeight(latest.trend_kg, 1),
     delta:
       latest.reading_kg === null || latest.reading_kg === undefined
         ? undefined
-        : `last reading ${formatDecimal(latest.reading_kg, 1)}`,
+        : `last reading ${formatBodyWeightBare(latest.reading_kg, 1)}`,
     // The reading is context, not a verdict: it never colours the card.
     tone: "neutral",
   };
@@ -49,7 +56,7 @@ export function changeCard(latest: BodyLatest): BodyCard {
     value:
       latest.change_kg === null || latest.change_kg === undefined
         ? MISSING
-        : `${formatSigned(latest.change_kg, 1)} kg`,
+        : formatBodyWeightChange(latest.change_kg, 1),
     tone: tone(latest.change_kg, true),
   };
 }
@@ -64,11 +71,11 @@ export function fatCard(latest: BodyLatest): BodyCard | null {
   if (latest.fat_kg === null || latest.fat_kg === undefined) return null;
   return {
     label: "Fat mass",
-    value: formatWithUnit(latest.fat_kg, "kg", 1),
+    value: formatBodyWeight(latest.fat_kg, 1),
     delta:
       latest.fat_change_kg === null || latest.fat_change_kg === undefined
         ? undefined
-        : `${formatSigned(latest.fat_change_kg, 1)} kg`,
+        : formatBodyWeightChange(latest.fat_change_kg, 1),
     tone: tone(latest.fat_change_kg, true),
   };
 }
@@ -78,11 +85,11 @@ export function leanCard(latest: BodyLatest): BodyCard | null {
   if (latest.lean_kg === null || latest.lean_kg === undefined) return null;
   return {
     label: "Lean mass",
-    value: formatWithUnit(latest.lean_kg, "kg", 1),
+    value: formatBodyWeight(latest.lean_kg, 1),
     delta:
       latest.lean_change_kg === null || latest.lean_change_kg === undefined
         ? undefined
-        : `${formatSigned(latest.lean_change_kg, 1)} kg`,
+        : formatBodyWeightChange(latest.lean_change_kg, 1),
     tone: tone(latest.lean_change_kg, false),
   };
 }
@@ -114,8 +121,8 @@ export function consistencyCard(consistency: BodyConsistency): BodyCard {
 export function projectionCard(projection: RaceWeightProjection): BodyCard {
   return {
     label: "Race day",
-    value: formatWithUnit(projection.projected_kg, "kg", 1),
-    delta: `${formatSigned(projection.change_kg, 1)} kg in ${formatDays(projection.days_out)}`,
+    value: formatBodyWeight(projection.projected_kg, 1),
+    delta: `${formatBodyWeightChange(projection.change_kg, 1)} in ${formatDays(projection.days_out)}`,
     tone: "neutral",
   };
 }

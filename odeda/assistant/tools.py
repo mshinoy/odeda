@@ -331,11 +331,11 @@ TOOLS: dict[str, Tool] = {
     t.name: t
     for t in (
         Tool("overview",
-             "What data there is: the date span, sessions and distance per sport, run km in the last "
+             "What data there is: the date span, sessions and distance per sport, run distance in the last "
              "year, weight readings and sleep nights. Call first when unsure what exists.",
              _schema({}), overview),
         Tool("weekly_summary",
-             "The last N weeks, one row each: sessions, run km, hours, training load, average heart "
+             "The last N weeks, one row each: sessions, run distance, hours, training load, average heart "
              "rate, resting heart rate, HRV and sleep.",
              _schema({"weeks": {"type": "integer", "minimum": 1, "maximum": 104}}), weekly_summary),
         Tool("personal_bests",
