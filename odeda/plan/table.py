@@ -55,7 +55,7 @@ _WEEKDAY_ALIASES = {
 
 HALF_MARATHON_M = 21097.5
 MARATHON_M = 42195.0
-MILE_M = 1609.344
+MILE_M = units_mod.METRES_PER_MILE
 
 #: A plan is a few dozen weeks of seven cells. Anything near this is not a plan.
 MAX_WEEKS = 60

@@ -168,7 +168,7 @@ def catchup_path(store, args: Mapping[str, Any]) -> dict[str, Any]:
     out = catchup_mod.compute_catchup(store)
     out["source"] = "plan, activities"
     out["note"] = (
-        "Weekly km follow a fixed +10% ramp from the higher of the 28-day average and the last 7 days; the long run builds +15% a "
+        "Weekly distance follows a fixed +10% ramp from the higher of the 28-day average and the last 7 days; the long run builds +15% a "
         "week and never passes the plan's. It moves the plan's own sessions and invents none. "
         + catchup_mod.LABEL
     )
@@ -293,10 +293,10 @@ TOOLS: tuple[Tool, ...] = (
          "The plan sessions still to come in the next N days (default 14): sport, kind, distance, optional.",
          _schema({"days": {"type": "integer", "minimum": 1, "maximum": 60}}), plan_upcoming),
     Tool("catchup_path",
-         "A suggested week-by-week path from what the athlete really runs to race day: weekly km on a "
+         "A suggested week-by-week path from what the athlete really runs to race day: weekly distance on a "
          "fixed +10% ramp, the long run's own build capped at the plan's, the figure it can reach when "
          "it falls short of the plan, the sessions that matter and the ones cheap to skip, and warnings "
-         "(a jump over +15% in actual km). A suggestion, not coaching. Use for 'what should I run to be "
+         "(a jump over +15% in actual distance). A suggestion, not coaching. Use for 'what should I run to be "
          "ready', 'can I still get ready', 'how far do I get by race day'.",
          _schema({}), catchup_path),
     Tool("gear_status",

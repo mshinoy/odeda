@@ -19,6 +19,8 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
+from .. import units as units_mod
+
 # Garmin activity typeKeys mapped onto the coarse buckets this app reasons about.
 TYPE_MAP = {
     "running": "running",
@@ -183,20 +185,22 @@ def normalize_export_activity(payload: Mapping[str, Any]) -> dict[str, Any]:
     duration_ms = as_float(pick(payload, "duration", "elapsedDuration"))
     moving_ms = as_float(pick(payload, "movingDuration")) or duration_ms
 
-    distance_m = None if distance_cm is None else distance_cm / 100.0
-    duration_s = None if duration_ms is None else duration_ms / 1000.0
-    moving_s = None if moving_ms is None else moving_ms / 1000.0
+    distance_m = units_mod.garmin_export_distance_m(distance_cm)
+    duration_s = units_mod.garmin_export_duration_s(duration_ms)
+    moving_s = units_mod.garmin_export_duration_s(moving_ms)
 
-    avg_speed = as_float(pick(payload, "avgSpeed"))
-    if avg_speed is not None:
-        avg_speed = avg_speed / 1000.0  # export reports mm/s
-    elif distance_m and moving_s:
-        avg_speed = distance_m / moving_s
-    max_speed = as_float(pick(payload, "maxSpeed"))
-    if max_speed is not None:
-        max_speed = max_speed / 1000.0
-
-    elev = as_float(pick(payload, "elevationGain"))
+    derived_speed = distance_m / moving_s if distance_m and moving_s else None
+    avg_speed = units_mod.garmin_export_speed_mps(as_float(pick(payload, "avgSpeed")))
+    max_speed = units_mod.garmin_export_speed_mps(as_float(pick(payload, "maxSpeed")))
+    if avg_speed is None:
+        avg_speed = derived_speed
+    elif derived_speed and not (
+        1 / units_mod.EXPORT_SPEED_RATIO <= avg_speed / derived_speed <= units_mod.EXPORT_SPEED_RATIO
+    ):
+        # The export's speed unit is unverified (see `garmin_export_speed_mps`) and this one
+        # is far from distance / time, so a unit mismatch is likelier than a real speed.
+        # Keep the number whose unit is known, and drop the max, which has nothing to check it.
+        avg_speed, max_speed = derived_speed, None
 
     return {
         "activity_id": str(pick(payload, "activityId", default="")),
@@ -212,7 +216,7 @@ def normalize_export_activity(payload: Mapping[str, Any]) -> dict[str, Any]:
         "max_hr": as_float(pick(payload, "maxHr", "maxHR")),
         "avg_speed_mps": avg_speed,
         "max_speed_mps": max_speed,
-        "elevation_gain_m": None if elev is None else elev / 100.0,
+        "elevation_gain_m": units_mod.garmin_export_elevation_m(as_float(pick(payload, "elevationGain"))),
         "calories": as_float(pick(payload, "calories")),
         "avg_cadence_spm": as_float(pick(payload, "avgRunCadence", "avgBikeCadence")),
         "avg_power_w": as_float(pick(payload, "avgPower")),
@@ -289,7 +293,9 @@ def normalize_daily_summary(payload: Mapping[str, Any], day: str | None = None) 
         "day": str(cal)[:10],
         "resting_hr": as_float(pick(payload, "restingHeartRate", "restingHeartRateTimestamp")),
         "steps": as_int(pick(payload, "totalSteps", "steps")),
-        "floors": as_int(pick(payload, "floorsAscended", "floorsAscendedInMeters")),
+        # `floorsAscendedInMeters` is metres of climb, not a floor count: it is never read
+        # as one (a floor is Garmin's own 3 m, and a unit conversion here would be a guess).
+        "floors": as_int(pick(payload, "floorsAscended")),
         "calories_total": as_float(pick(payload, "totalKilocalories")),
         "calories_active": as_float(pick(payload, "activeKilocalories")),
         "intensity_minutes_mod": as_int(pick(payload, "moderateIntensityMinutes")),
@@ -419,7 +425,7 @@ def normalize_weight(payload: Mapping[str, Any], day: str | None = None) -> list
         out.append(
             {
                 "day": str(day)[:10],
-                "weight_kg": None if grams is None else round(grams / 1000.0, 2),
+                "weight_kg": None if grams is None else round(units_mod.garmin_weight_kg(grams), 2),
                 "body_fat_pct": as_float(pick(m, "bodyFat")),
                 "bmi": as_float(pick(m, "bmi")),
             }
@@ -521,7 +527,7 @@ def normalize_health_weight(payload: Any, day: str | None = None) -> list[dict[s
     points = payload.get("dataPoints") if isinstance(payload, Mapping) else payload
     grams = _earliest_per_day(points, "weight", lambda b: as_float(b.get("weightGrams")))
     return [
-        {"day": when, "weight_kg": round(value / 1000.0, 2)}
+        {"day": when, "weight_kg": round(units_mod.google_health_weight_kg(value), 2)}
         for when, value in sorted(grams.items())
     ]
 

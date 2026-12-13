@@ -52,6 +52,38 @@ class WeatherError(Exception):
     """The weather service could not be reached or answered badly."""
 
 
+#: What Open-Meteo is asked for, spelled out rather than left to its defaults, and what its
+#: `hourly_units` block must say back. Stored: Celsius, km/h, millimetres, percent, degrees.
+REQUEST_UNITS = {"wind_speed_unit": "kmh", "temperature_unit": "celsius", "precipitation_unit": "mm"}
+EXPECTED_HOURLY_UNITS = {
+    "temperature_2m": "°C",
+    "apparent_temperature": "°C",
+    "dew_point_2m": "°C",
+    "relative_humidity_2m": "%",
+    "wind_speed_10m": "km/h",
+    "wind_gusts_10m": "km/h",
+    "wind_direction_10m": "°",
+    "precipitation": "mm",
+    "cloud_cover": "%",
+}
+
+
+def check_units(body: Any) -> None:
+    """Refuse an answer whose own `hourly_units` name a unit other than the one stored.
+
+    A reading in °F or mph stored as °C or km/h would be wrong without anything looking
+    wrong, so a mismatch is an error (the activity is left for the next run), never a
+    conversion by guess. An answer with no `hourly_units` block is accepted: the request
+    named every unit, and the service's documented defaults are the same ones."""
+    units = body.get("hourly_units") if isinstance(body, dict) else None
+    if not isinstance(units, dict):
+        return
+    for key, expected in EXPECTED_HOURLY_UNITS.items():
+        said = units.get(key)
+        if said is not None and said != expected:
+            raise WeatherError(f"the weather service sent {key} in {said}, not {expected}")
+
+
 class Transport(Protocol):
     def get_json(self, url: str) -> dict[str, Any]: ...
 
@@ -97,10 +129,11 @@ def fetch_hours(
             "end_date": end.date().isoformat(),
             "hourly": HOURLY,
             "timezone": "UTC",
-            "wind_speed_unit": "kmh",
+            **REQUEST_UNITS,
         }
     )
     body = transport.get_json(f"{url}?{query}")
+    check_units(body)
     hourly = body.get("hourly") if isinstance(body, dict) else None
     if not isinstance(hourly, dict) or not isinstance(hourly.get("time"), list):
         raise WeatherError("the weather service sent no hourly data")

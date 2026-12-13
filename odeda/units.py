@@ -279,6 +279,65 @@ def format_pace(seconds_per_km: float | None, units: str | None) -> str | None:
 
 
 # ---------------------------------------------------------------------------
+# Incoming data: each source's unit, converted where it enters
+# ---------------------------------------------------------------------------
+#
+# Everything is stored as metres, seconds, m/s, degrees Celsius, millimetres and kilograms.
+# A source whose numbers arrive in another unit is converted by exactly one of these named
+# helpers, so "what unit is this field?" is answered by reading the call, and
+# `docs/units.md` lists every source, field, arrival unit and stored unit. A value whose
+# unit is not known is never converted: the caller leaves it out and says so.
+
+
+def _scaled(value: float | None, divisor: float) -> float | None:
+    return None if value is None else value / divisor
+
+
+def garmin_export_distance_m(centimetres: float | None) -> float | None:
+    """The Garmin data export (GDPR ZIP) writes distance in centimetres."""
+    return _scaled(centimetres, 100.0)
+
+
+def garmin_export_elevation_m(centimetres: float | None) -> float | None:
+    """The export writes elevation gain in centimetres."""
+    return _scaled(centimetres, 100.0)
+
+
+def garmin_export_duration_s(milliseconds: float | None) -> float | None:
+    """The export writes durations in milliseconds."""
+    return _scaled(milliseconds, 1000.0)
+
+
+def garmin_export_speed_mps(millimetres_per_second: float | None) -> float | None:
+    """The export's speeds are read as millimetres per second. UNVERIFIED against a real
+    export file (the tests' sample is hand-written and no real export is on this install);
+    `normalize_export_activity` therefore keeps `distance / moving time`, whose units are
+    known, whenever the two differ by more than a factor of `EXPORT_SPEED_RATIO`."""
+    return _scaled(millimetres_per_second, 1000.0)
+
+
+#: How far an export's own speed may sit from distance / moving time (a factor either way)
+#: before it is distrusted. Stopped time alone moves the two by well under this; a speed
+#: in the wrong unit is out by 10x or more.
+EXPORT_SPEED_RATIO = 2.0
+
+
+def garmin_weight_kg(grams: float | None) -> float | None:
+    """Garmin Connect's weight service reports grams."""
+    return _scaled(grams, 1000.0)
+
+
+def google_health_weight_kg(grams: float | None) -> float | None:
+    """Google Health (Fitbit) `weightGrams` is grams, always."""
+    return _scaled(grams, 1000.0)
+
+
+def epoch_ms_to_s(milliseconds: float | None) -> float | None:
+    """Garmin timestamps are epoch milliseconds."""
+    return _scaled(milliseconds, 1000.0)
+
+
+# ---------------------------------------------------------------------------
 # What the assistant is told
 # ---------------------------------------------------------------------------
 

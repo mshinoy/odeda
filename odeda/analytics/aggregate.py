@@ -119,7 +119,7 @@ def _decorate(row: dict[str, Any], units=None) -> dict[str, Any]:
         speed = dist / moving
         pace = 1000.0 / speed
         out["avg_speed_mps"] = round(speed, 3)
-        out["avg_speed_kmh"] = round(speed * 3.6, 2)
+        out["avg_speed_kmh"] = round(speed / units_mod.MPS_PER_KMH, 2)
         out["avg_pace_s_per_km"] = round(pace, 1)
         out["avg_pace"] = perf.pace_str(pace, units)
     else:
@@ -498,7 +498,7 @@ def records(store: Store, **f: Any) -> dict[str, Any]:
         best_efforts.append(
             {
                 "distance_m": dist,
-                "label": perf.DISTANCE_LABELS.get(dist, f"{dist / 1000:.1f} km"),
+                "label": perf.DISTANCE_LABELS.get(dist, units_mod.format_distance_km(dist / 1000, units)),
                 "seconds": round(secs, 1),
                 "time": perf.hms(secs),
                 "pace": perf.pace_str(secs / (dist / 1000.0), units),
