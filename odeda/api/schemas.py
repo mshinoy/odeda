@@ -3220,7 +3220,7 @@ class CatchupProgress(_Model):
 
 
 class CatchupWarning(_Model):
-    """`code` is stable (`recent_jump`, `above_path`); the page words it."""
+    """`code` is stable (`recent_jump`); the page words it."""
 
     code: str
     last7_km: float | None = None

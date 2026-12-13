@@ -5,8 +5,10 @@ between now and the race to be as ready as the time allows, starting from what w
 
 Rules, decided with the owner:
 
-* **From actuals, every request.** The base is the weekly average of the last 28 days, so
-  running more than the path asks lifts every later week.
+* **From actuals, every request.** The base is the higher of the weekly average of the last 28
+  days and the last 7 days, so a path never asks for less than was just run, and running more
+  than the path asks lifts every later week. A big week cannot run away: every week stays at
+  or under the plan's own.
 * **A fixed ramp.** Weekly running kilometres grow `WEEKLY_RAMP` (+10%) a week from that base.
   A personal limit from the athlete's own history needs a long unbroken run of training, and
   there are about five consistent weeks; a fixed rule is simple to explain.
@@ -41,7 +43,7 @@ WEEKLY_RAMP = 0.10
 LONG_RAMP = 0.15
 #: A rise in actual weekly kilometres over this share is a warning (and never a block).
 JUMP_WARN_PCT = 15.0
-#: Below this many km a week over the last 28 days there is nothing to ramp from.
+#: Below this many km a week (the base) there is nothing to ramp from.
 MIN_BASE_KM = 5.0
 #: Days of running the base and the longest recent run are read from.
 BASE_DAYS = 28
@@ -160,10 +162,10 @@ def build_catchup(
     keys = sorted(k for k in by_week if this_week <= k <= race_week)
     if not any(by_week[k]["planned_km"] for k in keys):
         return _empty(today, "no_plan", race_out, base_facts)
-    if act["avg_weekly_km"] < MIN_BASE_KM:
+    base = max(act["avg_weekly_km"], act["last7_km"])
+    if base < MIN_BASE_KM:
         return _empty(today, "no_base", race_out, base_facts)
 
-    base = act["avg_weekly_km"]
     long_base = act["longest_run_km"]
     step = 0
     long_step = 0
@@ -278,15 +280,6 @@ def build_catchup(
                 "code": "recent_jump", "last7_km": round(act["last7_km"], 1),
                 "prior7_km": round(prior7, 1), "pct": round(pct, 1),
             })
-    # The path is a floor from the four-week average, not a ceiling: already running past its
-    # first week is said, because the path would otherwise seem to ask for less than was done.
-    first_ramp = base * (1.0 + WEEKLY_RAMP)
-    if build and act["last7_km"] > first_ramp + EPS_KM:
-        warnings.append({
-            "code": "above_path", "last7_km": round(act["last7_km"], 1),
-            "path_km": round(first_ramp, 1), "pct": None, "prior7_km": None,
-        })
-
     progress = {
         "standing": (standing or {}).get("standing", "unknown"),
         "km_done_pct": (standing or {}).get("km_done_pct"),

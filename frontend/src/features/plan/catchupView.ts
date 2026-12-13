@@ -78,8 +78,6 @@ export function warningText(w: CatchupWarning): string {
   switch (w.code) {
     case "recent_jump":
       return `The last 7 days (${km(w.last7_km)}) are ${formatPercent(w.pct ?? null)} above the 7 before (${km(w.prior7_km)}). A rise over about 15% in a week is a lot. This is a warning; the path still stands.`;
-    case "above_path":
-      return `You ran ${km(w.last7_km)} in the last 7 days, already above this week's ${km(w.path_km)}. The path is a floor built from your four-week average, not a ceiling; it moves up as that average does.`;
     default:
       return "Something about the recent running needs a look.";
   }

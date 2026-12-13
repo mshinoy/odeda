@@ -3282,7 +3282,7 @@ export interface components {
         };
         /**
          * CatchupWarning
-         * @description `code` is stable (`recent_jump`, `above_path`); the page words it.
+         * @description `code` is stable (`recent_jump`); the page words it.
          */
         CatchupWarning: {
             /** Code */
