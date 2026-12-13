@@ -153,7 +153,7 @@ def activity_detail(store, args: Mapping[str, Any]) -> dict[str, Any]:
     total_z = sum(float(z["seconds"]) for z in zones)
     samples = _samples(store, aid)
     # A mile long for someone who reads miles; the split number is then named "mile".
-    imperial = units_mod.is_imperial(basics_mod.current_units(store))
+    imperial = basics_mod.current_units(store).distance == "mi"
     split_m = units_mod.METRES_PER_MILE if imperial else 1000.0
     splits = detail_mod.km_splits(samples, split_m)
     capped, cut = _capped(splits)

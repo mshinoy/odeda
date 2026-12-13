@@ -8,7 +8,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from odeda import basics
+from odeda import basics, units
 from odeda.api import auth
 from odeda.api.server import create_app
 from odeda.config import load_settings
@@ -185,28 +185,74 @@ class TestApi:
 
 class TestUnits:
     def test_metric_until_chosen(self, store):
-        assert basics.current_units(store) == "metric"
+        assert basics.current_units(store) == units.METRIC
+        assert basics.current_preset(store) == "metric"
 
     def test_a_choice_is_stored_and_survives_a_restart(self, store):
-        assert basics.save_units(store, " Imperial ") == "imperial"
-        assert basics.current_units(store) == "imperial"
+        assert basics.save_units(store, " Imperial ")["units"] == "imperial"
+        assert basics.current_units(store) == units.IMPERIAL
 
     def test_anything_else_is_refused_and_a_bad_row_reads_as_metric(self, store):
         with pytest.raises(ValueError, match="units"):
             basics.save_units(store, "furlongs")
         store.set_setting(basics.KEY_UNITS, "garbage")
-        assert basics.current_units(store) == "metric"
+        assert basics.current_units(store) == units.METRIC
 
     def test_choosing_units_is_not_a_saved_basic(self, settings, store):
         basics.save_units(store, "imperial")
         shown = basics.read(store, settings)
         assert shown["units"] == "imperial" and shown["saved"] is False
 
+    def test_one_measure_can_differ_from_the_preset(self, store):
+        saved = basics.save_units(store, measures={"distance": "mi", "wind": "kn"})
+        assert saved["units"] == "metric"
+        assert saved["unit_choices"]["distance"] == "mi" and saved["unit_choices"]["wind"] == "kn"
+        assert saved["unit_choices"]["temperature"] == "C"
+        ch = basics.current_units(store)
+        assert (ch.distance, ch.wind, ch.pace, ch.weight) == ("mi", "kn", "min/km", "kg")
+        # A second measure keeps the first.
+        basics.save_units(store, measures={"temperature": "F"})
+        assert basics.current_units(store).distance == "mi"
+        assert basics.current_units(store).temperature == "F"
+
+    def test_the_preset_resets_every_measure(self, store):
+        basics.save_units(store, measures={"distance": "mi"})
+        basics.save_units(store, "imperial")
+        assert basics.current_units(store) == units.IMPERIAL
+        basics.save_units(store, "metric")
+        assert basics.current_units(store) == units.METRIC
+
+    def test_an_imperial_install_with_one_metric_measure(self, store):
+        basics.save_units(store, "imperial", {"temperature": "C"})
+        ch = basics.current_units(store)
+        assert ch.temperature == "C" and ch.distance == "mi" and ch.weight == "lb"
+
+    def test_an_install_saved_before_per_measure_units_stays_imperial_everywhere(self, store):
+        # What T170 wrote: the preset alone, no overrides row.
+        store.set_setting(basics.KEY_UNITS, "imperial")
+        assert basics.current_units(store) == units.IMPERIAL
+
+    def test_an_unknown_measure_or_unit_is_refused_not_guessed(self, store):
+        with pytest.raises(ValueError, match="unknown measure"):
+            basics.save_units(store, measures={"torque": "nm"})
+        with pytest.raises(ValueError, match="distance must be one of"):
+            basics.save_units(store, measures={"distance": "furlong"})
+        store.set_setting(basics.KEY_UNIT_OVERRIDES, '{"distance": "furlong", "wind": "kn"}')
+        assert basics.current_units(store).distance == "km"
+        assert basics.current_units(store).wind == "kn"
+        store.set_setting(basics.KEY_UNIT_OVERRIDES, "not json")
+        assert basics.current_units(store) == units.METRIC
+
     def test_api_round_trip(self, settings, fake_ui):
         from dataclasses import replace
 
         client = TestClient(create_app(replace(settings, ui_dir=fake_ui)))
         assert client.get("/api/basics").json()["units"] == "metric"
-        assert client.put("/api/units", json={"units": "imperial"}).json() == {"units": "imperial"}
+        saved = client.put("/api/units", json={"units": "imperial"}).json()
+        assert saved["units"] == "imperial" and saved["unit_choices"]["weight"] == "lb"
         assert client.get("/api/basics").json()["units"] == "imperial"
+        mixed = client.put("/api/units", json={"measures": {"wind": "m/s"}}).json()
+        assert mixed["units"] == "imperial" and mixed["unit_choices"]["wind"] == "m/s"
+        assert client.get("/api/basics").json()["unit_choices"]["wind"] == "m/s"
+        assert client.put("/api/units", json={"measures": {"wind": "ly"}}).status_code == 400
         assert client.put("/api/units", json={"units": "cubits"}).status_code == 422

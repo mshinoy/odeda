@@ -2903,7 +2903,10 @@ class Basics(_Model):
     hr_rest: int
     hr_max: int
     units: Literal["metric", "imperial"] = "metric"
-    """How distance, pace, speed, climb and temperature are shown. Stored values do not change."""
+    """The Metric or Imperial preset the unit choices start from. Stored values do not change."""
+    unit_choices: dict[str, str] = {}
+    """The unit shown for each measure (distance, pace, speed, wind, temperature, elevation,
+    rain, weight): the preset with each measure's own choice on top."""
     hr_rest_default: int
     hr_max_default: int
     saved: bool
@@ -2922,11 +2925,15 @@ class BasicsRequest(_Model):
 
 
 class UnitsRequest(_Model):
-    units: Literal["metric", "imperial"]
+    units: Literal["metric", "imperial"] | None = None
+    """A preset. Sets every measure to it, so send it alone to switch in one click."""
+    measures: dict[str, str] | None = None
+    """Individual choices, measure -> unit, applied after the preset when both are sent."""
 
 
 class UnitsSaved(_Model):
     units: Literal["metric", "imperial"]
+    unit_choices: dict[str, str]
 
 
 class PasswordChangeRequest(_Model):

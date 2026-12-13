@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "note": "The one table of units and exact factors. odeda/units.py and frontend/src/lib/format.ts each keep their own copy, and tests/test_units_table.py plus lib/unitsTable.test.ts fail if either drifts from this file. Stored values are metres, seconds (pace: seconds per km), m/s, degrees Celsius, millimetres and kilograms. 'kind' linear: value = base / base_per_unit. 'pace': seconds per km x metres / 1000. 'affine': value = base x scale + offset.",
+  "measures": {
+    "distance": {
+      "base": "m",
+      "units": {
+        "km": { "kind": "linear", "base_per_unit": 1000, "label": "km", "name": "Kilometres", "word": "kilometres" },
+        "mi": { "kind": "linear", "base_per_unit": 1609.344, "label": "mi", "name": "Miles", "word": "miles" }
+      },
+      "presets": { "metric": "km", "imperial": "mi" }
+    },
+    "pace": {
+      "base": "s/km",
+      "units": {
+        "min/km": { "kind": "pace", "metres": 1000, "label": "/km", "name": "min/km", "word": "per kilometre" },
+        "min/mi": { "kind": "pace", "metres": 1609.344, "label": "/mi", "name": "min/mi", "word": "per mile" }
+      },
+      "presets": { "metric": "min/km", "imperial": "min/mi" }
+    },
+    "speed": {
+      "base": "m/s",
+      "units": {
+        "km/h": { "kind": "linear", "base_per_unit": 0.2777777777777778, "label": "km/h", "name": "km/h", "word": "km/h" },
+        "mph": { "kind": "linear", "base_per_unit": 0.44704, "label": "mph", "name": "mph", "word": "mph" },
+        "m/s": { "kind": "linear", "base_per_unit": 1, "label": "m/s", "name": "m/s", "word": "m/s" },
+        "kn": { "kind": "linear", "base_per_unit": 0.5144444444444445, "label": "kn", "name": "Knots", "word": "knots" }
+      },
+      "presets": { "metric": "km/h", "imperial": "mph" }
+    },
+    "wind": {
+      "base": "m/s",
+      "units": {
+        "km/h": { "kind": "linear", "base_per_unit": 0.2777777777777778, "label": "km/h", "name": "km/h", "word": "km/h" },
+        "mph": { "kind": "linear", "base_per_unit": 0.44704, "label": "mph", "name": "mph", "word": "mph" },
+        "m/s": { "kind": "linear", "base_per_unit": 1, "label": "m/s", "name": "m/s", "word": "m/s" },
+        "kn": { "kind": "linear", "base_per_unit": 0.5144444444444445, "label": "kn", "name": "Knots", "word": "knots" }
+      },
+      "presets": { "metric": "km/h", "imperial": "mph" }
+    },
+    "temperature": {
+      "base": "°C",
+      "units": {
+        "C": { "kind": "affine", "scale": 1, "offset": 0, "label": "°C", "name": "°C", "word": "°C" },
+        "F": { "kind": "affine", "scale": 1.8, "offset": 32, "label": "°F", "name": "°F", "word": "°F" }
+      },
+      "presets": { "metric": "C", "imperial": "F" }
+    },
+    "elevation": {
+      "base": "m",
+      "units": {
+        "m": { "kind": "linear", "base_per_unit": 1, "label": "m", "name": "Metres", "word": "metres" },
+        "ft": { "kind": "linear", "base_per_unit": 0.3048, "label": "ft", "name": "Feet", "word": "feet" }
+      },
+      "presets": { "metric": "m", "imperial": "ft" }
+    },
+    "rain": {
+      "base": "mm",
+      "units": {
+        "mm": { "kind": "linear", "base_per_unit": 1, "label": "mm", "name": "Millimetres", "word": "mm" },
+        "in": { "kind": "linear", "base_per_unit": 25.4, "label": "in", "name": "Inches", "word": "inches" }
+      },
+      "presets": { "metric": "mm", "imperial": "in" }
+    },
+    "weight": {
+      "base": "kg",
+      "units": {
+        "kg": { "kind": "linear", "base_per_unit": 1, "label": "kg", "name": "Kilograms", "word": "kilograms" },
+        "lb": { "kind": "linear", "base_per_unit": 0.45359237, "label": "lb", "name": "Pounds", "word": "pounds" },
+        "st": { "kind": "linear", "base_per_unit": 6.35029318, "label": "st", "name": "Stone", "word": "stone" }
+      },
+      "presets": { "metric": "kg", "imperial": "lb" }
+    }
+  },
+  "cases": [
+    { "measure": "distance", "unit": "mi", "base": 1609.344, "value": 1 },
+    { "measure": "distance", "unit": "mi", "base": 8046.72, "value": 5 },
+    { "measure": "distance", "unit": "km", "base": 42195, "value": 42.195 },
+    { "measure": "distance", "unit": "km", "base": 0, "value": 0 },
+    { "measure": "distance", "unit": "mi", "base": -1609.344, "value": -1 },
+    { "measure": "distance", "unit": "km", "base": 40075000, "value": 40075 },
+    { "measure": "pace", "unit": "min/km", "base": 300, "value": 300 },
+    { "measure": "pace", "unit": "min/mi", "base": 300, "value": 482.8032 },
+    { "measure": "pace", "unit": "min/mi", "base": 600, "value": 965.6064 },
+    { "measure": "speed", "unit": "km/h", "base": 10, "value": 36 },
+    { "measure": "speed", "unit": "mph", "base": 0.44704, "value": 1 },
+    { "measure": "speed", "unit": "mph", "base": 4.4704, "value": 10 },
+    { "measure": "speed", "unit": "m/s", "base": 7.5, "value": 7.5 },
+    { "measure": "speed", "unit": "kn", "base": 0.5144444444444445, "value": 1 },
+    { "measure": "wind", "unit": "km/h", "base": 1, "value": 3.6 },
+    { "measure": "wind", "unit": "mph", "base": 1, "value": 2.2369362920544025 },
+    { "measure": "wind", "unit": "kn", "base": 5.144444444444445, "value": 10 },
+    { "measure": "temperature", "unit": "F", "base": 0, "value": 32 },
+    { "measure": "temperature", "unit": "F", "base": 100, "value": 212 },
+    { "measure": "temperature", "unit": "F", "base": -40, "value": -40 },
+    { "measure": "temperature", "unit": "F", "base": 37, "value": 98.60000000000001 },
+    { "measure": "temperature", "unit": "C", "base": -273.15, "value": -273.15 },
+    { "measure": "elevation", "unit": "ft", "base": 0.3048, "value": 1 },
+    { "measure": "elevation", "unit": "ft", "base": 3048, "value": 10000 },
+    { "measure": "elevation", "unit": "ft", "base": 8848.86, "value": 29031.692913385826 },
+    { "measure": "rain", "unit": "in", "base": 25.4, "value": 1 },
+    { "measure": "rain", "unit": "in", "base": 2.54, "value": 0.1 },
+    { "measure": "weight", "unit": "lb", "base": 0.45359237, "value": 1 },
+    { "measure": "weight", "unit": "lb", "base": 45.359237, "value": 100 },
+    { "measure": "weight", "unit": "st", "base": 6.35029318, "value": 1 },
+    { "measure": "weight", "unit": "st", "base": 63.5029318, "value": 10 },
+    { "measure": "weight", "unit": "kg", "base": 72.4, "value": 72.4 }
+  ],
+  "pace_texts": [
+    { "unit": "min/km", "seconds_per_km": 300, "text": "5:00 /km" },
+    { "unit": "min/mi", "seconds_per_km": 300, "text": "8:03 /mi" },
+    { "unit": "min/mi", "seconds_per_km": 297.9999, "text": "8:00 /mi" },
+    { "unit": "min/km", "seconds_per_km": 359.6, "text": "6:00 /km" },
+    { "unit": "min/km", "seconds_per_km": 359.4, "text": "5:59 /km" },
+    { "unit": "min/mi", "seconds_per_km": 3600, "text": "96:34 /mi" }
+  ]
+}
