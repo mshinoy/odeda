@@ -222,7 +222,7 @@ def compute_pacing(
     """The pacing plan for the goal race, from a target time (the likely finish if none).
     `split_m` is the length of a split: a kilometre, or a mile for an imperial page."""
     today = today or date.today()
-    forecast = forecast_mod.compute_forecast(store, today)
+    forecast = forecast_mod.compute_forecast(store, today, ride_to_run=settings.ride_to_run)
     race = forecast["race"]
     empty = {
         "race": race, "target_s": None, "strategy": strategy, "presets": [],

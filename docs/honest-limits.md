@@ -26,6 +26,9 @@ Read this part before you rely on the app. The short list is in the [README](../
   like over 15 past years, labelled as such. The heat cost on the finish range is your own
   curve carried to the race temperature; it is held back when your runs cannot support it, and
   near 15 °C it leans on few of your runs. It never changes the raw finish range.
+* **It is not a coach.** It judges a plan you bring and makes labelled suggestions from your own
+  data (a catch-up path, a recovery block, readiness). It does not write your plan, and the
+  suggestions rest on a few weeks of your history: read them as arithmetic, not advice.
 * **Single-tenant.** There is no multi-user support and none is planned. Run your own
   container.
 * **`APP_PASSWORD` is one shared password, not an identity system.** It stops the

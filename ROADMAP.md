@@ -7,7 +7,7 @@ that is how it moves up.
 
 Odeda stays what it is: analytics for athletes who follow a plan, run by one person on
 their own machine. It reads your plan and your numbers and tells you where you stand.
-It does not write plans or coach.
+Odeda reads and judges your plan. It also makes labelled suggestions from your own data (a catch-up path, a recovery block, readiness), but it is not a coach and does not write your plan.
 
 ## Easier to start
 

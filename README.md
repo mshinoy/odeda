@@ -6,8 +6,9 @@
 
 Self-hosted analytics for athletes who follow a training plan. It reads the plan you already
 have (the calendar from your club or your coach), judges every session against it, and says
-plainly where you stand for your race: on plan, behind, and what the finish looks like. It does
-not write plans or coach you. It reads your numbers and tells you what they say.
+plainly where you stand for your race: on plan, behind, and what the finish looks like. Odeda reads and judges your
+plan. It also makes labelled suggestions from your own data (a catch-up path, a recovery block,
+readiness), but it is not a coach and does not write your plan.
 
 > **Odeda** (ഓടെടാ, say "OH-deh-dah") is Malayalam for **"run, da!"**
 >
