@@ -60,6 +60,10 @@ the app, and the order is the owner's to change.
 **Versions.** The MVP is `v0.1.0`. A release is cut whenever the owner says, using the
 steps under Versions in `CONTRIBUTING.md`, and each phase that ships adds a changelog entry.
 
+**Safety copies.** Before a risky change to the live database a session may keep a copy named
+`garmin.db.bak-before-<what>-<YYYYMMDD>` next to it (see `CONTRIBUTING.md`); the app's own backup is
+the normal restore point. Delete a copy a week after the change, delete by exact name, keep at most two.
+
 **One branch per task or phase**, named for the work, from `main`, merged and deleted
 when approved. Work one thing at a time: the box has four CPUs and 7.6 GB, shared with the running app.
 
