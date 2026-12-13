@@ -8,6 +8,9 @@ from __future__ import annotations
 
 from typing import Sequence
 
+from .. import basics as basics_mod
+from .. import units as units_mod
+
 # Distances the best-effort extractor looks for, in metres.
 STANDARD_DISTANCES = [1000, 1609.34, 5000, 10000, 15000, 21097.5, 42195]
 DISTANCE_LABELS = {
@@ -189,12 +192,12 @@ def aerobic_decoupling(
     return (first - second) / first * 100.0
 
 
-def pace_str(seconds_per_km: float, units: str | None = None) -> str:
-    """"5:00/km", or "8:03/mi" when `units` is imperial. Rounded to the second first, so
-    479.6 s is "8:00", never "7:60"."""
-    shown = seconds_per_km * 1609.344 / 1000.0 if units == "imperial" else seconds_per_km
-    m, s = divmod(int(round(shown)), 60)
-    return f"{m}:{s:02d}/{'mi' if units == 'imperial' else 'km'}"
+def pace_str(seconds_per_km: float, units=None) -> str:
+    """"5:00/km", or "8:03/mi" when the pace unit is per mile (`units` is a preset name or a
+    `UnitChoices`). Rounded to the second first, so 479.6 s is "8:00", never "7:60"."""
+    shown = units_mod.pace_to_unit(seconds_per_km, units)
+    m, s = divmod(units_mod.round_half_up(shown), 60)
+    return f"{m}:{s:02d}{units_mod.pace_unit(units)}"
 
 
 def hms(seconds: float) -> str:
@@ -267,6 +270,7 @@ def personal_bests(
     """
     if not activity_types:
         return []
+    units = basics_mod.current_units(store)
     out = []
     placeholders = ", ".join("?" for _ in activity_types)
     for target in STANDARD_DISTANCES:
@@ -291,7 +295,7 @@ def personal_bests(
                 "label": DISTANCE_LABELS.get(target, f"{target:.0f} m"),
                 "seconds": round(secs, 1),
                 "time": hms(secs),
-                "pace": pace_str(secs / (target / 1000.0)),
+                "pace": pace_str(secs / (target / 1000.0), units),
                 "day": r["day"],
                 "activity_id": r["activity_id"],
             }

@@ -12,6 +12,8 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any, Mapping
 
+from .. import basics as basics_mod
+from .. import units as units_mod
 from ..analytics import aggregate as agg_mod
 from ..analytics import body as body_mod
 from ..analytics import catchup as catchup_mod
@@ -88,6 +90,7 @@ def readiness_now(store, args: Mapping[str, Any]) -> dict[str, Any]:
 def body_trend(store, args: Mapping[str, Any]) -> dict[str, Any]:
     """Weight and body fat with the day-to-day noise taken out, and how weight tracks speed."""
     days = int(args.get("days", 365))
+    units = basics_mod.current_units(store)
     out = body_mod.compute_body(store, days=days)
     monthly = store.query(
         "SELECT substr(day, 1, 7) AS month, AVG(weight_kg) AS weight_kg, AVG(body_fat_pct) AS body_fat_pct, "
@@ -101,7 +104,8 @@ def body_trend(store, args: Mapping[str, Any]) -> dict[str, Any]:
         "monthly": [{"month": r["month"], "weight_kg": _round(r["weight_kg"]),
                      "body_fat_pct": _round(r["body_fat_pct"]), "readings": r["readings"]} for r in monthly[-36:]],
         "speed_vs_weight_recent": (out.get("speed_vs_weight") or [])[-12:],
-        "note": "A single weigh-in is mostly hydration (about 0.6 kg between two mornings); read the "
+        "note": "A single weigh-in is mostly hydration (about "
+                f"{units_mod.kg_to_unit(0.6, units):.1f} {units_mod.weight_unit(units)} between two mornings); read the "
                 "monthly averages, not one reading. speed_index and weight_index are 100 at the start.",
     }
 

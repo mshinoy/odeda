@@ -1373,7 +1373,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 ],
                 "decoupling_pct": None if dec is None else round(dec, 2),
                 "efficiency_factor": None if ef is None else round(ef, 3),
-                "km_splits": detail_mod.km_splits(sample_rows, split_m),
+                "km_splits": detail_mod.km_splits(sample_rows, split_m, basics_mod.current_units(st)),
                 "split_m": split_m,
                 "laps": laps,
                 "workout_steps": plan_steps,

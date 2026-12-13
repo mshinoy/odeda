@@ -304,9 +304,16 @@ def _number(value: object) -> bool:
 
 
 def _swap_token(key: str, token: str, new: str) -> str | None:
-    """`weekly_km_avg` with token km -> `weekly_miles_avg`; None when the key lacks the token."""
+    """`weekly_km_avg` with token km -> `weekly_miles_avg`; None when the key lacks the token.
+
+    A key is left alone when the token is a divisor (`load_per_km`, `watts_per_kg`: a rate per
+    unit, which a plain scale would get wrong) or when the number is a percentage
+    (`km_done_pct`), so only a plain amount is ever converted."""
     parts = key.split("_")
-    if token not in parts:
+    if token not in parts or "pct" in parts:
+        return None
+    at = parts.index(token)
+    if at > 0 and parts[at - 1] == "per":
         return None
     return "_".join(new if part == token else part for part in parts)
 

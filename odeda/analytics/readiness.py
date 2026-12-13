@@ -239,6 +239,7 @@ def readiness_history(store, days: int = 90) -> list[dict[str, object]]:
 def project_race_time(
     bests: Sequence[Mapping[str, object]],
     target_distance_m: float | None = None,
+    units=None,
 ) -> dict[str, object] | None:
     """Riegel projection to the race distance from the most informative recent best.
 
@@ -262,7 +263,7 @@ def project_race_time(
         "from_day": source.get("day"),
         "projected_seconds": round(seconds, 1),
         "projected_time": perf.hms(seconds),
-        "projected_pace": perf.pace_str(seconds / (target_distance_m / 1000.0)),
+        "projected_pace": perf.pace_str(seconds / (target_distance_m / 1000.0), units),
         "exponent": perf.RIEGEL_EXPONENT,
     }
 
@@ -332,7 +333,9 @@ def compute_race(
     projection = (
         None
         if race is None or race["distance_m"] is None
-        else project_race_time(bests_recent or bests_all, float(race["distance_m"]))
+        else project_race_time(
+            bests_recent or bests_all, float(race["distance_m"]), basics_mod.current_units(store)
+        )
     )
 
     load = load_mod.compute_load(store)

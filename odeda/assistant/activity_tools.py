@@ -155,7 +155,7 @@ def activity_detail(store, args: Mapping[str, Any]) -> dict[str, Any]:
     # A mile long for someone who reads miles; the split number is then named "mile".
     imperial = basics_mod.current_units(store).distance == "mi"
     split_m = units_mod.METRES_PER_MILE if imperial else 1000.0
-    splits = detail_mod.km_splits(samples, split_m)
+    splits = detail_mod.km_splits(samples, split_m, basics_mod.current_units(store))
     capped, cut = _capped(splits)
     if imperial:
         capped = [{"mile": s["km"], **{k: v for k, v in s.items() if k not in ("km", "pace")}}
@@ -233,7 +233,7 @@ def activity_intervals(store, args: Mapping[str, Any]) -> dict[str, Any]:
     if steps and laps:
         first = steps[0]["workout_index"]
         steps = [s for s in steps if s["workout_index"] == first]
-        judged = detail_mod.judge_laps(laps, steps, samples)
+        judged = detail_mod.judge_laps(laps, steps, samples, basics_mod.current_units(store))
         capped, cut = _capped(judged)
         out.update(
             kind="structured workout",
@@ -243,7 +243,7 @@ def activity_intervals(store, args: Mapping[str, Any]) -> dict[str, Any]:
             laps=capped, laps_truncated=cut,
         )
         return out
-    found = detail_mod.find_efforts(samples)
+    found = detail_mod.find_efforts(samples, basics_mod.current_units(store))
     out["kind"] = "found in the stream" if found["has_efforts"] else "no intervals"
     out["how"] = (
         "The watch recorded no structured workout, so there is no plan to judge against. The faster "
@@ -286,7 +286,7 @@ def interval_history(store, args: Mapping[str, Any]) -> dict[str, Any]:
             continue
         steps = [s for s in steps if s["workout_index"] == steps[0]["workout_index"]]
         summary = detail_mod.adherence_summary(
-            detail_mod.judge_laps(laps, steps, _samples(store, a["activity_id"])), steps
+            detail_mod.judge_laps(laps, steps, _samples(store, a["activity_id"]), basics_mod.current_units(store)), steps
         )
         rows.append({"id": a["activity_id"], "day": a["day"], "name": a["activity_name"],
                      "km": _round(float(a["distance_m"] or 0) / 1000.0, 1), **summary})
@@ -311,6 +311,7 @@ def similar_activities(store, args: Mapping[str, Any]) -> dict[str, Any]:
         raise ValueError("similar_activities covers running, cycling, swimming, walking and strength")
     types = SPORT_TYPES[sport]
     share = float(args.get("distance_share", 0.2))
+    units = basics_mod.current_units(store)
     lo, hi = dist * (1 - share), dist * (1 + share)
     year = (date.fromisoformat(r["day"]) - timedelta(days=int(args.get("days", 400)))).isoformat()
     others = store.query(
@@ -340,7 +341,8 @@ def similar_activities(store, args: Mapping[str, Any]) -> dict[str, Any]:
     hrs = [float(a["avg_hr"]) for a in others if a["avg_hr"]]
     return {
         "source": "activities",
-        "this": mine, "compared_with": f"{len(others)} {sport} activities of {lo / 1000:.1f}-{hi / 1000:.1f} km "
+        "this": mine, "compared_with": f"{len(others)} {sport} activities of {units_mod.metres_to_unit(lo, units):.1f}-"
+        f"{units_mod.metres_to_unit(hi, units):.1f} {units_mod.distance_unit(units)} "
         f"between {year} and {r['day']}",
         "typical": {
             "median_pace_s_per_km": _round(statistics.median(paces)) if paces else None,
@@ -503,7 +505,8 @@ def run_walk(store, args: Mapping[str, Any]) -> dict[str, Any]:
     stretches, cut = _capped(summary.pop("stretches"))
     out.update(summary, stretches=stretches, stretches_truncated=cut)
     out["reliability"] = ("Garmin judges run against walk from how the athlete moved, so at a slow running "
-                          "pace (about 7:30 /km or slower) it can cut one run into several short stretches. "
+                          f"pace (about {units_mod.format_pace(450, basics_mod.current_units(store))} or slower) it can cut "
+                          "one run into several short stretches. "
                           "Treat stretch counts and lengths as rough, and say so.")
     laps = store.scalar(
         "SELECT COUNT(*) FROM activity_laps WHERE activity_id = ? AND wkt_step_index IS NOT NULL", (aid,))

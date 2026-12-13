@@ -20,6 +20,7 @@ from __future__ import annotations
 import statistics
 from typing import Any, Mapping, Sequence
 
+from .. import units as units_mod
 from . import performance as perf
 
 #: Below this speed between two samples the athlete was standing, not moving: a traffic light,
@@ -42,7 +43,9 @@ MIN_SPEED_GAP_MPS = 0.45
 # ---------------------------------------------------------------------------
 
 
-def km_splits(samples: Sequence[Mapping[str, Any]], split_m: float = 1000.0) -> list[dict[str, Any]]:
+def km_splits(
+    samples: Sequence[Mapping[str, Any]], split_m: float = 1000.0, units=None
+) -> list[dict[str, Any]]:
     """Per-kilometre splits from a sample stream, in **moving** time.
 
     A kilometre's time is the time spent moving through it, as the page's own moving time is.
@@ -75,7 +78,7 @@ def km_splits(samples: Sequence[Mapping[str, Any]], split_m: float = 1000.0) -> 
                 {
                     "km": int(target / 1000),
                     "seconds": round(moving_s, 1),
-                    "pace": perf.pace_str(moving_s / (split_m / 1000.0)) if moving_s > 0 else None,
+                    "pace": perf.pace_str(moving_s / (split_m / 1000.0), units) if moving_s > 0 else None,
                     "avg_hr": round(sum(hr_bucket) / len(hr_bucket), 1) if hr_bucket else None,
                 }
             )
@@ -107,15 +110,18 @@ def _clock(seconds: float) -> str:
     return f"{seconds // 60}:{seconds % 60:02d}"
 
 
-def target_text(step: Mapping[str, Any]) -> str | None:
+def target_text(step: Mapping[str, Any], units=None) -> str | None:
     kind = step.get("target_type")
     if not kind or kind == "OPEN":
         return None
     rng = _range(step)
     if kind == "SPEED" and rng:
-        fast = _clock(1000 / rng[1])
+        unit = units_mod.pace_unit(units)
+        fast = _clock(units_mod.pace_to_unit(1000 / rng[1], units))
         # A zero low bound means "no slower limit".
-        return f"{fast}-{_clock(1000 / rng[0])} /km" if rng[0] > 0 else f"faster than {fast} /km"
+        if rng[0] <= 0:
+            return f"faster than {fast} {unit}"
+        return f"{fast}-{_clock(units_mod.pace_to_unit(1000 / rng[0], units))} {unit}"
     if kind == "CADENCE" and rng:
         return f"{round(rng[0])}-{round(rng[1])} spm"
     if kind == "HEART_RATE":
@@ -126,13 +132,16 @@ def target_text(step: Mapping[str, Any]) -> str | None:
     return None
 
 
-def planned_text(step: Mapping[str, Any]) -> str | None:
+def planned_text(step: Mapping[str, Any], units=None) -> str | None:
     value = step.get("duration_value")
     if value is None:
         return None
     if step.get("duration_type") == "TIME":
         return _clock(value)
     if step.get("duration_type") == "DISTANCE":
+        # A set distance is metres for someone who reads kilometres, a fraction of a mile otherwise.
+        if units_mod.distance_unit(units) == "mi":
+            return f"{units_mod.metres_to_unit(value, units):.2f} mi"
         return f"{round(value)} m"
     return None
 
@@ -173,14 +182,14 @@ def _average(kind: str, lap: Mapping[str, Any]) -> float | None:
     return None
 
 
-def _verdict(kind: str, rng: tuple[float, float], avg: float) -> tuple[str, str]:
+def _verdict(kind: str, rng: tuple[float, float], avg: float, units=None) -> tuple[str, str]:
     if rng[0] <= avg <= rng[1]:
         return "in", "on target"
     side = "low" if avg < rng[0] else "high"
     if kind == "SPEED":
         edge = rng[0] if side == "low" else rng[1]
-        off = abs(1000 / avg - 1000 / edge)
-        return side, f"{_clock(off)} /km {'slow' if side == 'low' else 'fast'}"
+        off = units_mod.pace_to_unit(abs(1000 / avg - 1000 / edge), units)
+        return side, f"{_clock(off)} {units_mod.pace_unit(units)} {'slow' if side == 'low' else 'fast'}"
     off = round(rng[0] - avg if side == "low" else avg - rng[1])
     return side, f"{off} {'spm' if kind == 'CADENCE' else 'bpm'} {side}"
 
@@ -229,6 +238,7 @@ def judge_laps(
     laps: Sequence[Mapping[str, Any]],
     steps: Sequence[Mapping[str, Any]],
     samples: Sequence[Mapping[str, Any]],
+    units=None,
 ) -> list[dict[str, Any]]:
     """Each lap held against the workout step it belonged to."""
     by_step = {s["step_index"]: s for s in steps if not is_repeat(s)}
@@ -240,7 +250,7 @@ def judge_laps(
             "intensity": lap.get("intensity"),
             "seconds": round(lap["duration_s"]) if lap.get("duration_s") is not None else None,
             "metres": round(lap["distance_m"]) if lap.get("distance_m") is not None else None,
-            "pace": perf.pace_str(lap["duration_s"] / (lap["distance_m"] / 1000))
+            "pace": perf.pace_str(lap["duration_s"] / (lap["distance_m"] / 1000), units)
             if lap.get("duration_s") and lap.get("distance_m") else None,
             "avg_hr": None if lap.get("avg_hr") is None else round(lap["avg_hr"]),
         }
@@ -253,11 +263,11 @@ def judge_laps(
             kind = str(step.get("target_type") or "")
             rng = _range(step)
             avg = _average(kind, lap) if rng else None
-            side, text = _verdict(kind, rng, avg) if rng and avg is not None else (None, None)
-            target = target_text(step)
+            side, text = _verdict(kind, rng, avg, units) if rng and avg is not None else (None, None)
+            target = target_text(step, units)
             row.update(
                 {
-                    "planned": planned_text(step),
+                    "planned": planned_text(step, units),
                     "target": target,
                     "target_on": _ON.get(kind) if target else None,
                     "held_planned_length": _held_plan(step, float(lap.get("duration_s") or 0), lap.get("distance_m")),
@@ -348,7 +358,7 @@ def _threshold(speeds: list[float]) -> float | None:
     return (low + high) / 2 if high - low >= MIN_SPEED_GAP_MPS else None
 
 
-def find_efforts(samples: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+def find_efforts(samples: Sequence[Mapping[str, Any]], units=None) -> dict[str, Any]:
     """Describe the faster and slower stretches of a run from its speed stream.
 
     `has_efforts` is False when the run was steady (or the stream too thin to tell). It does
@@ -401,7 +411,7 @@ def find_efforts(samples: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                 "start_s": round(times[i0]),
                 "seconds": round(dur),
                 "metres": None if metres is None else round(metres),
-                "pace": perf.pace_str(dur / (metres / 1000)) if metres and metres > 20 else None,
+                "pace": perf.pace_str(dur / (metres / 1000), units) if metres and metres > 20 else None,
                 "avg_hr": round(statistics.fmean(hrs)) if hrs else None,
             }
         )
@@ -421,7 +431,7 @@ def find_efforts(samples: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     near = sum(1 for v in fast_s if abs(v - typical) <= 0.2 * typical)
     return {
         "has_efforts": True,
-        "threshold_pace": perf.pace_str(1000 / cut),
+        "threshold_pace": perf.pace_str(1000 / cut, units),
         "fast_count": len(fast),
         "slow_count": len(slow),
         "fast_seconds_in_order": fast_s[:60],
@@ -431,7 +441,7 @@ def find_efforts(samples: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "fast_stretches_within_20pct_of_typical": near,
         "typical_slow_seconds": round(statistics.median(slow_s)),
         "fast_length_spread": _spread(fast_s),
-        "typical_fast_pace": perf.pace_str(statistics.median(fast_pace)) if fast_pace else None,
+        "typical_fast_pace": perf.pace_str(statistics.median(fast_pace), units) if fast_pace else None,
         "fast_pace_spread": _spread(fast_pace),
         "stretches": out,
     }

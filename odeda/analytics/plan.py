@@ -1010,7 +1010,7 @@ def edit_session(
     if not row:
         raise LookupError(f"no plan session {session_id}")
     if distance_m is not None and not 0 < distance_m <= 500_000:
-        raise ValueError("distance must be between 0 and 500 km")
+        raise ValueError("distance must be between 0 and 500 km (310 miles)")
     new_day = None if day is None else _check_day(day)
     if new_day == row[0]["day"]:
         new_day = None
@@ -1048,7 +1048,7 @@ def add_session(
         raise ValueError(f"sport must be one of {', '.join(OWN_SPORTS)}")
     day = _check_day(day)
     if distance_m is not None and not 0 < distance_m <= 500_000:
-        raise ValueError("distance must be between 0 and 500 km")
+        raise ValueError("distance must be between 0 and 500 km (310 miles)")
     label = (title or "").strip() or f"{sport.capitalize()} (added by you)"
     with store.tx():
         cur = store.conn.execute(

@@ -55,8 +55,8 @@ FORM_FATIGUED_FACTOR = 1.02
 FORM_FRESH_FACTOR = 0.99
 
 CAVEATS = (
-    "Only running kilometres are priced; gym, rides and anything else are left out.",
-    "Kilometres are priced at your recent average load per km, so hard sessions and "
+    "Only running distance is priced; gym, rides and anything else are left out.",
+    "Distance is priced at your recent average load per unit of distance, so hard sessions and "
     "the race-pace long run cost more than the plan shows.",
     "Course, heat and the day itself are not modelled.",
 )

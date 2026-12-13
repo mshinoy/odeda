@@ -148,6 +148,18 @@ class TestPerMeasureChoices:
         assert out["pace_s_per_km"] == 300.0 and out["temp_c"] == 20.0 and out["wind_kmh"] == 18.0
         assert out["n"] == 3 and "weekly_km_avg" not in out and "weight_kg" not in out
 
+    def test_rates_and_percentages_are_never_converted_as_amounts(self):
+        ch = units.choices_for("imperial")
+        out = units.localize(
+            {"load_per_km": 5.0, "watts_per_kg": 3.2, "km_done_pct": 80.0, "km_delta_pct": -4.0,
+             "slope_kg_per_week": -0.45359237, "km_per_week": 16.09344, "avg_weekly_km": 8.04672},
+            ch,
+        )
+        assert out["load_per_km"] == 5.0 and out["watts_per_kg"] == 3.2
+        assert out["km_done_pct"] == 80.0 and out["km_delta_pct"] == -4.0
+        assert out["slope_lb_per_week"] == -1.0
+        assert out["miles_per_week"] == 10.0 and out["avg_weekly_miles"] == 5.0
+
     def test_wind_in_metres_a_second_and_knots(self):
         assert units.localize({"wind_kmh": 36.0}, units.choices_for("metric", {"wind": "m/s"})) == {"wind_ms": 10.0}
         assert units.localize({"gust_kmh": 18.52}, units.choices_for("metric", {"wind": "kn"})) == {"gust_kn": 10.0}

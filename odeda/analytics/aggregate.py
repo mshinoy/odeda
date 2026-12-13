@@ -98,7 +98,7 @@ _TOTALS_SELECT = """
 """
 
 
-def _decorate(row: dict[str, Any]) -> dict[str, Any]:
+def _decorate(row: dict[str, Any], units=None) -> dict[str, Any]:
     """Add the derived figures every caller wants: km, hours, average pace and speed.
 
     Average pace is computed from **total distance over total time**, not as the mean
@@ -121,7 +121,7 @@ def _decorate(row: dict[str, Any]) -> dict[str, Any]:
         out["avg_speed_mps"] = round(speed, 3)
         out["avg_speed_kmh"] = round(speed * 3.6, 2)
         out["avg_pace_s_per_km"] = round(pace, 1)
-        out["avg_pace"] = perf.pace_str(pace)
+        out["avg_pace"] = perf.pace_str(pace, units)
     else:
         out["avg_speed_mps"] = out["avg_speed_kmh"] = None
         out["avg_pace_s_per_km"] = out["avg_pace"] = None
@@ -140,7 +140,7 @@ def totals(store: Store, **f: Any) -> dict[str, Any]:
     row = store.query(
         f"SELECT {_TOTALS_SELECT} FROM v_activities_included v WHERE {clause}", params
     )[0]
-    out = _decorate(row)
+    out = _decorate(row, basics_mod.current_units(store))
     if out["first_day"] and out["last_day"]:
         d0 = date.fromisoformat(out["first_day"])
         d1 = date.fromisoformat(out["last_day"])
@@ -161,7 +161,8 @@ def by_type(store: Store, **f: Any) -> list[dict[str, Any]]:
         f"WHERE {clause} GROUP BY v.activity_type ORDER BY activities DESC",
         params,
     )
-    return [_decorate(r) for r in rows]
+    units = basics_mod.current_units(store)
+    return [_decorate(r, units) for r in rows]
 
 
 def by_period(store: Store, period: str = "year", **f: Any) -> list[dict[str, Any]]:
@@ -179,7 +180,8 @@ def by_period(store: Store, period: str = "year", **f: Any) -> list[dict[str, An
         f"WHERE {clause} GROUP BY period ORDER BY period",
         params,
     )
-    return [_decorate(r) for r in rows]
+    units = basics_mod.current_units(store)
+    return [_decorate(r, units) for r in rows]
 
 
 #: A year with fewer activities than this is not a base worth measuring a change against.
@@ -254,7 +256,7 @@ def distributions(store: Store, buckets: int = 18, **f: Any) -> dict[str, Any]:
 
     return {
         "pace": _fixed_histogram(paces, PACE_MIN_S, PACE_MAX_S, PACE_BUCKET_S,
-                                 label=lambda lo: perf.pace_str(lo)),
+                                 label=lambda lo: perf.pace_str(lo, basics_mod.current_units(store))),
         "distance_km": _auto_histogram(distances, buckets, digits=1),
         "duration_min": _auto_histogram(durations, buckets, digits=0),
         "avg_hr": _auto_histogram(hrs, buckets, digits=0),

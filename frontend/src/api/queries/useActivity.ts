@@ -4,7 +4,7 @@ import { toActivity, type Activity } from "@/api/adapters";
 import { api, unwrap } from "@/api/client";
 import { queryKeys } from "@/api/queryClient";
 import { useStreams } from "@/api/queries/useStreams";
-import { getUnitSystem } from "@/lib/format";
+import { distanceUnit } from "@/lib/format";
 
 /** The activity's metadata, splits, zones, gear and overrides; no samples. */
 export function useActivityDetail(id: string) {
@@ -17,7 +17,7 @@ export function useActivityDetail(id: string) {
           // `UnitsSync` refetches activities when it changes.
           params: {
             path: { activity_id: id },
-            query: { split: getUnitSystem() === "imperial" ? "mile" : "km" },
+            query: { split: distanceUnit() === "mi" ? "mile" : "km" },
           },
         }),
       ),
