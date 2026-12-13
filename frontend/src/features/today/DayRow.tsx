@@ -1,5 +1,5 @@
 import { KindDot } from "@/features/today/KindDot";
-import { daySummary, type DayView } from "@/features/today/todayView";
+import { daySummary, sessionTone, type DayView } from "@/features/today/todayView";
 import { cn } from "@/lib/utils";
 
 const TONE_TINT = {
@@ -43,26 +43,29 @@ export function DayRow({ day }: { day: DayView }) {
         <span className="text-muted-foreground text-sm">Rest</span>
       ) : (
         <div className="flex min-w-0 flex-col gap-0.5">
-          {day.sessions.map((s, i) => (
-            <div key={`${i}-${s.title}`} className="flex items-baseline justify-between gap-3">
-              <span className="flex min-w-0 items-baseline gap-2 text-sm font-medium">
-                <KindDot kind={s.kind} className="shrink-0 self-center" />
-                <span className="truncate" title={s.title}>
-                  {s.title}
+          {day.sessions.map((s, i) => {
+            const tone = sessionTone(s);
+            return (
+              <div key={`${i}-${s.title}`} className="flex items-baseline justify-between gap-3">
+                <span className="flex min-w-0 items-baseline gap-2 text-sm font-medium">
+                  <KindDot kind={s.kind} className="shrink-0 self-center" />
+                  <span className="truncate" title={s.title}>
+                    {s.title}
+                  </span>
                 </span>
-              </span>
-              {(s.outcome || s.target) && (
-                <span
-                  className={cn(
-                    "shrink-0 text-xs",
-                    day.tone && s.outcome ? TONE_TEXT[day.tone] : "text-muted-foreground",
-                  )}
-                >
-                  {s.outcome || s.target}
-                </span>
-              )}
-            </div>
-          ))}
+                {(s.outcome || s.target) && (
+                  <span
+                    className={cn(
+                      "shrink-0 text-xs",
+                      tone ? TONE_TEXT[tone] : "text-muted-foreground",
+                    )}
+                  >
+                    {s.outcome || s.target}
+                  </span>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
