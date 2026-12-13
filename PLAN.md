@@ -449,6 +449,7 @@ Numbering continues from `docs/history/PLAN-HISTORY.md`, which ends at D16.
 | D42 | **`GA_RAW_DIR` and `raw_archive/` are retired, as their own change (T176), not in T171.** Nothing writes the folder (raw payloads live in `raw_documents`) and it is empty on prod and dev (checked read-only 2026-12-13). | 2026-12-13 |
 | D43 | **The race's place and time zone come from the goal race, not from the code** (T177). Today `RACE_TIMEZONE` (Asia/Qatar), the race latitude and longitude and `import-fit --tz-offset 3.0` are Doha's, for every install. They are to be read from the goal race's calendar event where it states a place, with a Settings field to set the race location when the calendar does not say; no change for the Doha race. | 2026-12-13 |
 | D44 | **`renormalize` (with `derive`) is to rebuild everything derived from the stored raw responses** (T178): streams, laps, zones, run/walk, Garmin scores and body rows, not only the daily series and the activities. Until then the docs say exactly what it rebuilds. | 2026-12-13 |
+| D45 | **`scripts/verify_docker.sh` is deleted.** It destroyed and rebuilt the volume `garmin-analytics-data`, the production volume's name, and nothing but a history document referred to it. Removed in T171. | 2026-12-13 |
 
 ### Parked (not planned; ask the owner before starting)
 
