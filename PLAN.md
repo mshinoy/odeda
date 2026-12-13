@@ -151,7 +151,7 @@ happen comes before anything that makes the app nicer.
 | 28 Bring your own plan, further | AB: `open` | 2 / 2 |
 | 29 Assistant over your data | AC: `open` | 5 / 6 (T148 todo) |
 | 30 Fenix 8 | AD: `open` | 10 / 11 (T159 todo) |
-| 31 Launch, and what followed | AE: `open` | 12 / 14 (T164 step 1 is the owner's; T176 todo) |
+| 31 Launch, and what followed | AE: `open` | 12 / 15 (T164 step 1 is the owner's; T176 and T177 todo) |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
 
@@ -406,6 +406,7 @@ Publishing the demo and the project, then the catch-up path, race-morning weathe
 | T172 | **A half-done day is green, not red.** The week list tinted the whole day red when any session was missed. Rule (`todayView.ts` `dayTone`, `sessionTone`): the tile is red only when every counted session (not optional, not ignored, not still to come) was missed and no optional one was done; otherwise amber if any was short or a run on a rest day, else green. So done + missed is green, done + short amber (a judgement call), short + missed amber. A missed session shows red on its own outcome words (a skipped optional one stays neutral). The Plan tab's week card already colours per session; its history calendar dot still shows the day's worst verdict. | done (2026-12-13), PR open |
 | T171 | **Cleanup and docs reconcile.** A review of the whole tree by area, then: dead code removed (the PR lists each removal), two small bugs fixed (the Garmin sign-in check counted the Google Health token file; the Today strip and Settings read the Garmin status under one cache key in two shapes), the catch-up lines and the road card follow the unit setting, and every plan and doc brought up to date with the code. Findings that need the owner are listed in the PR, not guessed. | done (2026-12-13) | — |
 | T176 | **Retire `GA_RAW_DIR` and `raw_archive/`** (D42). Remove the setting and its wiring: `config.py`, `backup.py`, `api/openapi.py`, the Dockerfile, both compose files, `docker/entrypoint.sh`, `deploy/demo`, the scripts, `.gitignore`/`.dockerignore`, the tests and the docs. Leave any existing `raw_archive` folder untouched on disk; make restore and backup tolerate an old backup that holds a `raw_archive` entry; remove the empty folder only with this change, since `config.py` recreates it on every start. Nothing is lost: the folder is empty on prod and dev. | todo | — |
+| T177 | **The race's place and time zone from the goal race** (D43). Take the place and time zone from the goal race's own calendar event where it states one, with a Settings field to set the race location when the calendar does not say. The race-weather card (T169), the forecast, the plan upload and calendar defaults (`RACE_TIMEZONE`) and the `import-fit` time offset read it. No behaviour change for the Doha race. Until it lands the Doha values stay hard-coded and `docs/honest-limits.md` says so. | todo | T169 |
 | T171 | **Cleanup and docs reconcile.** A review of the whole tree by area, then: dead code removed (the PR lists each removal), default gear applied to new activities by the incremental sync (a behaviour change, not cleanup: the Default gear card stored rules that nothing used; the owner decided to keep it, D37), two small bugs fixed (the Garmin sign-in check counted the Google Health token file; the Today strip and Settings read the Garmin status under one cache key in two shapes), the catch-up lines and the road card follow the unit setting, and every plan and doc brought up to date with the code. Findings that need the owner are listed in the PR, not guessed. | done (2026-12-13) | — |
 
 ### Open decisions
@@ -445,6 +446,7 @@ Numbering continues from `docs/history/PLAN-HISTORY.md`, which ends at D16.
 | D40 | **T159 (Garmin zone settings) is to be built,** as its own task after the open work; not in the T171 cleanup. | 2026-12-13 |
 | D41 | **The imperial gaps get their own task, T175:** per-measure unit settings (distance, pace, speed, wind speed, temperature, elevation, weight), the server-worded paces and the assistant's keys fixed, conversions verified. Another session is starting it; `docs/honest-limits.md` keeps listing the gaps until it lands. | 2026-12-13 |
 | D42 | **`GA_RAW_DIR` and `raw_archive/` are retired, as their own change (T176), not in T171.** Nothing writes the folder (raw payloads live in `raw_documents`) and it is empty on prod and dev (checked read-only 2026-12-13). | 2026-12-13 |
+| D43 | **The race's place and time zone come from the goal race, not from the code** (T177). Today `RACE_TIMEZONE` (Asia/Qatar), the race latitude and longitude and `import-fit --tz-offset 3.0` are Doha's, for every install. They are to be read from the goal race's calendar event where it states a place, with a Settings field to set the race location when the calendar does not say; no change for the Doha race. | 2026-12-13 |
 
 ### Parked (not planned; ask the owner before starting)
 

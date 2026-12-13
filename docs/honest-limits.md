@@ -29,6 +29,10 @@ Read this part before you rely on the app. The short list is in the [README](../
 * **It is not a coach.** It judges a plan you bring and makes labelled suggestions from your own
   data (a catch-up path, a recovery block, readiness). It does not write your plan, and the
   suggestions rest on a few weeks of your history: read them as arithmetic, not advice.
+* **The race's place is Doha's.** The time zone used for calendars and plan uploads (`Asia/Qatar`), the
+  race-morning weather's latitude and longitude and the default time offset of `odeda import-fit`
+  (+3 h) are fixed in the code, so a race anywhere else gets Doha's weather and clock until the
+  place is read from the race itself (T177).
 * **Single-tenant.** There is no multi-user support and none is planned. Run your own
   container.
 * **`APP_PASSWORD` is one shared password, not an identity system.** It stops the
