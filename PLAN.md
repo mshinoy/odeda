@@ -150,7 +150,7 @@ happen comes before anything that makes the app nicer.
 | 28 Bring your own plan, further | AB: `open` | 2 / 2 |
 | 29 Assistant over your data | AC: `open` | 5 / 6 (T148 todo) |
 | 30 Fenix 8 | AD: `open` | 10 / 11 (T159 todo) |
-| 31 Launch, and what followed | AE: `open` | 8 / 10 (T164 step 1 is the owner's) |
+| 31 Launch, and what followed | AE: `open` | 9 / 10 (T164 step 1 is the owner's) |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
 
