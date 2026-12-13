@@ -16,6 +16,7 @@ back as `{"error": ...}` the model can read and correct.
 
 from __future__ import annotations
 
+import logging
 import sqlite3
 from datetime import date, timedelta
 from typing import Any, Mapping
@@ -32,6 +33,8 @@ from .toolkit import (  # noqa: F401  (re-exported: the other tool modules and t
     RUN_TYPES, Tool, _DATE, _SPORT, _avg, _capped, _clock, _day, _in,
     _pace, _round, _schema, _types,
 )
+
+log = logging.getLogger("odeda.assistant")
 
 # ---------------------------------------------------------------------------
 # The tools
@@ -441,3 +444,6 @@ def call(store, name: str, args: Mapping[str, Any] | None = None) -> dict[str, A
         return {"tool": name, "args": args, "error": str(exc)}
     except sqlite3.Error as exc:  # a read-only database refusing a write, or a busy file
         return {"tool": name, "args": args, "error": f"the database said: {exc}"}
+    except Exception as exc:  # a bug in a tool must not end a chat turn or the MCP process
+        log.exception("tool %s failed", name)
+        return {"tool": name, "args": args, "error": f"the tool failed unexpectedly ({type(exc).__name__})"}

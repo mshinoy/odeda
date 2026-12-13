@@ -4940,11 +4940,6 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
-            /**
-             * Db
-             * @description Path of the SQLite database file.
-             */
-            db: string;
             day_range: components["schemas"]["DayRange"];
             /** Synthetic */
             synthetic: boolean;

@@ -529,12 +529,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def auth_status(request: Request) -> dict[str, Any]:
         with store() as st:
             token = request.cookies.get(auth_mod.COOKIE_NAME)
+            authenticated = (not app.state.auth_required) or auth_mod.session_valid(st, token)
+            garmin = auth_mod.garmin_status(settings)
+            if not authenticated:
+                # This route answers before sign-in: no folder names for a stranger.
+                garmin = {"connected": garmin["connected"]}
             return {
                 "auth_required": app.state.auth_required,
-                "authenticated": (not app.state.auth_required)
-                or auth_mod.session_valid(st, token),
+                "authenticated": authenticated,
                 "password_state": app.state.password_state,
-                "garmin": auth_mod.garmin_status(settings),
+                "garmin": garmin,
             }
 
     @app.post("/api/auth/login")
@@ -757,7 +761,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return {
                 "status": "ok",
                 "version": __version__,
-                "db": str(settings.db_path),
                 "day_range": {"from": lo, "to": hi},
                 "synthetic": synthetic.is_synthetic(st),
                 "server_time": datetime.now().isoformat(timespec="seconds"),

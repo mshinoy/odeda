@@ -2,8 +2,9 @@
 
 Odeda is a single-user app that runs on your own machine over your own data.
 
-**Reporting a problem.** Open an issue at https://github.com/mshinoy/odeda/issues that says only
-that you have a security report and how to reach you, with no details, and the maintainer will
+**Reporting a problem.** Open an issue with the **Security report (contact only)** form at
+https://github.com/mshinoy/odeda/issues/new/choose. It asks only how to reach you (public on the
+issue), with no details, and the maintainer will
 contact you to take it from there. Please do not post a working exploit or anyone's data in
 public.
 

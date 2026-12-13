@@ -380,7 +380,7 @@ a quoting error. `check()` now fails on an empty value rather than comparing `""
 ### D43 — review findings left unfixed on purpose
 From the adversarial review of 2026-09-22 (`REVIEW.md`, removed on 2026-09-23 with the
 build it described; git history keeps it). Its fixes are in the code with regression
-tests (`tests/test_review_*.py`). Of the seven things it found and left alone, three
+tests (`tests/test_api_bad_requests.py`, `test_best_efforts_by_sport.py`, `test_repo_hygiene.py` and `test_stats_scope.py` (named `test_review_*` until 2026-12-13)). Of the seven things it found and left alone, three
 are in the README's honest limits (no brute-force lockout, `TZ`, synchronous
 re-cluster). The other four, still true:
 
