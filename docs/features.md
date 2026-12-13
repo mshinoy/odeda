@@ -63,9 +63,9 @@ offset for mileage they already had, and a retirement threshold with a warning s
   gear to years of imported history that has none. A dry run tells you how many
   activities it would touch before you commit. By default it replaces an earlier
   assignment of the same kind; `only_unassigned` makes it additive.
-* Default gear per activity type, meant for **new** activities only — backfilling
-  four years of history with today's shoes would simply be a lie. The rules are saved, but a
-  sync does not apply them yet: assign gear to a new activity by hand or with the bulk reassign.
+* Default gear per activity type, applied to **new** activities only (the ones an incremental
+  sync sees for the first time; never to history, and never again to one you took the gear
+  off) — backfilling four years of history with today's shoes would simply be a lie.
 * Mileage counts activities you have not excluded from stats, so a bad GPS fix does
   not retire your shoes early.
 

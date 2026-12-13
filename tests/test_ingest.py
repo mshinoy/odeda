@@ -413,6 +413,26 @@ class TestSyncActivities:
         assert row["trimp"] > 0
         assert store.scalar("SELECT COUNT(*) FROM activity_hr_zones") == 5
 
+    def test_default_gear_goes_on_a_new_activity_only(self, store):
+        from odeda.edits import gear as G
+
+        fetcher = fake_fetcher({"activities/search": [F.ACTIVITY], "hrTimeInZones": F.HR_ZONES})
+        shoes = G.create(store, kind="shoe", nickname="default")
+        # The fixture's activity type is whatever the normaliser makes of it.
+        a_type = N.normalize_activity(F.ACTIVITY)["activity_type"]
+        G.set_default(store, a_type, shoes["gear_id"])
+        first = connect.sync_activities(store, dt.date(2026, 9, 1), dt.date(2026, 9, 30),
+                                        fetcher=fetcher)
+        assert first["default_gear"] == 1
+        assert [g["nickname"] for g in G.for_activity(store, "987654321")] == ["default"]
+
+        # The owner takes it off; a later sync sees the activity again and must not put it back.
+        G.unassign(store, "987654321", shoes["gear_id"])
+        again = connect.sync_activities(store, dt.date(2026, 9, 1), dt.date(2026, 9, 30),
+                                        fetcher=fetcher)
+        assert again["default_gear"] == 0
+        assert G.for_activity(store, "987654321") == []
+
     def test_trimp_uses_the_zones_when_they_exist(self, store):
         from odeda.analytics import load as L
 
