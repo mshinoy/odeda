@@ -134,7 +134,7 @@ a new one took over, and the assistant says so when an answer spans the change.
 **Units.** Metric or imperial, chosen in Settings. Imperial shows miles, min/mile, mph, feet
 and °F across the pages, with mile splits, and the assistant and weekly digest say miles too.
 A few paces the server words itself stay per kilometre on an imperial install: the best-effort
-and interval panels, the splits and laps tables' pace text, and the pace in the race projection ([honest limits](honest-limits.md#units)).
+and interval panels and the pace in the race projection ([honest limits](honest-limits.md#units)).
 
 Training load (TRIMP → CTL/ATL/TSB with ramp-rate warnings), recovery trends against
 rolling baselines (RHR, HRV, sleep, Body Battery) with anomaly flags, rolling best

@@ -61,8 +61,7 @@ review) follow the unit saved on the install, so on the read-only demo, where th
 kept in the visitor's browser, those lines stay in kilometres.
 
 A few paces written by the server are still per kilometre on an imperial install: the best-effort
-and interval panels on an activity page, the splits and laps tables' pace text, and the
-race projection's pace. The assistant's `race_outlook` (`weekly_km_*`), `plan_upcoming`
+and interval panels on an activity page and the race projection's pace. The assistant's `race_outlook` (`weekly_km_*`), `plan_upcoming`
 (`km_min`, `km_max`) and weather-effect bands keep kilometres and degrees Celsius under their
 old key names, and its input arguments (`min_km`, `distance_m`) are metric on both settings.
 The weight cards and charts stay in kilograms.

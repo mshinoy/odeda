@@ -16,6 +16,7 @@ from typing import Any
 
 from . import __version__
 from .config import Settings, load_settings
+from .ingest import fitbit
 
 REQUIRED_MODULES = ["garminconnect", "fitdecode", "fastapi", "uvicorn"]
 OPTIONAL_MODULES = ["pytest", "httpx"]
@@ -160,7 +161,7 @@ def check_tokens(settings: Settings) -> dict[str, Any]:
             authenticated=False,
         )
     # The Google Health sign-in keeps its own file in the same folder; it is not Garmin's.
-    tokens = sorted(p for p in d.glob("*token*.json") if p.is_file() and p.name != "fitbit_tokens.json")
+    tokens = sorted(p for p in d.glob("*token*.json") if p.is_file() and p.name != fitbit.TOKEN_FILENAME)
     files = [p.name for p in tokens]
     if not files:
         return _check("garmin auth", "warn", f"{d} exists but holds no token files",

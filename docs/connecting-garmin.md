@@ -26,7 +26,7 @@ window. For a multi-year account that is thousands of requests, so it:
 * has a **scores step**: Garmin's own race predictions (a year of daily history in one request), endurance score, running tolerance, fitness age, heat acclimation and thresholds, kept in `garmin_scores` apart from Odeda's own numbers;
 * is safely re-runnable — archived payloads dedupe on content hash.
 
-`backfill --estimate` gives the request count and a time range before you commit (it counts the activity list, the streams and the wellness days; the laps, zones, run/walk and scores steps add requests on top of that). On
+`backfill --estimate` gives the request count and a time range before you commit (it counts the activity streams still to fetch and the wellness days; the activity list, laps, zones, run/walk and scores steps add requests on top of that). On
 the synthetic 3.3-year seed that was about 7 500 requests and 1¼–3 hours; the range
 is derived from the configured per-request delay, and Garmin's real throttling is
 undocumented. `backfill --detail-limit 50` fetches fifty activity streams and stops,

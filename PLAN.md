@@ -66,7 +66,7 @@ when approved. Work one thing at a time: the box has four CPUs and 7.6 GB, share
 ## Where things stand (13 Dec 2026)
 
 `main` is `v0.3.0` plus everything merged since (see the Unreleased list in `CHANGELOG.md`); the
-last tag is `v0.3.0` (19 Nov 2026). The only work on a branch is T171, this cleanup. The repository
+last tag is `v0.3.0` (19 Nov 2026). Nothing is in progress on a branch. The repository
 is public (github.com/mshinoy/odeda) and the demo is live at odeda.run.
 
 **Built and in the app:**
@@ -150,7 +150,7 @@ happen comes before anything that makes the app nicer.
 | 28 Bring your own plan, further | AB: `open` | 2 / 2 |
 | 29 Assistant over your data | AC: `open` | 5 / 6 (T148 todo) |
 | 30 Fenix 8 | AD: `open` | 10 / 11 (T159 todo) |
-| 31 Launch, and what followed | AE: `open` | 8 / 10 (T164 step 1 is the owner's; T171 in progress) |
+| 31 Launch, and what followed | AE: `open` | 8 / 10 (T164 step 1 is the owner's) |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
 
@@ -404,7 +404,7 @@ Publishing the demo and the project, then the catch-up path, race-morning weathe
 | T174 | **The dev preview: one port, one session at a time** (D36). `scripts/dev-preview.sh <worktree \| branch \| session \| main>` points the Vite UI and the dev API at that checkout's `frontend/` and `odeda/` (compose mounts `${DEV_SRC:-.}`; the default still serves the main checkout), recreates both, waits until healthy and prints the `:5173` link, the branch and the data copy time; `status`, `stop` and `--keep-data` (keeps a data task's transformed copy). Each switch takes a fresh copy of prod: a snapshot made inside the prod container (SQLite online backup, prod only read) into `~/.cache/odeda-preview/seed`, which `api-dev` mounts read-only; **no prod volume is mounted in the dev API any more**, it has no tokens and cannot sync. A branch's own lockfile triggers `npm ci` into the shared modules volume. A corner note in the dev UI only (`VITE_PREVIEW_BRANCH`) and a Preview line on the sessions board say what is on the port; `dev-idle-stop.sh` watches the previewed worktree; `scripts/dev-preview-check.sh` checks a running preview. CONTRIBUTING: no session starts its own dev servers. `:8444` should point at `:5173` (one `sudo tailscale serve` command, for the owner). | done (2026-12-13), PR open | T103 |
 | T172 | **A half-done day is green, not red.** The week list tinted the whole day red when any session was missed. Rule (`todayView.ts` `dayTone`, `sessionTone`): the tile is red only when every counted session (not optional, not ignored, not still to come) was missed and no optional one was done; otherwise amber if any was short or a run on a rest day, else green. So done + missed is green, done + short amber (a judgement call), short + missed amber. A missed session shows red on its own outcome words (a skipped optional one stays neutral). The Plan tab's week card already colours per session; its history calendar dot still shows the day's worst verdict. | done (2026-12-13), PR open |
 | T173 | **Scroll the Today weekly-km chart in time.** The chart was a fixed nine weeks (six back, this one, two ahead). Earlier/later arrows (and left/right keys) slide the window four weeks at a time, length unchanged; a "This week" button appears once moved. Earlier stops at the first week with data, later at the goal race's week plus two (or the plan's last week); weeks with no run are zero bars, weeks past the plan show an empty axis. The y-axis fits the weeks in view (per-window scale). The current week is outlined and bold on the axis. `GET /api/race` takes an optional `weeks` (1 to 520, default 26, response unchanged); Today asks for 156. No trend lines or labels. | done (2026-12-13), PR open | T170 |
-| T171 | **Cleanup and docs reconcile.** A review of the whole tree by area, then: dead code removed (the PR lists each removal), two small bugs fixed (the Garmin sign-in check counted the Google Health token file; the Today strip and Settings read the Garmin status under one cache key in two shapes), the catch-up lines and the road card follow the unit setting, and every plan and doc brought up to date with the code. Findings that need the owner are listed in the PR, not guessed. | in progress (cleanup-docs-reconcile, 2026-12-13) | — |
+| T171 | **Cleanup and docs reconcile.** A review of the whole tree by area, then: dead code removed (the PR lists each removal), two small bugs fixed (the Garmin sign-in check counted the Google Health token file; the Today strip and Settings read the Garmin status under one cache key in two shapes), the catch-up lines and the road card follow the unit setting, and every plan and doc brought up to date with the code. Findings that need the owner are listed in the PR, not guessed. | done (2026-12-13) | — |
 
 ### Open decisions
 
