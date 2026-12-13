@@ -159,7 +159,8 @@ def check_tokens(settings: Settings) -> dict[str, Any]:
             "(synthetic data works without it)",
             authenticated=False,
         )
-    tokens = sorted(p for p in d.glob("*token*.json") if p.is_file())
+    # The Google Health sign-in keeps its own file in the same folder; it is not Garmin's.
+    tokens = sorted(p for p in d.glob("*token*.json") if p.is_file() and p.name != "fitbit_tokens.json")
     files = [p.name for p in tokens]
     if not files:
         return _check("garmin auth", "warn", f"{d} exists but holds no token files",

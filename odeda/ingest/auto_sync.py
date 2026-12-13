@@ -48,9 +48,6 @@ log = logging.getLogger("odeda.auto_sync")
 #: the backfill's progress that the Sync panel reads.
 JOB = "auto"
 
-#: D8 in docs/history/PLAN-HISTORY.md: four light runs a day.
-DEFAULT_INTERVAL_HOURS = 6.0
-
 #: How long after boot before the first check. Long enough for the server to be up and
 #: answering before a sync starts competing with it for the CPU.
 STARTUP_DELAY_S = 120.0

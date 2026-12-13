@@ -29,7 +29,7 @@ from ..analytics import reports as reports_mod
 from ..analytics import weather_effect as weather_mod
 
 from .toolkit import (  # noqa: F401  (re-exported: the other tool modules and tests use them)
-    MAX_ROWS, RUN_TYPES, SPORT_TYPES, Tool, _DATE, _SPORT, _avg, _capped, _clock, _day, _in,
+    RUN_TYPES, Tool, _DATE, _SPORT, _avg, _capped, _clock, _day, _in,
     _pace, _round, _schema, _types,
 )
 

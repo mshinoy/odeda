@@ -9,7 +9,6 @@ import type { components } from "@/api/schema";
 export type Summary = components["schemas"]["Summary"];
 export type TrainingLoad = components["schemas"]["TrainingLoad"];
 export type SyncStatus = components["schemas"]["SyncStatus"];
-export type GarminStatus = components["schemas"]["GarminStatus"];
 export type AutoSyncStatus = components["schemas"]["AutoSyncStatus"];
 
 export function useSummary() {
@@ -23,13 +22,6 @@ export function useTrainingLoad() {
   return useQuery({
     queryKey: queryKeys.load,
     queryFn: async () => unwrap(await api.GET("/api/load")),
-  });
-}
-
-export function useGarminStatus() {
-  return useQuery({
-    queryKey: queryKeys.garminStatus,
-    queryFn: async () => unwrap(await api.GET("/api/garmin/status")),
   });
 }
 

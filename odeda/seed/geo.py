@@ -22,30 +22,12 @@ M_PER_DEG_LAT = 111_320.0
 
 
 @dataclass(frozen=True)
-class Hill:
-    """A bump in the elevation profile, at a fixed place along the route.
-
-    `at` is a fraction of route distance, `height_m` the rise, `width` the fraction
-    of the route it is spread over. Gaussian, so it has a real gradient either side.
-    """
-
-    at: float
-    height_m: float
-    width: float = 0.06
-
-
-@dataclass(frozen=True)
 class RouteTemplate:
     key: str
     name: str
     sport: str
     anchor: tuple[float, float]
     nominal_m: float
-    shape: str = "loop"          # loop | out_back
-    lobes: int = 3
-    phase: float = 0.0
-    base_alt_m: float = 8.0
-    hills: tuple[Hill, ...] = ()
     #: Runs shorter/longer than this fraction of `nominal_m` will not pick this route.
     tolerance: float = 0.18
 
@@ -161,34 +143,6 @@ _CACHE: dict[str, Route] = {}
 # ---------------------------------------------------------------------------
 # Construction
 # ---------------------------------------------------------------------------
-
-
-def _raw_shape(t: RouteTemplate, n: int = 480) -> list[tuple[float, float]]:
-    """Unit-scale (x, y) path in metres about the origin, before length calibration."""
-    pts: list[tuple[float, float]] = []
-    if t.shape == "loop":
-        for i in range(n):
-            th = 2 * math.pi * i / n
-            r = 1.0 + 0.28 * math.sin(t.lobes * th + t.phase) + 0.13 * math.cos(
-                (t.lobes + 2) * th + t.phase / 2
-            )
-            pts.append((r * math.cos(th), r * math.sin(th)))
-        pts.append(pts[0])  # close the loop
-    else:
-        # Out-and-back: a wandering line out, then the same line home. The return
-        # leg sitting exactly on top of the outbound one is realistic and is a good
-        # stress test for the segment splitter.
-        half = n // 2
-        out: list[tuple[float, float]] = []
-        for i in range(half + 1):
-            u = i / half
-            x = 2.0 * u
-            y = 0.32 * math.sin(t.lobes * math.pi * u + t.phase) + 0.12 * math.sin(
-                (t.lobes + 3) * math.pi * u
-            )
-            out.append((x, y))
-        pts = out + list(reversed(out[:-1]))
-    return pts
 
 
 def build(template: RouteTemplate | str) -> Route:

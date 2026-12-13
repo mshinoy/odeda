@@ -23,7 +23,7 @@ from collections import defaultdict
 from collections.abc import Sequence
 from typing import Any
 
-from ..analytics.gaps import Sample, is_recording_gap, split_at_gaps
+from ..analytics.gaps import Sample, split_at_gaps
 from ..db.store import Store
 from ..edits import exercises as relabels_mod
 from . import gym as gym_mod
