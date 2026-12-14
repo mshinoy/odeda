@@ -150,7 +150,7 @@ class TestMigration:
         assert {"sport", "since_day", "method", "max_hr", "resting_hr", "lthr_bpm", "zone1_floor",
                 "zone5_floor", "resting_auto"} <= cols
         assert store.scalar("SELECT COUNT(*) FROM garmin_scores") == 1
-        assert store.scalar("SELECT MAX(version) FROM schema_migrations") == 16
+        assert store.scalar("SELECT MAX(version) FROM schema_migrations") == store_mod.SCHEMA_VERSION
         Z.refresh(store, _ask([KNOWN]), date(2026, 12, 14))  # and it works
         assert store.scalar("SELECT COUNT(*) FROM hr_zone_settings") == 1
 
