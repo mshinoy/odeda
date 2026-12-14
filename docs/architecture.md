@@ -64,6 +64,7 @@ gap_paths              a path you drew across a recording gap
 sleep, daily_wellness, hrv_daily, fitness, body_composition, body_battery_events   per-day wellness
 v_daily                one row per day with everything joined, for the trends
 garmin_scores          Garmin's own daily scores, kept apart from Odeda's numbers
+hr_zone_settings       Garmin's heart-rate zone setup, one dated row per change
 best_efforts           rolling best efforts extracted from sample streams
 plan_sources, plans, plan_sessions, plan_links, plan_edits   the plan: where it comes from,
                        its sessions, how they match activities, and your edits to it

@@ -38,6 +38,7 @@ from . import connect as connect_mod
 from . import details as details_mod
 from . import devices as devices_mod
 from . import garmin_scores as scores_mod
+from . import hr_zone_settings as zones_settings_mod
 from . import laps as laps_mod
 from . import running as running_mod
 from . import runwalk as runwalk_mod
@@ -449,7 +450,9 @@ def derive(store, progress: Progress) -> dict[str, Any]:
     rebuilt = running_mod.reparse(store)
     kept = scores_mod.from_archive(store)
     watches = devices_mod.reparse(store)
-    return {"best_efforts": efforts, **clustered, "running": rebuilt, "garmin_scores": kept, "watches": watches}
+    zone_rows = zones_settings_mod.from_archive(store)
+    return {"best_efforts": efforts, **clustered, "running": rebuilt, "garmin_scores": kept, "watches": watches,
+            "hr_zone_settings": zone_rows}
 
 
 # ---------------------------------------------------------------------------
@@ -505,6 +508,7 @@ def run(
             progress.start("scores", 1, "Garmin's own scores")
             out["phases"]["scores"] = scores_mod.refresh(store, fetcher, user or "", end)
             devices_mod.refresh_names(store, fetcher)
+            out["phases"]["hr_zone_settings"] = zones_settings_mod.refresh(store, fetcher, end)
             progress.step(1, "Garmin's scores")
             time.sleep(PHASE_PAUSE_S)
 

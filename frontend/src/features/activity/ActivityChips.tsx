@@ -75,7 +75,7 @@ export function ActivityChips({
 
       {hasZoneTime(activity.hrZones) && (
         <InfoPopover title="Heart-rate zones" trigger={{ kind: "chip", label: "Heart-rate zones" }}>
-          <HrZonesChart zones={activity.hrZones} />
+          <HrZonesChart zones={activity.hrZones} setup={activity.zoneSetup} />
         </InfoPopover>
       )}
 

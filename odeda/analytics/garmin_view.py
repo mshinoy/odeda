@@ -11,6 +11,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any
 
+from ..ingest import hr_zone_settings as zset
 from . import performance as perf
 from . import readiness as ready
 
@@ -110,3 +111,25 @@ def garmin_view(store, today: date | None = None) -> dict[str, Any]:
     first = store.query("SELECT MIN(day) AS d FROM garmin_scores")
     out["first_day"] = first[0]["d"] if first and first[0]["d"] else None
     return out
+
+
+def hr_zones_view(store) -> dict[str, Any]:
+    """Garmin's zone setup now and every setup it has had, oldest first. Each past setup says
+    which way the threshold and the zone floors moved against the one before it."""
+    history = zset.history(store)
+    rows = []
+    for i, h in enumerate(history):
+        prev = history[i - 1] if i else None
+        rows.append({**h, "lthr_change": None if prev is None or h["lthr_bpm"] is None or prev["lthr_bpm"] is None
+                     else h["lthr_bpm"] - prev["lthr_bpm"]})
+    return {"current": rows[-1] if rows else None, "history": rows}
+
+
+def setup_for_activity(store, day: str | None) -> dict[str, Any] | None:
+    """The zone setup that applied to an activity on `day`. `assumed` is true when the day is
+    before the oldest row Odeda holds, so the oldest row is only presumed to have held."""
+    history = zset.history(store)
+    s = zset.setup_for(history, day) if day else None
+    if s is None:
+        return None
+    return {**s, "assumed": bool(day and day < min(h["since_day"] for h in history))}

@@ -90,7 +90,7 @@ is public (github.com/mshinoy/odeda) and the demo is live at odeda.run.
 - **Assistant** (29): read-only functions over the data (31 of them), as an MCP server for Claude and as the
   Ask page. T148, a plan drafted from your history, is not started.
 - **Fenix 8** (30): a complete sync (laps, zones, run/walk), running power and form, Garmin's own scores
-  beside ours, sleep need, and which watch recorded what. T159 (Garmin's zone settings) is not built.
+  beside ours, sleep need, which watch recorded what, and Garmin's heart-rate zone settings with their history (T159).
 - **Units** (T170): kilometres or miles, with a few server-worded paces still per kilometre
   (`docs/honest-limits.md`).
 - **Page redesign** (18): Map and Routes as one page, Health and Trends as cards, Settings as cards,
@@ -99,7 +99,7 @@ is public (github.com/mshinoy/odeda) and the demo is live at odeda.run.
 - **Publishing** (27, 31): README and docs, screenshots, the rename to Odeda, CI, demo mode, the demo at
   odeda.run kept current, Garmin-export upload, `SECURITY.md` and launch-post drafts (none posted).
 
-**Left to build** (none blocks using the app): T148 and T159 (above), and the open questions the T171
+**Left to build** (none blocks using the app): T148 (above), and the open questions the T171
 pull request lists. Nothing is left from the redesign.
 
 **Shelved or set aside:** weight against calories (`FUTURE.md` section 25: needs a daily food intake);
@@ -127,9 +127,9 @@ happen comes before anything that makes the app nicer.
 5. **Phase 21**: platform. *All four done.*
 6. **Phase 27**: ready to publish. *All 29 rows done; the checkpoint is waiting for the owner.*
 7. **Phases 28 to 31**: plans from any source, the assistant, the Fenix 8 and the launch. *All done except
-   T148, T159 and the owner's Cloudflare click (T164 step 1).*
+   T148 and the owner's Cloudflare click (T164 step 1).*
 8. **Next**: nothing is scheduled. Candidates, in no order: a plan drafted from your history (T148),
-   Garmin's zone settings (T159), what the cleanup's open questions decide, and the ideas in `FUTURE.md`.
+   what the cleanup's open questions decide, and the ideas in `FUTURE.md`.
 
 ## Status
 
@@ -154,7 +154,7 @@ happen comes before anything that makes the app nicer.
 | 27 Ready to publish: the README and docs | AA: `ready for review` | 29 / 29 |
 | 28 Bring your own plan, further | AB: `open` | 2 / 2 |
 | 29 Assistant over your data | AC: `open` | 5 / 6 (T148 todo) |
-| 30 Fenix 8 | AD: `open` | 10 / 11 (T159 todo) |
+| 30 Fenix 8 | AD: `open` | 11 / 11 |
 | 31 Launch, and what followed | AE: `open` | 12 / 16 (T164 step 1 is the owner's; T176, T177 and T178 todo) |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
@@ -370,7 +370,7 @@ The functions, the MCP server and the Ask page (`FUTURE.md` section 23, `docs/as
 
 ### Phase 30 — Fenix 8 · Checkpoint AD: `open`
 
-The owner got a Fenix 8 on 2026-12-02 (decided the same day). T159 is the one row left, and T161 draws heart rate in zone colours only once it lands.
+The owner got a Fenix 8 on 2026-12-02 (decided the same day). T159, the last row, is done (2026-12-14), and with it T161's zone-coloured heart rate.
 
 | ID | Task | Status | Depends on |
 |---|---|---|---|
@@ -382,9 +382,9 @@ The owner got a Fenix 8 on 2026-12-02 (decided the same day). T159 is the one ro
 | T155 | **Sleep need and recovery cost.** Store sleep need, the ideal bedtime window and sleep alignment, and body-battery events with their feedback. Today shows Garmin's ask for tonight, the Garmin tab sets it against last night and lists the Body Battery events (the run page already shows what the run cost, from T151); `run_query` can read both tables | done 2026-12-03 | T154 |
 | T156 | **Two watches in one history.** Tag every activity and day with the watch that recorded it (device id and name, from the archive), mark the switch on trend charts, and flag comparisons that cross it (wrist heart rate, VO2max and load can read differently). The assistant states it when an answer spans both (`activity_series` and `similar_activities`). A watch counts as a switch when it has at least 10 activities or is the watch of the latest one, so a week on a borrowed watch in 2023 is not marked. Found on real data: the earlier watch is a Forerunner 245 Music | done 2026-12-03 | T150 |
 | T158 | **Fix: sync status errored in the laps step.** `/api/sync/status` rejected the `laps` cursor phase added in T150; found when starting the first real Sync after the Fenix deploy | done 2026-12-03 | T150 |
-| T159 | **Garmin zone settings, with their history.** Fetch `/biometric-service/heartRateZones/v2` (method, max and resting heart rate, lactate threshold heart rate, zone floors, whether resting auto-updates) on each Sync and keep a dated row whenever it changes, so Odeda shows which zones each run used and how the threshold moves. Try the current sign-in first (same service as the other biometric calls); the official Personal API answers it with a key, so use that only if the current sign-in is refused. Found 2026-12-03: the account is on heart rate reserve, max 188, resting 53 (auto-update off), threshold 163, floors 121/134/148/161/175, unchanged since Nov 2023. The assistant can read it (`garmin_scores`) | todo: not implemented (checked 2026-12-13: no code fetches `heartRateZones`, no table holds zone floors); owner decided to build, 2026-12-13, after the open work (D40) | T150 |
+| T159 | **Garmin zone settings, with their history.** Fetch `/biometric-service/heartRateZones/v2` (method, max and resting heart rate, lactate threshold heart rate, zone floors, whether resting auto-updates) on each Sync and keep a dated row whenever it changes, so Odeda shows which zones each run used and how the threshold moves. Try the current sign-in first (same service as the other biometric calls); the official Personal API answers it with a key, so use that only if the current sign-in is refused. Found 2026-12-03: the account is on heart rate reserve, max 188, resting 53 (auto-update off), threshold 163, floors 121/134/148/161/175, unchanged since Nov 2023. The assistant can read it (`garmin_scores`) | done 2026-12-14: `hr_zone_settings` (schema v16) gets a dated row whenever a sync finds the setup changed (`odeda/ingest/hr_zone_settings.py`); Train > Garmin shows the zones and the threshold's history, the activity's zones chip says which heart rates each zone covered that day, and `garmin_scores` returns `heart_rate_zones`. Only the current sign-in is tried; the Personal API with a key is not built (a refusal is logged and the sync goes on) | T150 |
 | T160 | **Run and walk panel like Garmin Connect's, in colour.** Run time and walk time totals, and a step chart over the session (run lower, walk higher) with a legend, in the run orange and the lightest zone blue from the design tokens, instead of a black and grey strip | done 2026-12-03 | T153 |
-| T161 | **Along the run: red heart rate, one grain, visible tab.** Heart rate drawn red (was blue); heart rate shown raw as recorded (2 s on the Fenix), power and form lightly smoothed (10 s), pace smoothed over three minutes; the chosen tab stands out as a white pill, and the buttons stay put when the tab changes. Zone-coloured heart rate waits for T159 (zone floors) | done 2026-12-03 | T151 |
+| T161 | **Along the run: red heart rate, one grain, visible tab.** Heart rate drawn red (was blue); heart rate shown raw as recorded (2 s on the Fenix), power and form lightly smoothed (10 s), pace smoothed over three minutes; the chosen tab stands out as a white pill, and the buttons stay put when the tab changes. Zone-coloured heart rate waits for T159 (zone floors): drawn since T159 (2026-12-14), in the zone colours with the zone's heart rates beneath the chart | done 2026-12-03 | T151 |
 
 ### Phase 31 — Launch, and what followed · Checkpoint AE: `open`
 

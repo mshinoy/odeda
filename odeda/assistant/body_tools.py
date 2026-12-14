@@ -257,10 +257,13 @@ def garmin_scores(store, args: Mapping[str, Any]) -> dict[str, Any]:
         "readiness": {"garmin": v["readiness"], "odeda": v["odeda_readiness"]},
         "load_balance": v["load_balance"], "latest_readings": v["latest"],
         "sleep_need": v["sleep"], "body_battery": v["battery"],
+        "heart_rate_zones": garmin_view_mod.hr_zones_view(store),
         "note": ("These are Garmin's numbers, not Odeda's. Garmin's race predictions come from its VO2max "
                  "estimate and can be far faster than a runner's actual best efforts (compare 'your_best'); "
                  "Odeda's projection comes from real efforts. Report both and say they disagree when they do. "
-                 "Times are h:mm:ss; load figures are on Garmin's scale; recovery time is in minutes."),
+                 "Times are h:mm:ss; load figures are on Garmin's scale; recovery time is in minutes. "
+                 "heart_rate_zones is Garmin's zone setup (floors, max, resting and threshold heart rate in "
+                 "bpm) with each change dated by the day Odeda first saw it; zone 5 runs up to max_hr."),
     }
 
 
@@ -309,7 +312,8 @@ TOOLS: tuple[Tool, ...] = (
     Tool("garmin_scores",
          "Garmin's own numbers next to Odeda's: its race predictions (5k to marathon, with how they moved "
          "and the athlete's best efforts), its training readiness with the factors, its load balance "
-         "against target ranges, endurance score, running threshold power, heat acclimation, fitness age. "
+         "against target ranges, endurance score, running threshold power, heat acclimation, fitness age, and "
+         "the heart-rate zone setup (zone floors, max, resting and threshold heart rate) with how it changed. "
          "Use when asked what Garmin says, or to compare Garmin's view with Odeda's.",
          _schema({}), garmin_scores),
     Tool("habits",
