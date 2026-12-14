@@ -23,7 +23,6 @@ data/
 *.db-shm
 *.sqlite
 *.sqlite3
-raw_archive/
 
 # The React build, written by `npm run build` in frontend/ (served by FastAPI)
 odeda/ui/

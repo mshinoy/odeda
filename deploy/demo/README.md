@@ -18,7 +18,7 @@ visitor -> Cloudflare (odeda.run) -> this machine, IPv6, port 443 (nginx) -> ode
    CARTO maps instead, build with `VITE_MAPBOX_PROXY=` set to nothing. Google Maps is a possible
    later addition (`FUTURE.md`).
 2. **Volume.** `docker volume create odeda-demo-data`, then seed it once:
-   `docker run --rm -e TZ=Asia/Qatar -e GA_DATA_DIR=/data -e GA_DB=/data/garmin.db -e GA_RAW_DIR=/data/raw_archive -e GA_TOKEN_DIR=/data/tokens -v odeda-demo-data:/data odeda:demo seed`.
+   `docker run --rm -e TZ=Asia/Qatar -e GA_DATA_DIR=/data -e GA_DB=/data/garmin.db -e GA_TOKEN_DIR=/data/tokens -v odeda-demo-data:/data odeda:demo seed`.
    Load a plan with `python3 scripts/demo-plan.py apply`. A demo refuses every change, so load it
    while demo mode is off: run a one-off copy on the same volume without `GA_DEMO`
    (`docker run --rm -p 127.0.0.1:8003:8000 ... odeda:demo serve`), then

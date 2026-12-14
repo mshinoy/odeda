@@ -56,6 +56,6 @@ set -a
 set +a
 
 echo "Serving the copy on http://127.0.0.1:${PORT} (Ctrl+C to stop)"
-export GA_DATA_DIR="$DEV_DIR" GA_DB="$DEV_DIR/garmin.db" GA_RAW_DIR="$DEV_DIR/raw" GA_TOKEN_DIR="$DEV_DIR/tokens"
+export GA_DATA_DIR="$DEV_DIR" GA_DB="$DEV_DIR/garmin.db" GA_TOKEN_DIR="$DEV_DIR/tokens"
 export APP_PASSWORD=""
 exec "$ROOT/.venv/bin/odeda" serve --port "$PORT"

@@ -29,7 +29,6 @@ def settings(tmp_path, monkeypatch):
 
     monkeypatch.setenv("GA_DATA_DIR", str(tmp_path / "data"))
     monkeypatch.setenv("GA_DB", str(tmp_path / "data" / "test.db"))
-    monkeypatch.setenv("GA_RAW_DIR", str(tmp_path / "data" / "raw"))
     monkeypatch.setenv("GA_TOKEN_DIR", str(tmp_path / "tokens"))
     monkeypatch.setenv("GA_HR_REST", "50")
     monkeypatch.setenv("GA_HR_MAX", "190")

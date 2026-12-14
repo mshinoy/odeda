@@ -2,7 +2,8 @@
 
 The database holds the raw archive too (`raw_documents`), so a copy of it is a copy of
 every Garmin response ever fetched and of every edit. Beside it go the files that live
-only on disk: course GPX files and anything in the raw archive directory.
+only on disk: the course GPX files. (Backups made before the raw archive folder was
+retired also hold a `raw_archive/` entry; unzipping one is harmless and nothing reads it.)
 
 What it leaves out on purpose is the sign-in tokens. A backup is a file people email
 to themselves and drop in cloud folders; it must not also be the key to a Garmin
@@ -51,7 +52,6 @@ def _extra_files(settings: Settings) -> list[tuple[Path, str]]:
     found: list[tuple[Path, str]] = []
     for folder, prefix in (
         (settings.data_dir / "courses", "courses"),
-        (settings.raw_archive_dir, "raw_archive"),
     ):
         if folder.is_dir():
             for path in sorted(folder.rglob("*")):
