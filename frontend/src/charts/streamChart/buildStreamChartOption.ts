@@ -14,8 +14,9 @@ import {
 import type { ChartOption } from "@/charts/echarts";
 import { streamXAxis, type StreamXAxis } from "@/charts/streamChart/streamXAxis";
 import type { ColorTokens } from "@/design/tokens";
-import { kindColor, metricColor } from "@/design/scales";
+import { hrZoneColor, kindColor, metricColor } from "@/design/scales";
 import type { ActivityKind } from "@/lib/activityKind";
+import { zoneOf, type ZoneSetup } from "@/lib/hrZones";
 import { MISSING } from "@/lib/format";
 import { paceScale, type MetricDefinition, type MetricKey } from "@/lib/metrics";
 import { fontFamily, fontSize } from "@/design/typography";
@@ -27,6 +28,11 @@ export interface StreamChartInput {
   tokens: ColorTokens;
   /** Stacked charts label the x-axis once, under the last chart. Default true. */
   showXAxisLabels?: boolean;
+  /**
+   * Garmin's zone floors for this activity. With them the heart-rate line is drawn in the zone
+   * colours (a stretch below zone 1 in the muted ink); without them it stays one red line.
+   */
+  zoneFloors?: ZoneSetup["floors"];
 }
 
 /** Layout shared by every stream chart, so stacked charts' plot areas line up exactly. */
@@ -135,9 +141,37 @@ export function formatTooltipLine(
   xAxis: StreamXAxis,
   x: number,
   y: number | null,
+  zoneFloors?: ZoneSetup["floors"],
 ): string {
   const valueText = y === null ? MISSING : formatPlotValue(metric, y, kind);
-  return `${valueText} · ${xAxis.format(x)}`;
+  const zone = y !== null && zoneFloors && metric.key === "hr" ? zoneOf(zoneFloors, y) : 0;
+  return `${valueText}${zone > 0 ? ` (Z${zone})` : ""} · ${xAxis.format(x)}`;
+}
+
+/**
+ * The visualMap that colours the heart-rate line by zone: one piece per zone from its floor up
+ * to the next, and anything under zone 1's floor in the muted ink.
+ */
+export function zoneVisualMap(floors: ZoneSetup["floors"], tokens: ColorTokens) {
+  const pieces = [
+    { lt: floors[0], color: tokens.inkMuted },
+    ...floors.map((floor, i) => {
+      const next = floors[i + 1];
+      return {
+        gte: floor,
+        ...(next === undefined ? {} : { lt: next }),
+        color: hrZoneColor(tokens, i + 1),
+      };
+    }),
+  ];
+  return {
+    type: "piecewise" as const,
+    show: false,
+    dimension: 1,
+    seriesIndex: 0,
+    pieces,
+    outOfRange: { color: tokens.inkMuted },
+  };
 }
 
 /** Y bounds and tick step on round values, or null when the metric has no values to plot. */
@@ -183,6 +217,7 @@ export function buildStreamChartOption({
   kind,
   tokens,
   showXAxisLabels = true,
+  zoneFloors,
 }: StreamChartInput): ChartOption {
   const xAxis = streamXAxis(streams);
   const yValues = streamYValues(metric, streams, kind);
@@ -190,6 +225,8 @@ export function buildStreamChartOption({
   const inverted = streamYInverted(metric, kind);
   const color = streamLineColor(metric.key, kind, tokens);
   const data = xAxis.values.map((x, i) => [x, yValues[i] ?? null]);
+  const zoneMap =
+    metric.key === "hr" && zoneFloors !== undefined ? zoneVisualMap(zoneFloors, tokens) : null;
   const areaStyle =
     metric.key === "elevation"
       ? { color, opacity: AREA_OPACITY, origin: "start" as const }
@@ -254,9 +291,10 @@ export function buildStreamChartOption({
       formatter: (params) => {
         const point = firstPoint(params);
         if (point === null) return "";
-        return formatTooltipLine(metric, kind, xAxis, point.x, point.y);
+        return formatTooltipLine(metric, kind, xAxis, point.x, point.y, zoneFloors);
       },
     },
+    ...(zoneMap ? { visualMap: zoneMap } : {}),
     series: [
       {
         type: "line",

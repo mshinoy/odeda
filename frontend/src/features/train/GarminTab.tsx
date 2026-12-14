@@ -11,7 +11,10 @@ import {
   recovery,
   sleepNeed,
 } from "@/features/train/garminView";
-import { formatDate, formatDuration } from "@/lib/format";
+import { formatDate, formatDuration, formatHeartRate } from "@/lib/format";
+import { formatBand, setupChanges, setupSummary, toZoneSetup, zoneBands } from "@/lib/hrZones";
+import { hrZoneColor } from "@/design/scales";
+import { useTokens } from "@/design/theme";
 import { cn } from "@/lib/utils";
 
 const card = "bg-card shadow-card flex flex-col gap-3 rounded-2xl border p-5";
@@ -24,6 +27,7 @@ const card = "bg-card shadow-card flex flex-col gap-3 rounded-2xl border p-5";
  */
 export function GarminTab() {
   const q = useGarminScores();
+  const tokens = useTokens();
   if (q.isPending) return <Skeleton className="h-96 w-full rounded-2xl" />;
   if (q.error) return <EmptyState message={q.error.message} />;
   const v = q.data;
@@ -44,6 +48,8 @@ export function GarminTab() {
   const proj = v.odeda_projection;
   const sleep = sleepNeed(v.sleep);
   const battery = batteryLines(v.battery);
+  const zones = toZoneSetup(v.hr_zones?.current);
+  const changes = setupChanges(v.hr_zones?.history ?? []);
 
   return (
     <div className="flex flex-col gap-6">
@@ -80,8 +86,8 @@ export function GarminTab() {
           {proj && (
             <>
               {" "}
-              Odeda projects {formatDuration(proj.seconds)} for your race from your {proj.from_label}{" "}
-              best on {formatDate(proj.from_day)}, which is from real efforts.
+              Odeda projects {formatDuration(proj.seconds)} for your race from your{" "}
+              {proj.from_label} best on {formatDate(proj.from_day)}, which is from real efforts.
             </>
           )}
         </p>
@@ -105,7 +111,9 @@ export function GarminTab() {
                   : Math.round(v.odeda_readiness.score)}
               </div>
               {v.odeda_readiness?.band && (
-                <div className="text-muted-foreground text-xs">{humanize(v.odeda_readiness.band)}</div>
+                <div className="text-muted-foreground text-xs">
+                  {humanize(v.odeda_readiness.band)}
+                </div>
               )}
             </div>
           </div>
@@ -141,7 +149,10 @@ export function GarminTab() {
                 <div className="bg-muted relative h-3 rounded-full">
                   <span
                     className="bg-primary/25 absolute inset-y-0 rounded-full"
-                    style={{ left: `${b.targetFromPct}%`, width: `${b.targetToPct - b.targetFromPct}%` }}
+                    style={{
+                      left: `${b.targetFromPct}%`,
+                      width: `${b.targetToPct - b.targetFromPct}%`,
+                    }}
                     aria-hidden
                   />
                   <span
@@ -169,7 +180,9 @@ export function GarminTab() {
               <div className="text-lg font-semibold">{sleep.need} tonight</div>
               {sleep.lastNight && <p className="text-sm">{sleep.lastNight}.</p>}
               {sleep.bedtime && (
-                <p className="text-muted-foreground text-sm">Bedtime Garmin suggests: {sleep.bedtime}.</p>
+                <p className="text-muted-foreground text-sm">
+                  Bedtime Garmin suggests: {sleep.bedtime}.
+                </p>
               )}
               {sleep.why && <p className="text-muted-foreground text-sm">Moved by: {sleep.why}.</p>}
               {sleep.learning && (
@@ -184,11 +197,16 @@ export function GarminTab() {
               <h2 className="text-lg font-semibold">What moved Body Battery</h2>
               <ul className="flex flex-col gap-1.5 text-sm">
                 {battery.map((b) => (
-                  <li key={`${b.day}-${b.title}`} className="flex items-baseline justify-between gap-3">
+                  <li
+                    key={`${b.day}-${b.title}`}
+                    className="flex items-baseline justify-between gap-3"
+                  >
                     <span>
                       {b.title}
                       <span className="text-muted-foreground text-xs"> · {formatDate(b.day)}</span>
-                      {b.feedback && <span className="text-muted-foreground text-xs"> · {b.feedback}</span>}
+                      {b.feedback && (
+                        <span className="text-muted-foreground text-xs"> · {b.feedback}</span>
+                      )}
                     </span>
                     <span className="font-medium tabular-nums">{b.impact}</span>
                   </li>
@@ -197,6 +215,61 @@ export function GarminTab() {
             </section>
           )}
         </div>
+      )}
+
+      {zones && (
+        <section className={card}>
+          <h2 className="text-lg font-semibold">Heart-rate zones</h2>
+          <p className="text-muted-foreground text-sm">{setupSummary(zones)}</p>
+          <ul className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm sm:grid-cols-5">
+            {zoneBands(zones).map((band) => (
+              <li key={band.zone} className="flex items-center gap-2">
+                <span
+                  aria-hidden
+                  className="inline-block h-2.5 w-2.5 rounded-full"
+                  style={{ backgroundColor: hrZoneColor(tokens, band.zone) }}
+                />
+                <span>Zone {band.zone}</span>
+                <span className="text-muted-foreground tabular-nums">{formatBand(band)}</span>
+              </li>
+            ))}
+          </ul>
+          {changes.length > 1 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-muted-foreground text-left text-xs">
+                  <tr>
+                    <th className="py-1 pr-4 font-normal">Seen from</th>
+                    <th className="py-1 pr-4 font-normal">Threshold</th>
+                    <th className="py-1 pr-4 font-normal">Zone floors (bpm)</th>
+                    <th className="py-1 font-normal">Moved</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {changes.map((c) => (
+                    <tr key={c.sinceDay} className="border-t">
+                      <td className="py-2 pr-4">{formatDate(c.sinceDay)}</td>
+                      <td className="py-2 pr-4 tabular-nums">{formatHeartRate(c.thresholdHr)}</td>
+                      <td className="py-2 pr-4 tabular-nums">{c.floors}</td>
+                      <td className="text-muted-foreground py-2 text-xs">
+                        {c.moved ?? "first seen"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-muted-foreground text-xs">
+              Unchanged since Odeda first saw it on {formatDate(zones.sinceDay)}. Garmin does not
+              date its settings, so a change shows from the sync that noticed it.
+            </p>
+          )}
+          <p className="text-muted-foreground text-xs">
+            Each run is counted against the setup in force that day, so Zone 3 means the same heart
+            rates it did then.
+          </p>
+        </section>
       )}
 
       {reads.length > 0 && (

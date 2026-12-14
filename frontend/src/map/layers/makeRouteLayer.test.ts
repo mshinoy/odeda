@@ -87,6 +87,7 @@ function activity(overrides: Partial<Activity> = {}): Activity {
     },
     hasGps: true,
     hrZones: [],
+    zoneSetup: null,
     splits: [],
     laps: [],
     plan: [],

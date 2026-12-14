@@ -24,6 +24,7 @@ window. For a multi-year account that is thousands of requests, so it:
   the assistant judge an interval session, and the finish message says how many activities
   still lack them if some request failed;
 * has a **scores step**: Garmin's own race predictions (a year of daily history in one request), endurance score, running tolerance, fitness age, heat acclimation and thresholds, kept in `garmin_scores` apart from Odeda's own numbers;
+* asks for Garmin's **heart-rate zone setup** (`/biometric-service/heartRateZones/v2`) and keeps a dated row in `hr_zone_settings` whenever it changes;
 * is safely re-runnable — archived payloads dedupe on content hash.
 
 `backfill --estimate` gives the request count and a time range before you commit (it counts the activity streams still to fetch and the wellness days; the activity list, laps, zones, run/walk and scores steps add requests on top of that). On

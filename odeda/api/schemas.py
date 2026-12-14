@@ -325,9 +325,46 @@ class RunningSummary(_Model):
     when the run has too little running to say."""
 
 
+class HrZoneSetup(_Model):
+    """Garmin's heart-rate zone setup: how the five zones are cut. Heart rates in bpm."""
+
+    sport: str
+    since_day: str
+    """The day Odeda first saw this setup (Garmin does not date it)."""
+    method: str | None
+    """HR_RESERVE, PERCENT_MAX_HR or LACTATE_THRESHOLD."""
+    max_hr: float | None
+    resting_hr: float | None
+    lthr_bpm: float | None
+    """Heart rate at the lactate threshold."""
+    zone1_floor: float | None
+    zone2_floor: float | None
+    zone3_floor: float | None
+    zone4_floor: float | None
+    zone5_floor: float | None
+    """Each zone's lowest bpm; zone 5 runs up to `max_hr`."""
+    resting_auto: int | None
+    """1 when Garmin updates the resting heart rate itself, 0 when it is fixed."""
+    lthr_change: float | None = None
+    """On a history row: bpm moved against the setup before it; null for the first."""
+
+
+class ActivityZoneSetup(HrZoneSetup):
+    assumed: bool = False
+    """True when the activity is older than the oldest setup held, so that setup is only presumed."""
+
+
+class HrZoneHistory(_Model):
+    current: HrZoneSetup | None
+    history: list[HrZoneSetup]
+    """Every setup seen, oldest first."""
+
+
 class ActivityDetail(_Model):
     activity: ActivityRow
     hr_zones: list[HrZone]
+    hr_zone_setup: ActivityZoneSetup | None = None
+    """The zone setup in force the day of the activity; null when none was ever fetched."""
     best_efforts: list[BestEffort]
     decoupling_pct: float | None
     """Percent speed:HR drift, second half vs first (positive = decoupled); null
@@ -3763,3 +3800,5 @@ class GarminScoresView(_Model):
     odeda_readiness: OdedaReadiness | None
     sleep: GarminSleep | None = None
     battery: GarminBattery | None = None
+    hr_zones: HrZoneHistory | None = None
+    """Garmin's heart-rate zone setup, now and over time."""

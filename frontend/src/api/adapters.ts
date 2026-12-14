@@ -1,6 +1,7 @@
 // The one place API payloads become the app's own shapes. Maps and charts consume
 // `Activity`, `ActivitySummary`, `ActivityStreams`, `ActivityTrack` and `GymSession`
 // only, so a change in the backend's shape is absorbed here and nowhere else.
+import { toZoneSetup, type ZoneSetup } from "@/lib/hrZones";
 import type { LineString } from "geojson";
 import type { components } from "@/api/schema";
 import { activityKind, type ActivityKind } from "@/lib/activityKind";
@@ -412,6 +413,8 @@ export interface Activity {
   summary: ActivitySummary;
   hasGps: boolean;
   hrZones: HrZoneTime[];
+  /** Garmin's zone setup in force the day of the activity; null when none was ever fetched. */
+  zoneSetup: ZoneSetup | null;
   splits: Split[];
   /** The watch's laps, in order; empty when none were fetched. */
   laps: Lap[];
@@ -979,6 +982,7 @@ export function toActivity(
     summary: toActivitySummary(detail.activity),
     hasGps: detail.has_gps,
     hrZones: detail.hr_zones.map((z) => ({ zone: z.zone, seconds: z.seconds })),
+    zoneSetup: toZoneSetup(detail.hr_zone_setup),
     splits: detail.km_splits.map((s) => ({
       km: s.km,
       distanceM: detail.split_m,

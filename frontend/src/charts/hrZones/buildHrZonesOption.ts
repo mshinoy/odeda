@@ -7,10 +7,13 @@ import { hrZoneColor } from "@/design/scales";
 import type { ColorTokens } from "@/design/tokens";
 import { fontFamily } from "@/design/typography";
 import { formatDuration, formatInteger, formatPercent } from "@/lib/format";
+import { formatBand, zoneBands, type ZoneSetup } from "@/lib/hrZones";
 
 export interface HrZonesInput {
   zones: readonly HrZoneTime[];
   tokens: ColorTokens;
+  /** Garmin's zone setup, so a tooltip can say which heart rates a zone covers. */
+  setup?: ZoneSetup | null;
 }
 
 export interface ZoneShare {
@@ -49,8 +52,10 @@ export function zoneLabel({ zone, seconds, share }: ZoneShare): string {
 }
 
 /** "Z2 · 48:05 · 61%". */
-export function zoneTooltip({ zone, seconds, share }: ZoneShare): string {
-  return `${zoneName(zone)} · ${formatDuration(seconds)} · ${formatPercent(share * 100)}`;
+export function zoneTooltip({ zone, seconds, share }: ZoneShare, setup?: ZoneSetup | null): string {
+  const band = setup ? zoneBands(setup).find((b) => b.zone === zone) : undefined;
+  const range = band ? ` (${formatBand(band)})` : "";
+  return `${zoneName(zone)}${range} · ${formatDuration(seconds)} · ${formatPercent(share * 100)}`;
 }
 
 /** Rounded outer ends only, so the segments read as one bar. */
@@ -60,7 +65,7 @@ function segmentRadius(index: number, count: number): number[] {
   return [left, right, right, left];
 }
 
-export function buildHrZonesOption({ zones, tokens }: HrZonesInput): ChartOption {
+export function buildHrZonesOption({ zones, tokens, setup }: HrZonesInput): ChartOption {
   const shares = zoneShares(zones);
   const total = shares.reduce((sum, z) => sum + z.seconds, 0);
 
@@ -76,7 +81,7 @@ export function buildHrZonesOption({ zones, tokens }: HrZonesInput): ChartOption
       formatter: (params) => {
         const first = Array.isArray(params) ? params[0] : params;
         const share = first ? shares[first.seriesIndex ?? -1] : undefined;
-        return share ? zoneTooltip(share) : "";
+        return share ? zoneTooltip(share, setup) : "";
       },
     },
     series: shares.map((share, i) => {

@@ -711,3 +711,23 @@ CREATE TABLE IF NOT EXISTS devices (
     name      TEXT,
     model     TEXT
 );
+
+
+-- Garmin's heart-rate zone setup, one row each time it changed (per sport; "DEFAULT" is the
+-- account-wide one). `since_day` is the day Odeda first SAW the setup, not the day Garmin
+-- changed it: Garmin does not date it. A zone's floor is its lowest bpm; zone 5 runs to max.
+CREATE TABLE IF NOT EXISTS hr_zone_settings (
+    sport        TEXT NOT NULL,
+    since_day    TEXT NOT NULL,
+    method       TEXT,
+    max_hr       REAL,
+    resting_hr   REAL,
+    lthr_bpm     REAL,
+    zone1_floor  REAL,
+    zone2_floor  REAL,
+    zone3_floor  REAL,
+    zone4_floor  REAL,
+    zone5_floor  REAL,
+    resting_auto INTEGER,
+    PRIMARY KEY (sport, since_day)
+);

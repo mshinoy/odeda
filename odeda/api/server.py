@@ -876,7 +876,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def api_garmin_scores() -> dict[str, Any]:
         """Garmin's own scores next to Odeda's: readiness, race predictions, load balance."""
         with store() as st:
-            return garmin_view_mod.garmin_view(st)
+            return {**garmin_view_mod.garmin_view(st), "hr_zones": garmin_view_mod.hr_zones_view(st)}
 
     @app.get("/api/performance", response_model=Performance)
     def api_performance() -> dict[str, Any]:
@@ -1367,6 +1367,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return {
                 "activity": act,
                 "hr_zones": zones,
+                "hr_zone_setup": garmin_view_mod.setup_for_activity(
+                    st, str(act.get("day") or act.get("start_time_local") or "")[:10] or None),
                 "best_efforts": [
                     {**b, "label": perf.DISTANCE_LABELS.get(b["distance_m"])}
                     for b in bests

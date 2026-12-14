@@ -7,6 +7,7 @@ import {
   formatYTick,
   streamLineColor,
   streamYScale,
+  zoneVisualMap,
 } from "@/charts/streamChart/buildStreamChartOption";
 import { streamXAxis } from "@/charts/streamChart/streamXAxis";
 import { colorTokens, type ColorTokens } from "@/design/tokens";
@@ -322,5 +323,42 @@ describe("streamXAxis", () => {
   it("formats ticks through format.ts", () => {
     const axis = streamXAxis(makeStreams(200));
     expect(axis.format(2)).toBe("2.0 km");
+  });
+});
+
+describe("heart rate in zone colours", () => {
+  const floors: [number, number, number, number, number] = [121, 134, 148, 161, 175];
+  const hr = metrics.hr;
+
+  it("adds a visualMap with a piece per zone, and one for below zone 1", () => {
+    const map = zoneVisualMap(floors, tokens);
+    expect(map.dimension).toBe(1);
+    expect(map.pieces).toEqual([
+      { lt: 121, color: "token-ink-muted" },
+      { gte: 121, lt: 134, color: "token-z1" },
+      { gte: 134, lt: 148, color: "token-z2" },
+      { gte: 148, lt: 161, color: "token-z3" },
+      { gte: 161, lt: 175, color: "token-z4" },
+      { gte: 175, color: "token-z5" },
+    ]);
+  });
+
+  it("is on only for heart rate, and only with floors", () => {
+    const streams = makeStreams(20);
+    const base = { streams, kind: "run" as ActivityKind, tokens };
+    expect(
+      buildStreamChartOption({ ...base, metric: hr, zoneFloors: floors }).visualMap,
+    ).toBeDefined();
+    expect(buildStreamChartOption({ ...base, metric: hr }).visualMap).toBeUndefined();
+    expect(
+      buildStreamChartOption({ ...base, metric: metrics.pace, zoneFloors: floors }).visualMap,
+    ).toBeUndefined();
+  });
+
+  it("names the zone in the tooltip", () => {
+    const xAxis = streamXAxis(makeStreams(20));
+    expect(formatTooltipLine(hr, "run", xAxis, 60, 152, floors)).toContain("(Z3)");
+    expect(formatTooltipLine(hr, "run", xAxis, 60, 100, floors)).not.toContain("(Z");
+    expect(formatTooltipLine(hr, "run", xAxis, 60, 152)).not.toContain("(Z");
   });
 });

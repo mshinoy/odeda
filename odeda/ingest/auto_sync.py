@@ -39,6 +39,7 @@ from . import details as details_mod
 from . import laps as laps_mod
 from . import devices as devices_mod
 from . import garmin_scores as scores_mod
+from . import hr_zone_settings as zones_settings_mod
 from . import runwalk as runwalk_mod
 from . import zones as zones_mod
 
@@ -154,6 +155,7 @@ def sync_garmin(
         devices_mod.refresh_names(store, fetcher)
     except Exception as exc:  # noqa: BLE001 - never lose the sync to a score
         log.warning("auto-sync: garmin scores failed: %s", exc)
+    zones_settings_mod.refresh(store, fetcher)  # never raises
 
     if new or streams:
         from ..analytics import performance as perf_mod

@@ -2020,6 +2020,8 @@ export interface components {
             activity: components["schemas"]["ActivityRow"];
             /** Hr Zones */
             hr_zones: components["schemas"]["HrZone"][];
+            /** @description The zone setup in force the day of the activity; null when none was ever fetched. */
+            hr_zone_setup?: components["schemas"]["ActivityZoneSetup"] | null;
             /** Best Efforts */
             best_efforts: components["schemas"]["BestEffort"][];
             /**
@@ -2638,6 +2640,59 @@ export interface components {
             precip_mm: number | null;
             /** Cloud Pct */
             cloud_pct: number | null;
+        };
+        /** ActivityZoneSetup */
+        ActivityZoneSetup: {
+            /** Sport */
+            sport: string;
+            /**
+             * Since Day
+             * @description The day Odeda first saw this setup (Garmin does not date it).
+             */
+            since_day: string;
+            /**
+             * Method
+             * @description HR_RESERVE, PERCENT_MAX_HR or LACTATE_THRESHOLD.
+             */
+            method: string | null;
+            /** Max Hr */
+            max_hr: number | null;
+            /** Resting Hr */
+            resting_hr: number | null;
+            /**
+             * Lthr Bpm
+             * @description Heart rate at the lactate threshold.
+             */
+            lthr_bpm: number | null;
+            /** Zone1 Floor */
+            zone1_floor: number | null;
+            /** Zone2 Floor */
+            zone2_floor: number | null;
+            /** Zone3 Floor */
+            zone3_floor: number | null;
+            /** Zone4 Floor */
+            zone4_floor: number | null;
+            /**
+             * Zone5 Floor
+             * @description Each zone's lowest bpm; zone 5 runs up to `max_hr`.
+             */
+            zone5_floor: number | null;
+            /**
+             * Resting Auto
+             * @description 1 when Garmin updates the resting heart rate itself, 0 when it is fixed.
+             */
+            resting_auto: number | null;
+            /**
+             * Lthr Change
+             * @description On a history row: bpm moved against the setup before it; null for the first.
+             */
+            lthr_change?: number | null;
+            /**
+             * Assumed
+             * @description True when the activity is older than the oldest setup held, so that setup is only presumed.
+             * @default false
+             */
+            assumed: boolean;
         };
         /**
          * Aggregate
@@ -4513,6 +4568,8 @@ export interface components {
             odeda_readiness: components["schemas"]["OdedaReadiness"] | null;
             sleep?: components["schemas"]["GarminSleep"] | null;
             battery?: components["schemas"]["GarminBattery"] | null;
+            /** @description Garmin's heart-rate zone setup, now and over time. */
+            hr_zones?: components["schemas"]["HrZoneHistory"] | null;
         };
         /**
          * GarminSigninUrl
@@ -5036,6 +5093,65 @@ export interface components {
             zone: number;
             /** Seconds */
             seconds: number;
+        };
+        /** HrZoneHistory */
+        HrZoneHistory: {
+            current: components["schemas"]["HrZoneSetup"] | null;
+            /**
+             * History
+             * @description Every setup seen, oldest first.
+             */
+            history: components["schemas"]["HrZoneSetup"][];
+        };
+        /**
+         * HrZoneSetup
+         * @description Garmin's heart-rate zone setup: how the five zones are cut. Heart rates in bpm.
+         */
+        HrZoneSetup: {
+            /** Sport */
+            sport: string;
+            /**
+             * Since Day
+             * @description The day Odeda first saw this setup (Garmin does not date it).
+             */
+            since_day: string;
+            /**
+             * Method
+             * @description HR_RESERVE, PERCENT_MAX_HR or LACTATE_THRESHOLD.
+             */
+            method: string | null;
+            /** Max Hr */
+            max_hr: number | null;
+            /** Resting Hr */
+            resting_hr: number | null;
+            /**
+             * Lthr Bpm
+             * @description Heart rate at the lactate threshold.
+             */
+            lthr_bpm: number | null;
+            /** Zone1 Floor */
+            zone1_floor: number | null;
+            /** Zone2 Floor */
+            zone2_floor: number | null;
+            /** Zone3 Floor */
+            zone3_floor: number | null;
+            /** Zone4 Floor */
+            zone4_floor: number | null;
+            /**
+             * Zone5 Floor
+             * @description Each zone's lowest bpm; zone 5 runs up to `max_hr`.
+             */
+            zone5_floor: number | null;
+            /**
+             * Resting Auto
+             * @description 1 when Garmin updates the resting heart rate itself, 0 when it is fixed.
+             */
+            resting_auto: number | null;
+            /**
+             * Lthr Change
+             * @description On a history row: bpm moved against the setup before it; null for the first.
+             */
+            lthr_change?: number | null;
         };
         /** HrZoneShare */
         HrZoneShare: {

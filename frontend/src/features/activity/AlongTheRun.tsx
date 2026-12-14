@@ -5,6 +5,8 @@ import { StreamChart } from "@/charts/streamChart/StreamChart";
 import { streamXAxis } from "@/charts/streamChart/streamXAxis";
 import { useTokens } from "@/design/theme";
 import { MetricToggle } from "@/features/activity/MetricToggle";
+import { formatBand, zoneBands } from "@/lib/hrZones";
+import { hrZoneColor } from "@/design/scales";
 import { availableMetrics, metricLabel, type MetricKey, metrics } from "@/lib/metrics";
 import { useUiStore } from "@/store/ui";
 
@@ -30,7 +32,7 @@ interface AlongTheRunProps {
  * The crosshair is shared with the map as before.
  */
 export function AlongTheRun({ activity, colorBy, onColorBy }: AlongTheRunProps) {
-  const { streams, summary } = activity;
+  const { streams, summary, zoneSetup } = activity;
   const tokens = useTokens();
   const setHover = useUiStore((state) => state.setHover);
   const clearHover = useUiStore((state) => state.clearHover);
@@ -50,8 +52,9 @@ export function AlongTheRun({ activity, colorBy, onColorBy }: AlongTheRunProps) 
         metric,
         kind: summary.kind,
         tokens,
+        ...(zoneSetup ? { zoneFloors: zoneSetup.floors } : {}),
       }),
-    [calmedPace, calmedBody, streams, metric, summary.kind, tokens],
+    [calmedPace, calmedBody, streams, metric, summary.kind, tokens, zoneSetup],
   );
 
   const onHoverIndex = useCallback(
@@ -97,6 +100,26 @@ export function AlongTheRun({ activity, colorBy, onColorBy }: AlongTheRunProps) 
         hoverIndex={hoverIndex}
         onHoverIndex={onHoverIndex}
       />
+      {metric.key === "hr" && zoneSetup && (
+        <ul
+          aria-label="Heart-rate zones"
+          className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs"
+        >
+          {zoneBands(zoneSetup).map((band) => (
+            <li key={band.zone} className="flex items-center gap-1.5">
+              <span
+                aria-hidden
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ backgroundColor: hrZoneColor(tokens, band.zone) }}
+              />
+              Z{band.zone} <span className="tabular-nums">{formatBand(band)}</span>
+            </li>
+          ))}
+          {zoneSetup.assumed && (
+            <li>Zones as Garmin has them now; this run is older than Odeda&apos;s record.</li>
+          )}
+        </ul>
+      )}
     </section>
   );
 }

@@ -262,6 +262,7 @@ class TestPayloadsUnchangedExceptDrops:
         new.pop("run_walk")
         new.pop("watch")
         new.pop("split_m")  # T170: the split length, 1000 or one mile
+        new.pop("hr_zone_setup")  # T159: the zone setup in force that day
         for lap in new["laps"]:
             for key in ("avg_power_w", "norm_power_w", "gct_ms", "vert_osc_cm", "stride_cm",
                         "vert_ratio"):
