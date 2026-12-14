@@ -17,13 +17,8 @@ from pathlib import Path
 # the same facts and went stale the day the race was run — the same reason D12 deleted
 # `TARGET_PEAK_CTL`. Add a race by putting it in the calendar.
 #
-# The timezone stays: it is where the owner trains, not a fact about any one race, and
-# the ICS parser needs it before there are any sessions to read a race out of.
-RACE_TIMEZONE = "Asia/Qatar"
-# Where the race weather is asked for: Doha, the Corniche. The race's place, nothing of the
-# owner's (T169). Like the timezone it is where the owner trains, not a fact of one race.
-RACE_LAT = 25.32
-RACE_LON = 51.53
+# The race's place and time zone are not here either (T177, D43): they come from the race's
+# calendar event or Settings > Race location (`odeda/race_place.py`).
 
 # --- Athlete defaults ---------------------------------------------------------------
 # Used by TRIMP and zone maths until real values are read from the Garmin profile.

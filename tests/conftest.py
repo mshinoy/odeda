@@ -102,7 +102,8 @@ def seeded_store(seeded_db):
 
 
 def add_calendar_race(store, day="2027-01-15", start="07:35", distance_m=21097.5,
-                      title="RACE: Ooredoo Doha Half Marathon"):
+                      title="RACE: Ooredoo Doha Half Marathon", location=None, tzid=None,
+                      geo=None):
     """Put a race in the plan, which is where the race lives (T57).
 
     A helper rather than a fixture: most tests that need one also need a particular
@@ -117,8 +118,10 @@ def add_calendar_race(store, day="2027-01-15", start="07:35", distance_m=21097.5
     ).fetchone()[0]
     store.conn.execute(
         "INSERT INTO plan_sessions (source_id, uid, recurrence_id, day, start_local, "
-        "sport, kind, planned_min_m, planned_max_m, title, parse_status) "
-        "VALUES (?, 'race-uid', '', ?, ?, 'running', 'race', ?, ?, ?, 'ok')",
-        (source_id, day, f"{day}T{start}:00", distance_m, distance_m, title),
+        "sport, kind, planned_min_m, planned_max_m, title, parse_status, location, tzid, "
+        "geo_lat, geo_lon) "
+        "VALUES (?, 'race-uid', '', ?, ?, 'running', 'race', ?, ?, ?, 'ok', ?, ?, ?, ?)",
+        (source_id, day, f"{day}T{start}:00", distance_m, distance_m, title, location, tzid,
+         None if geo is None else geo[0], None if geo is None else geo[1]),
     )
     store.conn.commit()

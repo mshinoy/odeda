@@ -29,10 +29,15 @@ Read this part before you rely on the app. The short list is in the [README](../
 * **It is not a coach.** It judges a plan you bring and makes labelled suggestions from your own
   data (a catch-up path, a recovery block, readiness). It does not write your plan, and the
   suggestions rest on a few weeks of your history: read them as arithmetic, not advice.
-* **The race's place is Doha's.** The time zone used for calendars and plan uploads (`Asia/Qatar`), the
-  race-morning weather's latitude and longitude and the default time offset of `odeda import-fit`
-  (+3 h) are fixed in the code, so a race anywhere else gets Doha's weather and clock until the
-  place is read from the race itself (T177).
+* **The race's place is only as good as its source.** The time zone, latitude and longitude come
+  from the goal race's calendar event (its `TZID`, `GEO` and `LOCATION`) where it states them, and from
+  Settings > Race location where it does not. Google Calendar writes a `LOCATION` as text and no
+  `GEO`, so most calendars give a name and zone but not a point: set the latitude and longitude once
+  in Settings (Look up fills them). A point from the calendar wins over a saved one, which is wrong if
+  the calendar's place and the saved name disagree. With no point anywhere the race-morning weather
+  says so and is not shown; with no zone anywhere calendars, plan uploads and `import-fit` use your own
+  time zone. A race run in a different zone from where you train needs the race zone set for the
+  calendar to be read in it.
 * **Single-tenant.** There is no multi-user support and none is planned. Run your own
   container.
 * **`APP_PASSWORD` is one shared password, not an identity system.** It stops the

@@ -1892,6 +1892,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/race/place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Race Place */
+        get: operations["api_race_place"];
+        /** Api Race Place Save */
+        put: operations["api_race_place_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/race/place/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Api Race Place Lookup
+         * @description Places matching a name, for filling the fields. Only the name leaves the machine.
+         */
+        get: operations["api_race_place_lookup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/units": {
         parameters: {
             query?: never;
@@ -6773,6 +6811,78 @@ export interface components {
             notes: components["schemas"]["RaceNote"][];
         };
         /**
+         * RacePlace
+         * @description `GET /api/race/place`: the race's place as the app reads it, and what Settings holds.
+         */
+        RacePlace: {
+            saved: components["schemas"]["RacePlaceSaved"];
+            name: components["schemas"]["RacePlacePart"];
+            timezone: components["schemas"]["RacePlacePart"];
+            lat: components["schemas"]["RacePlacePart"];
+            lon: components["schemas"]["RacePlacePart"];
+            /**
+             * Complete
+             * @description True when a latitude and longitude are known, so the weather can be asked for.
+             */
+            complete: boolean;
+            /**
+             * Race
+             * @description The goal race this place is for, or null with no race ahead.
+             */
+            race: string | null;
+        };
+        /** RacePlaceLookup */
+        RacePlaceLookup: {
+            /** Matches */
+            matches: components["schemas"]["RacePlaceMatch"][];
+        };
+        /** RacePlaceMatch */
+        RacePlaceMatch: {
+            /** Name */
+            name: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Timezone */
+            timezone: string | null;
+        };
+        /** RacePlacePart */
+        RacePlacePart: {
+            /** Value */
+            value: string | number | null;
+            /**
+             * Source
+             * @description Where it was read from: the race's calendar event, Settings, or (zone only) the owner's own zone.
+             */
+            source: ("calendar" | "settings" | "owner") | null;
+        };
+        /** RacePlaceRequest */
+        RacePlaceRequest: {
+            /** Name */
+            name?: string | null;
+            /** Timezone */
+            timezone?: string | null;
+            /** Lat */
+            lat?: number | null;
+            /** Lon */
+            lon?: number | null;
+        };
+        /**
+         * RacePlaceSaved
+         * @description What Settings holds for the race's place; each part null when unset.
+         */
+        RacePlaceSaved: {
+            /** Name */
+            name: string | null;
+            /** Timezone */
+            timezone: string | null;
+            /** Lat */
+            lat: number | null;
+            /** Lon */
+            lon: number | null;
+        };
+        /**
          * RaceProjection
          * @description Riegel projection to the race distance from the longest usable recent best.
          */
@@ -6878,6 +6988,11 @@ export interface components {
             fetched_at: string | null;
             /** Window */
             window: string | null;
+            /**
+             * Place
+             * @description The race's place by name, when the calendar or Settings gives one (T177).
+             */
+            place?: string | null;
             weather: components["schemas"]["RaceWeatherReading"] | null;
             /** Years */
             years: number | null;
@@ -12116,6 +12231,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BasicsSaved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_race_place: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RacePlace"];
+                };
+            };
+        };
+    };
+    api_race_place_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RacePlaceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RacePlace"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_race_place_lookup: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RacePlaceLookup"];
                 };
             };
             /** @description Validation Error */

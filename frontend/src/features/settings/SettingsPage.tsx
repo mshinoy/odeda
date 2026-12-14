@@ -8,6 +8,7 @@ import { GarminExportPanel } from "@/features/settings/GarminExportPanel";
 import { FitbitPanel } from "@/features/settings/FitbitPanel";
 import { GarminPanel } from "@/features/settings/GarminPanel";
 import { PlanPanel } from "@/features/settings/PlanPanel";
+import { RacePlacePanel } from "@/features/settings/RacePlacePanel";
 import { SyncPanel } from "@/features/settings/SyncPanel";
 import { ThemeToggle } from "@/features/settings/ThemeToggle";
 
@@ -27,6 +28,8 @@ export function SettingsPage() {
         <FitbitPanel />
         {/* The third source. It brings no measurements, only what was meant to happen. */}
         <PlanPanel />
+        {/* Beside the calendar: the race in it is where this place is read from. */}
+        <RacePlacePanel />
       </div>
       <div className="flex flex-col gap-6">
         <SyncPanel />
@@ -56,6 +59,7 @@ function DemoSettings() {
         <div className="flex flex-col gap-6">
           <BasicsPanel />
           <PlanPanel />
+          <RacePlacePanel />
         </div>
         <div className="flex flex-col gap-6">
           <EditsPanel />

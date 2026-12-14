@@ -67,7 +67,7 @@ odeda renormalize    re-parse the raw archive, no network
 odeda laps           the watch's laps and the workout plans they followed (--reparse: no network)
 odeda cluster        (re)group GPS activities into routes
 odeda import-zip     load Garmin's official data-export ZIP
-odeda import-fit     load .fit files
+odeda import-fit     load .fit files (clock from the race's time zone; --tz-offset overrides)
 odeda import-fitbit  load a Fitbit data export from Google Takeout (no credentials)
 odeda fitbit connect|sync|status|disconnect   the Google Health (Fitbit) scale, see google-health-setup.md
 odeda plan subscribe|sync|status|unsubscribe  the training calendar (an iCal address)

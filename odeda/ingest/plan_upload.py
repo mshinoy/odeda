@@ -29,7 +29,7 @@ from datetime import date, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from .. import config
+from .. import basics, race_place
 from . import ics, plan_ics
 
 log = logging.getLogger("odeda.plan_upload")
@@ -63,6 +63,9 @@ class Row:
     description: str
     recurring: bool = False
     unsupported_rrule: bool = False
+    location: str = ""
+    tzid: str = ""
+    geo: tuple[float, float] | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -74,13 +77,14 @@ def detect_format(text: str) -> str:
     return "ics" if text.lstrip().upper().startswith("BEGIN:VCALENDAR") else "csv"
 
 
-def read_plan(text: str, today: date, tz_name: str = config.RACE_TIMEZONE) -> tuple[str, list[Row]]:
+def read_plan(text: str, today: date, tz_name: str | None = None) -> tuple[str, list[Row]]:
     """The file's format and its sessions. Raises `PlanUploadError` for anything unusable."""
     if len(text.encode("utf-8", "ignore")) > MAX_BYTES:
         raise PlanUploadError("that file is too large to be a training plan")
     if not text.strip():
         raise PlanUploadError("that file is empty")
     fmt = detect_format(text)
+    tz_name = tz_name or basics.current_timezone()
     rows = _read_ics(text, today, tz_name) if fmt == "ics" else _read_csv(text)
     if not rows:
         raise PlanUploadError("that file holds no sessions")
@@ -107,6 +111,9 @@ def _read_ics(text: str, today: date, tz_name: str) -> list[Row]:
             description=i.description,
             recurring=i.recurring,
             unsupported_rrule=bool(i.unsupported_rrule),
+            location=i.location,
+            tzid=i.tzid,
+            geo=i.geo,
         )
         for i in ics.expand(events, end, tz, window_start=start)
     ]
@@ -207,7 +214,7 @@ def preview(store, text: str, effective_day: str, today: date | None = None) -> 
 
     today = today or date.today()
     effective = _check_day(effective_day)
-    fmt, rows = read_plan(text, today)
+    fmt, rows = read_plan(text, today, race_place.calendar_timezone(store))
     incoming = [r for r in rows if r.day >= effective]
     if not incoming:
         raise PlanUploadError(
@@ -268,7 +275,7 @@ def apply(
     today = today or date.today()
     summary = preview(store, text, effective_day, today)  # also validates everything
     effective = summary["effective_day"]
-    fmt, rows = read_plan(text, today)
+    fmt, rows = read_plan(text, today, race_place.calendar_timezone(store))
     incoming = [r for r in rows if r.day >= effective]
 
     digest = hashlib.sha256(text.encode("utf-8", "ignore")).hexdigest()[:16]
@@ -320,6 +327,10 @@ def apply(
                     "description": r.description,
                     "parse_status": "unsupported_rrule" if r.unsupported_rrule else "pending",
                     "recurring": 1 if r.recurring else 0,
+                    "location": r.location or None,
+                    "tzid": r.tzid or None,
+                    "geo_lat": None if r.geo is None else r.geo[0],
+                    "geo_lon": None if r.geo is None else r.geo[1],
                     "withdrawn_at": None,
                     "raw_id": raw_id,
                 },

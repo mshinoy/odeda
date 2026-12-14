@@ -30,7 +30,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Any, Mapping, Protocol
 from zoneinfo import ZoneInfo
 
-from .. import config
+from .. import race_place
 from . import ics
 
 log = logging.getLogger("odeda.plan_ics")
@@ -261,7 +261,7 @@ def sync_plan(
     store,
     transport: Transport | None = None,
     today: date | None = None,
-    tz_name: str = config.RACE_TIMEZONE,
+    tz_name: str | None = None,
 ) -> dict[str, Any]:
     """Fetch the calendar and bring `plan_sessions` level with it.
 
@@ -277,7 +277,7 @@ def sync_plan(
         return {"status": "skipped", "reason": "an uploaded plan has nothing to sync"}
 
     transport = transport or UrllibTransport()
-    tz = ZoneInfo(tz_name)
+    tz = ZoneInfo(tz_name or race_place.calendar_timezone(store))
     today = today or date.today()
 
     headers: dict[str, str] = {}
@@ -369,6 +369,10 @@ def _write(store, source_id: int, instances, raw_id: int) -> dict[str, int]:
                     # edited description get re-read rather than keeping a stale target.
                     "parse_status": "unsupported_rrule" if inst.unsupported_rrule else "pending",
                     "recurring": 1 if inst.recurring else 0,
+                    "location": inst.location or None,
+                    "tzid": inst.tzid or None,
+                    "geo_lat": None if inst.geo is None else inst.geo[0],
+                    "geo_lon": None if inst.geo is None else inst.geo[1],
                     "withdrawn_at": None,
                     "raw_id": raw_id,
                 },

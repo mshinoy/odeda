@@ -144,13 +144,13 @@ class TestMigration:
         store.conn.execute("PRAGMA user_version = 0")
         store.upsert("garmin_scores", ["day"], {"day": "2026-12-02", "lthr_bpm": 163.0})
         store.conn.commit()
-        assert store_mod.SCHEMA_VERSION == 16
+        assert store_mod.SCHEMA_VERSION == 17
         store_mod.migrate(store.conn)
         cols = {r[1] for r in store.conn.execute("PRAGMA table_info(hr_zone_settings)")}
         assert {"sport", "since_day", "method", "max_hr", "resting_hr", "lthr_bpm", "zone1_floor",
                 "zone5_floor", "resting_auto"} <= cols
         assert store.scalar("SELECT COUNT(*) FROM garmin_scores") == 1
-        assert store.scalar("SELECT MAX(version) FROM schema_migrations") == 16
+        assert store.scalar("SELECT MAX(version) FROM schema_migrations") == store_mod.SCHEMA_VERSION
         Z.refresh(store, _ask([KNOWN]), date(2026, 12, 14))  # and it works
         assert store.scalar("SELECT COUNT(*) FROM hr_zone_settings") == 1
 

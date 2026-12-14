@@ -16,7 +16,7 @@ from typing import Any, Iterable, Iterator, Mapping, Sequence
 from ..config import Settings, load_settings
 from . import fields as fields_mod
 
-SCHEMA_VERSION = 16
+SCHEMA_VERSION = 17
 
 #: What each version did, for the `schema_migrations` row. The newest is what a database
 #: reaching the current version is stamped with.
@@ -35,6 +35,7 @@ MIGRATION_NAMES: dict[int, str] = {
     14: "v14: sleep need and Body Battery events",
     15: "v15: which watch recorded what",
     16: "v16: Garmin's heart-rate zone settings, with their history",
+    17: "v17: where a calendar event says it happens",
 }
 
 #: Columns added to existing tables after v1 shipped. Applied with ALTER TABLE only
@@ -60,6 +61,11 @@ ADDED_COLUMNS: tuple[tuple[str, str, str], ...] = (
         ("sleep_need_min", "REAL"), ("sleep_baseline_min", "REAL"), ("sleep_need_feedback", "TEXT"),
         ("bedtime_from_min", "REAL"), ("bedtime_to_min", "REAL"), ("sleep_window_status", "TEXT"),
         ("bb_level", "TEXT"), ("bb_feedback", "TEXT"))),
+    # v17. What a calendar event says about its place (T177): the goal race's place and zone.
+    ("plan_sessions", "location", "TEXT"),
+    ("plan_sessions", "tzid", "TEXT"),
+    ("plan_sessions", "geo_lat", "REAL"),
+    ("plan_sessions", "geo_lon", "REAL"),
     # v11. Running dynamics: per sample, and per lap.
     *(("activity_samples", c, "REAL") for c in (
         "gct_ms", "vert_osc_cm", "vert_ratio", "stride_cm", "impact_factor", "stamina_pct", "gap_mps")),

@@ -87,6 +87,7 @@ from ..ingest import export_zip as export_zip_mod
 from ..ingest import weather as weather_mod
 from ..seed import synthetic
 from .. import basics as basics_mod
+from .. import race_place as race_place_mod
 from ..units import METRES_PER_MILE
 from . import auth as auth_mod
 from . import gym as gym_mod
@@ -130,6 +131,9 @@ from .schemas import (
     Basics,
     BasicsRequest,
     BasicsSaved,
+    RacePlace,
+    RacePlaceLookup,
+    RacePlaceRequest,
     UnitsRequest,
     UnitsSaved,
     PasswordChangeRequest,
@@ -463,6 +467,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Reconcile APP_PASSWORD with the stored hash once, at startup.
     with store() as st:
         basics_mod.apply_saved(st, settings)
+        race_place_mod.adopt_legacy(st)
         app.state.password_state = auth_mod.sync_password_from_env(st, settings.app_password)
         app.state.auth_required = auth_mod.auth_required(st)
     if settings.demo:
@@ -2045,6 +2050,42 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 )
             except ValueError as exc:
                 raise HTTPException(400, str(exc)) from exc
+
+    def _race_place_view(st) -> dict[str, Any]:
+        race = plan_mod.goal_race(st)
+        got = race_place_mod.resolve(st, race)
+        part = lambda key: {"value": got[key], "source": got[f"{key}_from"]}  # noqa: E731
+        return {
+            "saved": race_place_mod.saved(st),
+            "name": part("name"), "timezone": part("timezone"),
+            "lat": part("lat"), "lon": part("lon"),
+            "complete": got["complete"],
+            "race": None if race is None else race["name"],
+        }
+
+    @app.get("/api/race/place", response_model=RacePlace)
+    def api_race_place() -> dict[str, Any]:
+        with store() as st:
+            return _race_place_view(st)
+
+    @app.put("/api/race/place", response_model=RacePlace)
+    def api_race_place_save(payload: RacePlaceRequest = Body(...)) -> dict[str, Any]:
+        with store() as st:
+            try:
+                race_place_mod.save(st, payload.name, payload.timezone, payload.lat, payload.lon)
+            except ValueError as exc:
+                raise HTTPException(400, str(exc)) from exc
+            return _race_place_view(st)
+
+    @app.get("/api/race/place/lookup", response_model=RacePlaceLookup)
+    def api_race_place_lookup(q: str) -> dict[str, Any]:
+        """Places matching a name, for filling the fields. Only the name leaves the machine."""
+        try:
+            return {"matches": race_place_mod.lookup(q)}
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        except Exception as exc:  # the service being down is not a crash
+            raise HTTPException(502, f"the place search failed: {exc}") from exc
 
     @app.put("/api/units", response_model=UnitsSaved)
     def api_units_save(payload: UnitsRequest = Body(...)) -> dict[str, Any]:
