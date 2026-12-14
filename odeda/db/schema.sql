@@ -516,6 +516,10 @@ CREATE TABLE IF NOT EXISTS plan_sessions (
     parse_status        TEXT NOT NULL,      -- pending | ok | unparsed | unsupported_rrule
     withdrawn_at        TEXT,               -- set when it leaves the feed; never deleted
     raw_id              INTEGER REFERENCES raw_documents (id),
+    location            TEXT,               -- the event's LOCATION, as the calendar words it
+    tzid                TEXT,               -- the zone its DTSTART names (not for UTC or floating times)
+    geo_lat             REAL,               -- its GEO point, when it states one
+    geo_lon             REAL,
     UNIQUE (source_id, uid, recurrence_id)
 );
 CREATE INDEX IF NOT EXISTS idx_plan_sessions_day ON plan_sessions (day);

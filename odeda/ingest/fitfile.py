@@ -14,6 +14,7 @@ Connect activity list only has summaries.
 from __future__ import annotations
 
 import logging
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping
@@ -288,8 +289,25 @@ def read_fit(path: Path | str) -> dict[str, Any]:
     return parse_frames(frames)
 
 
-def import_fit_file(store, path: Path | str, tz_offset_hours: float = 0.0) -> dict[str, Any]:
-    """Read a FIT file, archive it, and upsert the activity, samples and zones."""
+def _offset_for(store, parsed: Mapping[str, Any], race_place) -> float:
+    """The race zone's offset at the file's first timestamp (now, when it has none)."""
+    from ..analytics import plan as plan_mod
+
+    zone = race_place.timezone_for(store, plan_mod.goal_race(store))
+    records = parsed["records"]
+    epoch = parsed["session"].get("start_epoch")
+    if epoch is None and records:
+        epoch = records[0]["timestamp"]
+    return race_place.offset_hours(zone, float(epoch if epoch is not None else time.time()))
+
+
+def import_fit_file(store, path: Path | str, tz_offset_hours: float | None = None) -> dict[str, Any]:
+    """Read a FIT file, archive it, and upsert the activity, samples and zones.
+
+    `tz_offset_hours` is local hours ahead of UTC. Left out, it is read from the goal race's
+    time zone at the moment the activity started (T177): 3.0 for Doha, 5.5 for Kolkata, and
+    right across a daylight-saving change."""
+    from .. import race_place
     from ..analytics import load as load_mod
     from ..analytics import performance as perf
 
@@ -306,6 +324,8 @@ def import_fit_file(store, path: Path | str, tz_offset_hours: float = 0.0) -> di
         {"file": path.name, "session": parsed["session"], "n_records": len(parsed["records"])},
     )
 
+    if tz_offset_hours is None:
+        tz_offset_hours = _offset_for(store, parsed, race_place)
     row = to_activity(parsed, activity_id, tz_offset_hours)
     if row is None:
         return {"file": path.name, "imported": False, "reason": "no usable messages"}

@@ -51,9 +51,16 @@ class FakeArchive:
                            "relative_humidity_2m": hum, "wind_speed_10m": wind}}
 
 
+DOHA = {"lat": 25.32, "lon": 51.53, "timezone": "Asia/Qatar"}
+
+
 @pytest.fixture
 def raced(store):
+    """The Doha race with Doha saved as its place, which is what an upgraded install holds."""
+    from odeda import race_place
+
     add_calendar_race(store)
+    race_place.save(store, "Doha", "Asia/Qatar", 25.32, 51.53)
     return store
 
 
@@ -97,7 +104,7 @@ class TestTypicalSummary:
 class TestFetching:
     def test_a_year_per_call_for_the_race_hours_only(self):
         fake = FakeArchive()
-        samples = R.fetch_typical(fake, RACE, [7, 8, 9], date(2026, 12, 10))
+        samples = R.fetch_typical(fake, RACE, [7, 8, 9], date(2026, 12, 10), DOHA)
         assert len(fake.urls) == 15 and len(samples) == 15 * 7
         # 2026: (2026 % 10) + mean of hours 7, 8, 9 = 6 + 8.
         assert {s["temp_c"] for s in samples if s["year"] == 2026} == {14.0}
@@ -105,7 +112,7 @@ class TestFetching:
 
     def test_this_years_dates_not_yet_in_the_archive_are_not_asked_for(self):
         fake = FakeArchive()
-        R.fetch_typical(fake, RACE, [7, 8, 9], date(2027, 1, 12))
+        R.fetch_typical(fake, RACE, [7, 8, 9], date(2027, 1, 12), DOHA)
         assert not any("2027-01" in u for u in fake.urls)
 
     def test_nothing_personal_is_sent(self, raced):

@@ -144,7 +144,7 @@ class TestMigration:
         store.conn.execute("PRAGMA user_version = 0")
         store.upsert("garmin_scores", ["day"], {"day": "2026-12-02", "lthr_bpm": 163.0})
         store.conn.commit()
-        assert store_mod.SCHEMA_VERSION == 16
+        assert store_mod.SCHEMA_VERSION == 17
         store_mod.migrate(store.conn)
         cols = {r[1] for r in store.conn.execute("PRAGMA table_info(hr_zone_settings)")}
         assert {"sport", "since_day", "method", "max_hr", "resting_hr", "lthr_bpm", "zone1_floor",

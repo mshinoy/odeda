@@ -48,8 +48,10 @@ class TestParser:
         """This is personal health data; it does not go on 0.0.0.0 by accident."""
         assert cli.build_parser().parse_args(["serve"]).host == "127.0.0.1"
 
-    def test_import_fit_defaults_to_qatar_offset(self):
-        assert cli.build_parser().parse_args(["import-fit", "a.fit"]).tz_offset == 3.0
+    def test_import_fit_offset_defaults_to_the_races_zone(self):
+        """Left out, the offset is read from the goal race's time zone (T177)."""
+        assert cli.build_parser().parse_args(["import-fit", "a.fit"]).tz_offset is None
+        assert cli.build_parser().parse_args(["import-fit", "a.fit", "--tz-offset", "5.5"]).tz_offset == 5.5
 
     def test_no_command_takes_a_password_argument(self):
         """A password on the command line lands in shell history and `ps`."""

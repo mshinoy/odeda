@@ -797,8 +797,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = add("import-fit", cmd_import_fit, "load .fit files or a directory of them")
     sp.add_argument("paths", nargs="+")
-    sp.add_argument("--tz-offset", type=float, default=3.0,
-                    help="local hours ahead of UTC (default 3.0 for Asia/Qatar)")
+    sp.add_argument("--tz-offset", type=float, default=None,
+                    help="local hours ahead of UTC (default: the goal race's time zone, "
+                         "from its calendar event or Settings)")
 
     sp = add("backfill", cmd_backfill,
              "pull EVERYTHING back to the start of the account (resumable)")

@@ -27,7 +27,7 @@ import urllib.parse
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Mapping, Sequence
 
-from .. import config
+from .. import race_place
 from ..ingest import weather as weather_mod
 from ..ingest.weather import Transport, UrllibTransport, WeatherError
 from . import plan as plan_mod
@@ -68,16 +68,16 @@ def _start_hour(race: Mapping[str, Any]) -> int:
         return DEFAULT_START_HOUR
 
 
-def _url(base: str, first: date, last: date) -> str:
+def _url(base: str, first: date, last: date, place: Mapping[str, Any]) -> str:
     query = urllib.parse.urlencode(
         {
             # The race's place, not the owner's: nothing personal leaves the machine.
-            "latitude": f"{config.RACE_LAT:.2f}",
-            "longitude": f"{config.RACE_LON:.2f}",
+            "latitude": f"{place['lat']:.2f}",
+            "longitude": f"{place['lon']:.2f}",
             "start_date": first.isoformat(),
             "end_date": last.isoformat(),
             "hourly": HOURLY,
-            "timezone": config.RACE_TIMEZONE,
+            "timezone": place["timezone"],
             **weather_mod.REQUEST_UNITS,
         }
     )
@@ -114,7 +114,7 @@ def _same_day(race_day: date, year: int) -> date | None:
 
 def fetch_typical(
     transport: Transport, race_day: date, hours: Sequence[int], today: date,
-    pause_s: float = 0.0,
+    place: Mapping[str, Any], pause_s: float = 0.0,
 ) -> list[dict[str, float]]:
     """One reading per past day near the race date, from the archive, a year per call."""
     import time as _time
@@ -132,6 +132,7 @@ def fetch_typical(
                 weather_mod.ARCHIVE_URL,
                 centre - timedelta(days=TYPICAL_DAYS_EITHER_SIDE),
                 centre + timedelta(days=TYPICAL_DAYS_EITHER_SIDE),
+                place,
             )
         )
         for day, reading in sorted(_day_means(body, hours).items()):
@@ -143,10 +144,10 @@ def fetch_typical(
 
 
 def fetch_forecast(
-    transport: Transport, race_day: date, hours: Sequence[int]
+    transport: Transport, race_day: date, hours: Sequence[int], place: Mapping[str, Any]
 ) -> dict[str, float] | None:
     """The forecast for the race hours on race day, or None when the service has none yet."""
-    body = transport.get_json(_url(weather_mod.FORECAST_URL, race_day, race_day))
+    body = transport.get_json(_url(weather_mod.FORECAST_URL, race_day, race_day, place))
     return _day_means(body, hours).get(race_day.isoformat())
 
 
@@ -191,21 +192,29 @@ def refresh(
     race = plan_mod.goal_race(store, today)
     if race is None:
         return {"state": "skipped", "message": "No race ahead."}
+    place = race_place.resolve(store, race)
+    if not place["complete"]:
+        return {"state": "skipped", "message": race_place.NOT_SET}
     race_day = date.fromisoformat(race["date"])
     hours = [h for h in range(_start_hour(race), _start_hour(race) + WINDOW_HOURS)]
     transport = transport or UrllibTransport()
+    where = _where(place)
 
     kept = _load(store) or {}
-    if kept.get("race_date") != race["date"] or kept.get("hours") != hours:
-        kept = {"race_date": race["date"], "hours": hours}
+    if (
+        kept.get("race_date") != race["date"]
+        or kept.get("hours") != hours
+        or kept.get("place") != where
+    ):
+        kept = {"race_date": race["date"], "hours": hours, "place": where}
     done: list[str] = []
     try:
         if "typical" not in kept:
-            samples = fetch_typical(transport, race_day, hours, today, pause_s)
+            samples = fetch_typical(transport, race_day, hours, today, place, pause_s)
             kept["typical"] = {"fetched_at": _stamp(now), "samples": samples}
             done.append("typical conditions")
         if in_forecast_reach(race_day, today):
-            reading = fetch_forecast(transport, race_day, hours)
+            reading = fetch_forecast(transport, race_day, hours, place)
             if reading is not None:
                 kept["forecast"] = {"fetched_at": _stamp(now), **reading}
                 done.append("forecast")
@@ -218,6 +227,19 @@ def refresh(
         return {"state": "skipped", "message": "Race-day weather up to date."}
     store.set_setting(SETTING_KEY, json.dumps(kept))
     return {"state": "done", "message": f"Race-day weather: {', '.join(done)}."}
+
+
+_LEGACY_WHERE = {"lat": race_place.LEGACY["lat"], "lon": race_place.LEGACY["lon"],
+                 "tz": race_place.LEGACY["timezone"]}
+
+
+def _where_or_none(place: Mapping[str, Any]) -> dict[str, Any] | None:
+    return _where(place) if place["complete"] else None
+
+
+def _where(place: Mapping[str, Any]) -> dict[str, Any]:
+    """What the kept readings were fetched for, so another place refetches them."""
+    return {"lat": round(place["lat"], 2), "lon": round(place["lon"], 2), "tz": place["timezone"]}
 
 
 # -- reading --------------------------------------------------------------------------------
@@ -342,7 +364,7 @@ def compute_race_weather(
     race = plan_mod.goal_race(store, today)
     empty = {
         "race": None, "days_to_go": None, "mode": None, "label": None, "fetched_at": None,
-        "window": None, "weather": None, "years": None, "samples": None, "cost": None,
+        "window": None, "place": None, "weather": None, "years": None, "samples": None, "cost": None,
         "notes": [],
     }
     if race is None:
@@ -355,15 +377,24 @@ def compute_race_weather(
         if demo
         else _load(store)
     )
+    place = race_place.resolve(store, race)
     if kept is not None and not demo and kept.get("race_date") != race["date"]:
         kept = None  # kept for another race
+    # Readings kept before the place was recorded with them were fetched for Doha, the only
+    # place there was: they stay valid for Doha and for no other place.
+    if kept is not None and not demo and kept.get("place", _LEGACY_WHERE) != _where_or_none(place):
+        kept = None
     picked = _pick(kept, race_day, today, now)
     base = {
         **empty,
         "race": dict(race),
         "days_to_go": (race_day - today).days,
         "window": f"{hours} local",
+        "place": place["name"],
     }
+    if not place["complete"] and not demo:
+        base["notes"] = [race_place.NOT_SET]
+        return base
     if picked is None:
         base["notes"] = ["No race-day weather is kept yet; the next sync fetches it."]
         return base

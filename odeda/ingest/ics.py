@@ -330,6 +330,11 @@ class VEvent:
     exdates: set[str] = field(default_factory=set)
     recurrence_id: str | None = None
     cancelled: bool = False
+    #: Where the event says it happens (LOCATION), the zone its own DTSTART names (TZID, never
+    #: for a UTC or floating time) and a stated GEO point. The goal race's are its place (T177).
+    location: str = ""
+    tzid: str = ""
+    geo: tuple[float, float] | None = None
 
     @property
     def duration(self) -> timedelta | None:
@@ -352,6 +357,9 @@ class Instance:
     #: True when this came out of an RRULE series. The matcher needs it: a dated one-off
     #: is a more specific prescription than one instance of a standing weekly entry.
     recurring: bool = False
+    location: str = ""
+    tzid: str = ""
+    geo: tuple[float, float] | None = None
 
     @property
     def day(self) -> str:
@@ -396,6 +404,11 @@ def parse_events(text: str, default_tz: ZoneInfo) -> list[VEvent]:
             current["uid"] = unescape(line.value)
         elif line.name == "DTSTART":
             current["start"] = parse_moment(line, default_tz)
+            current["tzid"] = line.params.get("TZID", "")
+        elif line.name == "LOCATION":
+            current["location"] = unescape(line.value).strip()
+        elif line.name == "GEO":
+            current["geo"] = _parse_geo(line.value)
         elif line.name == "DTEND":
             current["end"] = parse_moment(line, default_tz)
         elif line.name == "DURATION":
@@ -418,6 +431,15 @@ def parse_events(text: str, default_tz: ZoneInfo) -> list[VEvent]:
     return events
 
 
+def _parse_geo(value: str) -> tuple[float, float] | None:
+    """`GEO:25.32;51.53` → `(25.32, 51.53)`; anything unreadable or off the globe is no point."""
+    try:
+        lat, lon = (float(part) for part in value.split(";"))
+    except ValueError:
+        return None
+    return (lat, lon) if -90 <= lat <= 90 and -180 <= lon <= 180 else None
+
+
 def _build_event(fields: dict[str, object], default_tz: ZoneInfo) -> VEvent:
     start = fields.get("start")
     if not isinstance(start, Moment):
@@ -435,6 +457,9 @@ def _build_event(fields: dict[str, object], default_tz: ZoneInfo) -> VEvent:
         exdates=fields.get("exdates") or set(),  # type: ignore[arg-type]
         recurrence_id=fields.get("recurrence_id"),  # type: ignore[arg-type]
         cancelled=bool(fields.get("cancelled")),
+        location=str(fields.get("location") or ""),
+        tzid=str(fields.get("tzid") or ""),
+        geo=fields.get("geo"),  # type: ignore[arg-type]
     )
 
 
@@ -516,4 +541,7 @@ def _instance(
         summary=event.summary,
         description=event.description,
         unsupported_rrule=unsupported,
+        location=event.location,
+        tzid=event.tzid,
+        geo=event.geo,
     )

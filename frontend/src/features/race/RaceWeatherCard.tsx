@@ -9,7 +9,25 @@ import { weatherView } from "@/features/race/weatherView";
 export function RaceWeatherCard() {
   const { data } = useRaceWeather();
   const view = data ? weatherView(data) : null;
-  if (!data || !view) return null;
+  if (!data) return null;
+  // No weather kept, but a race with something to say (its place is not set): show that, not nothing.
+  if (!view) {
+    if (!data.race || data.notes.length === 0) return null;
+    return (
+      <SectionCard
+        title="Race-morning weather"
+        question="What will it be like at the start, and does it cost me time?"
+      >
+        <div className="flex flex-col gap-1">
+          {data.notes.map((note) => (
+            <span key={note} className="text-muted-foreground text-sm">
+              {note}
+            </span>
+          ))}
+        </div>
+      </SectionCard>
+    );
+  }
   return (
     <SectionCard
       title="Race-morning weather"
@@ -23,6 +41,7 @@ export function RaceWeatherCard() {
           {view.label}
           {view.source ? ` · ${view.source}` : ""}
           {data.window ? ` · ${data.window}` : ""}
+          {data.place ? ` · ${data.place}` : ""}
         </span>
         {data.notes.map((note) => (
           <span key={note} className="text-muted-foreground text-xs">

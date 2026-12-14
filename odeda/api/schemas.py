@@ -2115,6 +2115,8 @@ class RaceWeather(_Model):
     """"Typical for this date, not a forecast", or "Forecast, fetched <time>"."""
     fetched_at: str | None
     window: str | None
+    place: str | None = None
+    """The race's place by name, when the calendar or Settings gives one (T177)."""
     weather: RaceWeatherReading | None
     years: int | None
     samples: int | None
@@ -2948,6 +2950,53 @@ class Basics(_Model):
     hr_max_default: int
     saved: bool
     """True once anything was saved in Settings, as opposed to coming from `.env`."""
+
+
+class RacePlaceSaved(_Model):
+    """What Settings holds for the race's place; each part null when unset."""
+
+    name: str | None
+    timezone: str | None
+    lat: float | None
+    lon: float | None
+
+
+class RacePlacePart(_Model):
+    value: str | float | None
+    source: Literal["calendar", "settings", "owner"] | None
+    """Where it was read from: the race's calendar event, Settings, or (zone only) the owner's own zone."""
+
+
+class RacePlace(_Model):
+    """`GET /api/race/place`: the race's place as the app reads it, and what Settings holds."""
+
+    saved: RacePlaceSaved
+    name: RacePlacePart
+    timezone: RacePlacePart
+    lat: RacePlacePart
+    lon: RacePlacePart
+    complete: bool
+    """True when a latitude and longitude are known, so the weather can be asked for."""
+    race: str | None
+    """The goal race this place is for, or null with no race ahead."""
+
+
+class RacePlaceRequest(_Model):
+    name: str | None = None
+    timezone: str | None = None
+    lat: float | None = None
+    lon: float | None = None
+
+
+class RacePlaceMatch(_Model):
+    name: str
+    lat: float
+    lon: float
+    timezone: str | None
+
+
+class RacePlaceLookup(_Model):
+    matches: list[RacePlaceMatch]
 
 
 class BasicsSaved(Basics):

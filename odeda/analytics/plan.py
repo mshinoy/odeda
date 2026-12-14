@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any, Collection, Iterable, Mapping, Sequence
 
-from .. import config
+from .. import race_place
 from ..plan import parse as P
 from ..plan import table as TB
 
@@ -1134,7 +1134,8 @@ def goal_race(store, today: date | None = None) -> dict[str, Any] | None:
     # The calendar's own race. A plan's sessions are left out: a plan's tune-up 5K is not
     # the goal, and its goal race is read from the plan itself, below.
     rows = store.query(
-        "SELECT day, start_local, title, planned_min_m, planned_max_m "
+        "SELECT day, start_local, title, planned_min_m, planned_max_m, "
+        "location, tzid, geo_lat, geo_lon "
         "FROM plan_sessions "
         "WHERE withdrawn_at IS NULL AND kind = 'race' AND plan_id IS NULL AND day >= ? "
         "ORDER BY day, start_local",
@@ -1146,7 +1147,7 @@ def goal_race(store, today: date | None = None) -> dict[str, Any] | None:
     # word. Within the earliest day, prefer the one that says RACE outright, then one
     # that names a distance — taking the first by time picked the 05:00 club run and
     # reported the half as an unnamed, distanceless session.
-    calendar = _race_from_rows(rows) if rows else None
+    calendar = _race_from_rows(store, rows) if rows else None
 
     # A plan the owner follows names its own goal race, and it is the main focus. When the
     # calendar holds the same race, that entry is used: it has the start time.
@@ -1161,7 +1162,7 @@ def goal_race(store, today: date | None = None) -> dict[str, Any] | None:
             "name": goal["goal_name"] or "Race",
             "date": goal["goal_day"],
             "start_local": None,
-            "timezone": config.RACE_TIMEZONE,
+            "timezone": race_place.timezone_for(store),
             "distance_m": goal["goal_distance_m"],
         }
     return calendar
@@ -1171,16 +1172,17 @@ def past_race(store, today: date | None = None) -> dict[str, Any] | None:
     """The most recent race on or before `today`, for the post-race review."""
     today = today or date.today()
     rows = store.query(
-        "SELECT day, start_local, title, planned_min_m, planned_max_m "
+        "SELECT day, start_local, title, planned_min_m, planned_max_m, "
+        "location, tzid, geo_lat, geo_lon "
         "FROM plan_sessions "
         "WHERE withdrawn_at IS NULL AND kind = 'race' AND optional = 0 AND day <= ? "
         "ORDER BY day DESC, start_local",
         (today.isoformat(),),
     )
-    return _race_from_rows(rows) if rows else None
+    return _race_from_rows(store, rows) if rows else None
 
 
-def _race_from_rows(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+def _race_from_rows(store, rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """Pick the race out of the sessions on the first listed day."""
     first_day = str(rows[0]["day"])
     same_day = [r for r in rows if str(r["day"]) == first_day]
@@ -1199,6 +1201,9 @@ def _race_from_rows(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "date": str(row["day"]),
         # `start_local` is an ISO datetime; the panel wants the wall clock off it.
         "start_local": start[11:16] if len(start) >= 16 else None,
-        "timezone": config.RACE_TIMEZONE,
+        "timezone": race_place.timezone_for(store, dict(row)),
         "distance_m": None if distance is None else float(distance),
+        # What the event says about its place (T177); `race_place.resolve` reads these.
+        "location": row["location"], "tzid": row["tzid"],
+        "geo_lat": row["geo_lat"], "geo_lon": row["geo_lon"],
     }
