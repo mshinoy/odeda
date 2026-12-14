@@ -69,7 +69,6 @@ def _env_bool(name: str, default: bool) -> bool:
 class Settings:
     data_dir: Path
     db_path: Path
-    raw_archive_dir: Path
     token_dir: Path
     hr_rest: int
     hr_max: int
@@ -118,7 +117,6 @@ class Settings:
 
     def ensure_dirs(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)
-        self.raw_archive_dir.mkdir(parents=True, exist_ok=True)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
 
 
@@ -138,7 +136,6 @@ def load_settings() -> Settings:
     return Settings(
         data_dir=data_dir,
         db_path=db_path,
-        raw_archive_dir=_env_path("GA_RAW_DIR", data_dir / "raw_archive"),
         # garminconnect's own default; it writes garmin_tokens.json here, 0600
         # inside a 0700 directory.
         token_dir=_env_path("GA_TOKEN_DIR", Path.home() / ".garminconnect"),

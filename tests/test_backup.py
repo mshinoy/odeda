@@ -21,7 +21,6 @@ def populated(settings):
         st.set_setting("marker", "kept")
     (settings.data_dir / "courses").mkdir()
     (settings.data_dir / "courses" / "2027-01-15.gpx").write_text("<gpx/>")
-    (settings.raw_archive_dir / "a.json").write_text("{}")
     settings.token_dir.mkdir(parents=True)
     (settings.token_dir / "garmin_tokens.json").write_text("secret")
     return settings
@@ -33,12 +32,32 @@ class TestMakeBackup:
         B.make_backup(populated, out)
         with zipfile.ZipFile(out) as z:
             names = set(z.namelist())
-            assert {"garmin.db", "MANIFEST.json", "courses/2027-01-15.gpx",
-                    "raw_archive/a.json"} <= names
+            assert {"garmin.db", "MANIFEST.json", "courses/2027-01-15.gpx"} <= names
+            assert not any(n.startswith("raw_archive") for n in names)
             z.extract("garmin.db", tmp_path / "restore")
         conn = sqlite3.connect(str(tmp_path / "restore" / "garmin.db"))
         assert conn.execute("SELECT value FROM app_settings WHERE key='marker'").fetchone()[0] == "kept"
         assert conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+
+    def test_restores_an_old_backup_that_holds_a_raw_archive_entry(self, populated, tmp_path, monkeypatch):
+        """Backups made before T176 carry `raw_archive/`; unzipping one must still work."""
+        out = tmp_path / "b.zip"
+        B.make_backup(populated, out)
+        old = tmp_path / "old.zip"
+        with zipfile.ZipFile(out) as src, zipfile.ZipFile(old, "w") as dst:
+            for n in src.namelist():
+                dst.writestr(n, src.read(n))
+            dst.writestr("raw_archive/a.json", "{}")
+        fresh = tmp_path / "fresh"
+        with zipfile.ZipFile(old) as z:
+            z.extractall(fresh)
+        assert (fresh / "raw_archive" / "a.json").exists()
+        monkeypatch.setenv("GA_DATA_DIR", str(fresh))
+        monkeypatch.setenv("GA_DB", str(fresh / "garmin.db"))
+        from odeda.config import load_settings
+        restored = load_settings()
+        with Store.open(restored) as st:
+            assert st.get_setting("marker") == "kept"
 
     def test_never_includes_sign_in_tokens(self, populated, tmp_path):
         out = tmp_path / "b.zip"

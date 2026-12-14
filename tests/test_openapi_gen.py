@@ -52,7 +52,7 @@ class TestItIsSafeToRun:
 
         from odeda.config import load_settings
 
-        before = {k: os.environ.get(k) for k in ("GA_DATA_DIR", "GA_DB", "GA_RAW_DIR")}
+        before = {k: os.environ.get(k) for k in ("GA_DATA_DIR", "GA_DB")}
         openapi_mod.build()
         assert {k: os.environ.get(k) for k in before} == before
         assert load_settings().db_path == settings.db_path

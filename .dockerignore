@@ -10,7 +10,6 @@
 tokens.json
 oauth*token*.json
 data/
-raw_archive/
 *.db
 *.db-*
 *.sqlite

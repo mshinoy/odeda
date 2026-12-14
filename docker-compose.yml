@@ -29,7 +29,6 @@ services:
       # Paths inside the container; the volume below is mounted at /data.
       GA_DATA_DIR: /data
       GA_DB: /data/garmin.db
-      GA_RAW_DIR: /data/raw_archive
       GA_TOKEN_DIR: /data/tokens
       GA_PLAN_ICS_URL: ${GA_PLAN_ICS_URL:-}
 
@@ -91,7 +90,6 @@ services:
       GA_AUTO_SYNC_HOURS: "0"
       GA_DATA_DIR: /data
       GA_DB: /data/garmin.db
-      GA_RAW_DIR: /data/raw_archive
       GA_TOKEN_DIR: /data/tokens
       # 1 keeps the copy already in /data (a data task's transformed copy) instead of
       # taking a fresh one from the seed. Set by `dev-preview.sh --keep-data`.
@@ -107,7 +105,7 @@ services:
       - -c
       - |
         set -e
-        mkdir -p /data/raw_archive /data/tokens && chmod 700 /data/tokens
+        mkdir -p /data/tokens && chmod 700 /data/tokens
         # The fresh copy: prod's snapshot (taken by scripts/dev-preview.sh with SQLite's
         # online backup, inside the prod container) replaces whatever is in /data. Prod's
         # own volume is not mounted here, so nothing in this service can write to it.

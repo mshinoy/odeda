@@ -64,7 +64,6 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     GA_DATA_DIR=/data \
     GA_DB=/data/garmin.db \
-    GA_RAW_DIR=/data/raw_archive \
     GA_TOKEN_DIR=/data/tokens \
     GA_HOST=0.0.0.0 \
     GA_PORT=8000

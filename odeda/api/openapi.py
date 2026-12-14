@@ -44,7 +44,6 @@ def build() -> dict[str, Any]:
         overrides = {
             "GA_DATA_DIR": str(root / "data"),
             "GA_DB": str(root / "data" / "openapi.db"),
-            "GA_RAW_DIR": str(root / "data" / "raw"),
             "GA_TOKEN_DIR": str(root / "tokens"),
         }
         # Restored afterwards. The directory is deleted on the way out, so leaving the

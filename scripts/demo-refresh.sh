@@ -23,7 +23,7 @@ trap cleanup EXIT
 cleanup
 
 docker volume create "$NEW_VOL" >/dev/null
-ENVS=(-e TZ=Asia/Qatar -e GA_DATA_DIR=/data -e GA_DB=/data/garmin.db -e GA_RAW_DIR=/data/raw_archive -e GA_TOKEN_DIR=/data/tokens)
+ENVS=(-e TZ=Asia/Qatar -e GA_DATA_DIR=/data -e GA_DB=/data/garmin.db -e GA_TOKEN_DIR=/data/tokens)
 
 log "seeding"
 docker run --rm "${ENVS[@]}" -v "$NEW_VOL":/data "$IMG" seed >/dev/null

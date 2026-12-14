@@ -27,7 +27,6 @@ services:
       TZ: Asia/Qatar
       GA_DATA_DIR: /data
       GA_DB: /data/garmin.db
-      GA_RAW_DIR: /data/raw_archive
       GA_TOKEN_DIR: /data/tokens
       GA_HOST: 0.0.0.0
       GA_PORT: "8000"
