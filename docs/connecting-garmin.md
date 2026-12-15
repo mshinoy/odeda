@@ -46,11 +46,15 @@ Settings shows how the last run went. `GA_AUTO_SYNC_HOURS` changes the interval,
 `0` turns it off.
 
 Raw payloads are archived **verbatim** before anything is normalised, so improving a
-parser never means re-fetching. `odeda renormalize` rebuilds the daily series and the activities
-from the archive with no network access at all. The running power and dynamics, the Garmin
-scores and the watch tags are re-read from the archive by the `derive` phase
-(`odeda backfill --phases derive`); the watch's laps come back with `odeda laps --reparse`; zones and run/walk splits are not
-rebuilt from the archive by any command.
+parser never means re-fetching. `odeda renormalize` rebuilds everything derived from the
+archive with no network access at all: the daily series, the activities, the time in
+heart-rate zones (and the training load they give), the sample streams, the watch's laps and
+workout steps, the run/walk stretches, running power and dynamics, Garmin's scores, which watch
+recorded what, the heart-rate zone settings, the weigh-ins (Garmin, its export ZIP, Google Health and
+a Fitbit export) and the best efforts. Your edits are untouched. Route clustering stays with
+`odeda backfill --phases derive`. It rewrites derived data, so try it first with
+`odeda renormalize --dry-run`: that runs the whole rebuild on a temporary copy and prints how many rows
+each table would gain or lose, changing nothing. Take a backup before a real run.
 
 ## Signing in to Garmin
 

@@ -110,9 +110,10 @@ other ways in (Garmin's data export, `.fit` files, a Fitbit-connected scale):
 ## How it works
 
 * **Raw first.** Everything fetched is archived verbatim before it is read, so a better
-  parser never means fetching again. `odeda renormalize` rebuilds the daily
-  series and the activities from the archive with no network (running dynamics, Garmin scores and watch
-  tags come back with `odeda backfill --phases derive`).
+  parser never means fetching again. `odeda renormalize` rebuilds everything
+  derived from it with no network: the daily series, activities, zones, streams, laps, run/walk,
+  running dynamics, Garmin scores, watch tags and weigh-ins (`--dry-run` tries it on a copy first;
+  routes come back with `odeda backfill --phases derive`).
 * **Your edits win.** Garmin's values and yours live in separate tables, and nothing in
   the sync touches yours. Every edit can be reverted to what Garmin said.
 * **Routes by shape.** Tracks are compared by the ground they cover, not by their start

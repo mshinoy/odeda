@@ -134,14 +134,63 @@ def cmd_sync(args: argparse.Namespace) -> int:
     return 0
 
 
+#: Tables `renormalize` rewrites: what `--dry-run` compares before and after.
+RENORMALIZE_TABLES = (
+    "sleep", "hrv_daily", "daily_wellness", "fitness", "body_composition", "activities",
+    "activity_hr_zones", "activity_samples", "activity_laps", "activity_workout_steps",
+    "activity_run_walk", "activity_running_summary", "activity_devices", "best_efforts",
+    "garmin_scores", "body_battery_events", "hr_zone_settings",
+)
+
+
+def _table_counts(st) -> dict[str, int]:
+    have = {r["name"] for r in st.query("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    return {t: st.scalar(f"SELECT COUNT(*) FROM {t}") for t in RENORMALIZE_TABLES if t in have}
+
+
 def cmd_renormalize(args: argparse.Namespace) -> int:
     from .ingest import connect
 
+    if args.dry_run:
+        return _renormalize_on_copy(args)
     with _store() as st:
         counts = connect.renormalize(st)
     for k, v in counts.items():
-        print(f"  {k:<20} {v}")
+        print(f"  {k:<28} {v}")
     _emit(counts, args.json)
+    return 0
+
+
+def _renormalize_on_copy(args: argparse.Namespace) -> int:
+    """Run the whole rebuild on a throwaway copy of the database and report what changed.
+
+    The real database is only read. Nothing is written back and the copy is deleted.
+    """
+    import dataclasses
+    import tempfile
+    from pathlib import Path
+
+    from . import backup as backup_mod
+    from .db.store import Store
+    from .ingest import connect
+
+    settings = load_settings()
+    with tempfile.TemporaryDirectory(prefix="odeda-renormalize-") as tmp:
+        copy = Path(tmp) / "garmin.db"
+        backup_mod._snapshot(settings.db_path, copy)
+        trial = dataclasses.replace(settings, db_path=copy)
+        with Store.open(trial) as st:
+            before = _table_counts(st)
+            counts = connect.renormalize(st)
+            after = _table_counts(st)
+    print("Dry run on a copy; the database was not changed.")
+    for k, v in counts.items():
+        print(f"  {k:<28} {v}")
+    print("Rows before -> after:")
+    for t, n in before.items():
+        mark = "" if n == after[t] else "   <- changed"
+        print(f"  {t:<28} {n} -> {after[t]}{mark}")
+    _emit({"counts": counts, "before": before, "after": after}, args.json)
     return 0
 
 
@@ -776,8 +825,10 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--race-date", help="ISO date of the plan's last day; counts the weeks back from it")
     sp.add_argument("--week1-monday", help="ISO date of the Monday week 1 starts on")
 
-    add("renormalize", cmd_renormalize,
-        "re-parse everything already archived in raw_documents (no network)")
+    sp = add("renormalize", cmd_renormalize,
+             "rebuild everything derived from the raw archive (no network)")
+    sp.add_argument("--dry-run", action="store_true",
+                    help="run it on a temporary copy of the database and report what would change")
 
     sp = add("laps", cmd_laps,
              "fetch the watch's laps and the workout plans they followed, newest first")

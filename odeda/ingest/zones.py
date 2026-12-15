@@ -56,3 +56,47 @@ def sync_activity_zones(store, activity_id: str, fetcher: Callable[[str], Any]) 
                 (load_mod.activity_trimp(dict(row[0]), zones, store.settings), activity_id),
             )
     return {"activity_id": activity_id, "zones": len(zones)}
+
+
+def reparse(store) -> dict[str, int]:
+    """Rebuild every activity's time in zones from the archive, then its training load.
+
+    No request. An archived answer that normalises to nothing leaves the stored zones as
+    they are, the same as a sync does, so a re-run cannot erase what a better answer gave.
+    """
+    import json
+
+    from ..analytics import load as load_mod
+
+    out = {"activities": 0, "zone_rows": 0}
+    known = {r["activity_id"] for r in store.query("SELECT activity_id FROM activities")}
+    for r in store.query(
+        "SELECT ref_key, payload FROM raw_documents WHERE endpoint = ? ORDER BY id", (ENDPOINT,)
+    ):
+        aid = r["ref_key"]
+        if aid not in known:
+            continue
+        try:
+            zones = norm.normalize_hr_zones(json.loads(r["payload"]))
+        except (TypeError, ValueError):
+            continue
+        if not zones:
+            continue
+        with store.tx() as conn:
+            conn.execute("DELETE FROM activity_hr_zones WHERE activity_id = ?", (aid,))
+            conn.executemany(
+                "INSERT INTO activity_hr_zones (activity_id, zone, seconds) VALUES (?, ?, ?)",
+                [(aid, z, s) for z, s in zones.items()],
+            )
+            act = conn.execute(
+                "SELECT activity_id, avg_hr, moving_time_s, duration_s FROM activities WHERE activity_id = ?",
+                (aid,),
+            ).fetchone()
+            if act:
+                conn.execute(
+                    "UPDATE activities SET trimp = ? WHERE activity_id = ?",
+                    (load_mod.activity_trimp(dict(act), zones, store.settings), aid),
+                )
+        out["activities"] += 1
+        out["zone_rows"] += len(zones)
+    return out

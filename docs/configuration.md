@@ -63,7 +63,7 @@ odeda login --signin-url / --ticket    browser sign-in, when Garmin refuses the 
 odeda backfill       pull EVERYTHING back to the start of the account
 odeda backfill --estimate    size the job before starting it
 odeda sync           incremental pull (--full to re-walk the window)
-odeda renormalize    re-parse the raw archive, no network
+odeda renormalize    rebuild everything derived from the raw archive, no network (--dry-run: on a copy)
 odeda laps           the watch's laps and the workout plans they followed (--reparse: no network)
 odeda cluster        (re)group GPS activities into routes
 odeda import-zip     load Garmin's official data-export ZIP
