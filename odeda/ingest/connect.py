@@ -737,13 +737,20 @@ def sync(
 def renormalize(store) -> dict[str, int]:
     """Re-parse everything already in `raw_documents`. No network access at all.
 
-    This is the payoff of raw-first ingestion: a normaliser bug is fixed offline.
+    This is the payoff of raw-first ingestion: a normaliser bug is fixed offline. It
+    rebuilds every table derived from the archive: the daily series, the activities, the
+    time in zones (and the training load they give), the sample
+    streams, laps and workout steps, run/walk stretches, running dynamics, Garmin's
+    scores, which watch recorded what, the heart-rate zone settings, the weigh-ins and
+    last the best efforts that the streams feed. Route clustering stays with the
+    `derive` phase. Keys of the other rebuilds are `<part>.<count>`.
     """
     counts: dict[str, int] = {}
     with store.tx():
         for ep in ENDPOINTS.values():
             rows = store.query(
-                "SELECT ref_key, payload FROM raw_documents WHERE source='connect' AND endpoint = ?",
+                "SELECT ref_key, payload FROM raw_documents WHERE source='connect' AND endpoint = ? "
+                "ORDER BY id",   # a day is fetched again while it is still filling; the last answer wins
                 (ep.name,),
             )
             n = 0
@@ -801,4 +808,31 @@ def renormalize(store) -> dict[str, int]:
             devices_mod.store_device(store, payload)
             n += 1
         counts["activities"] = n
+
+    # Everything below reads the activities just rewritten and commits for itself.
+    from ..analytics import performance as perf_mod
+    from . import body as body_mod
+    from . import details as details_mod
+    from . import garmin_scores as scores_mod
+    from . import hr_zone_settings as zone_settings_mod
+    from . import zones as zones_mod
+    from . import laps as laps_mod
+    from . import runwalk as runwalk_mod
+
+    def add(prefix: str, result: Any) -> None:
+        if isinstance(result, dict):
+            counts.update({f"{prefix}.{k}": v for k, v in result.items()})
+        else:
+            counts[prefix] = result
+
+    add("zones", zones_mod.reparse(store))
+    add("samples", details_mod.reparse_details(store))
+    add("laps", laps_mod.reparse_laps(store))
+    add("runwalk", runwalk_mod.reparse(store))
+    add("running", running_mod.reparse(store))
+    add("garmin_scores", scores_mod.from_archive(store))
+    add("watches", devices_mod.reparse(store))
+    add("hr_zone_settings", zone_settings_mod.from_archive(store))
+    add("body_sources", body_mod.reparse(store))
+    add("best_efforts", perf_mod.rebuild_best_efforts(store))
     return counts
