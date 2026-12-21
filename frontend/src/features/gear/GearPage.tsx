@@ -10,6 +10,7 @@ import { BulkAssignDialog } from "@/features/gear/BulkAssignDialog";
 import { DefaultsPanel } from "@/features/gear/DefaultsPanel";
 import { GearCard } from "@/features/gear/GearCard";
 import { GearDialog } from "@/features/gear/GearDialog";
+import { ServicePanel } from "@/features/gear/service/ServicePanel";
 import { visibleGear } from "@/features/gear/gearView";
 
 /** Your shoes and bikes: how far each has gone, and what it was worn for. */
@@ -90,6 +91,12 @@ export function GearPage() {
           </div>
         )}
       </SectionCard>
+
+      {cards
+        .filter((item) => item.kind === "bike" && !item.retired)
+        .map((item) => (
+          <ServicePanel key={item.id} item={item} />
+        ))}
 
       {collection.data && <DefaultsPanel collection={collection.data} />}
 

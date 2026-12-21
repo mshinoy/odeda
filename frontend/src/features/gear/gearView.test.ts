@@ -26,6 +26,8 @@ function gear(patch: Partial<GearRecord> = {}): GearRecord {
     remainingM: 400_000,
     state: "ok",
     distancePerWeekKm: null,
+    serviceOverdue: 0,
+    serviceSoon: 0,
     ...patch,
   };
 }

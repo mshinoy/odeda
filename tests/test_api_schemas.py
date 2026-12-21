@@ -63,6 +63,13 @@ def rw_store(rw_settings):
     st.close()
 
 
+def _with_service(store: Store, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The list route adds each item's service counts (T179) to the store's rows."""
+    from odeda.edits import service as service_mod
+
+    return [{**r, **service_mod.counts_for(store, int(r["gear_id"]))} for r in rows]
+
+
 def _strict_equal(a: Any, b: Any, path: str = "$") -> None:
     """Assert equal *and* same JSON types all the way down (1 != 1.0 != True)."""
     assert type(a) is type(b), f"{path}: {type(a).__name__} {a!r} vs {type(b).__name__} {b!r}"
@@ -391,7 +398,7 @@ class TestGearAndRoute:
     def test_gear_list_equals_the_store(self, rw_client, rw_store):
         body = rw_client.get("/api/gear").json()
         _strict_equal(body, _as_json({
-            "gear": gear_mod.list_gear(rw_store, True, None),
+            "gear": _with_service(rw_store, gear_mod.list_gear(rw_store, True, None)),
             "defaults": gear_mod.list_defaults(rw_store),
             "kinds": list(gear_mod.GEAR_KINDS),
         }))
@@ -399,7 +406,7 @@ class TestGearAndRoute:
 
     def test_gear_list_filters(self, rw_client, rw_store):
         shoes = rw_client.get("/api/gear?kind=shoe&include_retired=false").json()["gear"]
-        _strict_equal(shoes, _as_json(gear_mod.list_gear(rw_store, False, "shoe")))
+        _strict_equal(shoes, _as_json(_with_service(rw_store, gear_mod.list_gear(rw_store, False, "shoe"))))
         assert {g["kind"] for g in shoes} == {"shoe"}
         assert all(g["retired"] == 0 for g in shoes)
 

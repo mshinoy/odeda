@@ -566,6 +566,9 @@ export interface GearRecord extends GearItem {
   /** `ok`, `warn`, `over` or `retired`, as the backend judges it. */
   state: Schemas["GearItem"]["state"];
   distancePerWeekKm: number | null;
+  /** Bike maintenance: service items past their interval, and those close to it. */
+  serviceOverdue: number;
+  serviceSoon: number;
 }
 
 function toGearRecord(raw: Schemas["GearItem"]): GearRecord {
@@ -589,6 +592,8 @@ function toGearRecord(raw: Schemas["GearItem"]): GearRecord {
     remainingM: raw.remaining_m,
     state: raw.state,
     distancePerWeekKm: raw.distance_per_week_km,
+    serviceOverdue: raw.service_overdue,
+    serviceSoon: raw.service_soon,
   };
 }
 

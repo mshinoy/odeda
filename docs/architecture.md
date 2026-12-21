@@ -58,6 +58,7 @@ overrides              what you said, per (activity, field) — a sync never tou
 v_activities           COALESCE(override, garmin_value) — what everything reads
 v_activities_included  the same, minus anything excluded from stats — what aggregates read
 gear, activity_gear, gear_defaults   gear, its many-to-many assignment, and per-type defaults
+gear_service_items, gear_service_log   bike maintenance: what each part needs, and what was done (v18)
 routes, route_members  clusters of activities that follow the same path
 route_segment_efforts  per-attempt, per-segment splits, cached
 gap_paths              a path you drew across a recording gap

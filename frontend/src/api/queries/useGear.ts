@@ -44,6 +44,8 @@ export function useSetActivityGear(id: string) {
         client.invalidateQueries({ queryKey: queryKeys.activity(id) }),
         client.invalidateQueries({ queryKey: queryKeys.activitiesAll }),
         client.invalidateQueries({ queryKey: queryKeys.gear }),
+        // The odometer a service is measured on moved with the assignment.
+        client.invalidateQueries({ queryKey: queryKeys.serviceAll }),
       ]),
   });
 }
@@ -63,6 +65,7 @@ export function useGearCollection() {
 function refreshAfterGearChange(client: QueryClient) {
   return Promise.all([
     client.invalidateQueries({ queryKey: queryKeys.gear }),
+    client.invalidateQueries({ queryKey: queryKeys.serviceAll }),
     client.invalidateQueries({ queryKey: queryKeys.activitiesAll }),
     // The Trends filter bar offers the gear it finds, and filters by it.
     client.invalidateQueries({ queryKey: queryKeys.aggregateAll }),

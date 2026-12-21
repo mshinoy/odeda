@@ -1421,6 +1421,143 @@ export interface paths {
         patch: operations["api_gear_update"];
         trace?: never;
     };
+    "/api/gear/{gear_id}/service": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Service */
+        get: operations["api_service"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gear/{gear_id}/service/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Service Item Create */
+        post: operations["api_service_item_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gear/{gear_id}/service/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Service Template */
+        post: operations["api_service_template"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gear/{gear_id}/service/log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Service Log */
+        post: operations["api_service_log"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Api Service Item Delete */
+        delete: operations["api_service_item_delete"];
+        options?: never;
+        head?: never;
+        /** Api Service Item Update */
+        patch: operations["api_service_item_update"];
+        trace?: never;
+    };
+    "/api/service/items/{item_id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Service Done */
+        post: operations["api_service_done"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service/log/{log_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Api Service Log Delete */
+        delete: operations["api_service_log_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service/due": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Service Due */
+        get: operations["api_service_due"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/activities/{activity_id}/gear": {
         parameters: {
             query?: never;
@@ -4959,6 +5096,18 @@ export interface components {
              * @description Tracked distance spread over first use to last use; null when unused.
              */
             distance_per_week_km: number | null;
+            /**
+             * Service Overdue
+             * @description Service items past their interval (`edits/service.py`); filled by the list and detail.
+             * @default 0
+             */
+            service_overdue: number;
+            /**
+             * Service Soon
+             * @description Service items within their warning margin.
+             * @default 0
+             */
+            service_soon: number;
         };
         /**
          * GearList
@@ -8017,6 +8166,335 @@ export interface components {
              *     when the run has too little running to say.
              */
             form_fade?: components["schemas"]["FormFade"][] | null;
+        };
+        /** ServiceDeleted */
+        ServiceDeleted: {
+            /** Deleted */
+            deleted: boolean;
+        };
+        /** ServiceDoneRequest */
+        ServiceDoneRequest: {
+            /** Done On */
+            done_on?: string | null;
+            /**
+             * Odometer M
+             * @description Default: the gear's odometer on `done_on`.
+             */
+            odometer_m?: number | null;
+            /** Cost */
+            cost?: number | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** ServiceDoneResult */
+        ServiceDoneResult: {
+            entry: components["schemas"]["ServiceLogEntry"];
+            item: components["schemas"]["ServiceItem"];
+        };
+        /**
+         * ServiceDue
+         * @description `GET /api/service/due`: due and overdue items on gear in use, worst first.
+         */
+        ServiceDue: {
+            /** Items */
+            items: components["schemas"]["ServiceDueItem"][];
+            /** Overdue */
+            overdue: number;
+            /** Soon */
+            soon: number;
+        };
+        /** ServiceDueItem */
+        ServiceDueItem: {
+            /** Item Id */
+            item_id: number;
+            /** Gear Id */
+            gear_id: number;
+            /** Part */
+            part: string;
+            /** Name */
+            name: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "replace" | "service" | "check";
+            /** Interval M */
+            interval_m: number | null;
+            /** Interval Days */
+            interval_days: number | null;
+            /** Base On */
+            base_on: string;
+            /** Base Odometer M */
+            base_odometer_m: number;
+            /** Wear Warn */
+            wear_warn: number | null;
+            /** Wear Limit */
+            wear_limit: number | null;
+            /** Notes */
+            notes: string | null;
+            /** Active */
+            active: number;
+            /** Last Done On */
+            last_done_on: string;
+            /** Last Done Odometer M */
+            last_done_odometer_m: number;
+            /**
+             * Last Done Logged
+             * @description False while counting from the item's own start, true once a service is logged.
+             */
+            last_done_logged: boolean;
+            /** Since M */
+            since_m: number;
+            /** Age Days */
+            age_days: number;
+            /**
+             * Km Left
+             * @description Negative when past the distance interval; null without one.
+             */
+            km_left: number | null;
+            /** Days Left */
+            days_left: number | null;
+            /** Due Odometer M */
+            due_odometer_m: number | null;
+            /**
+             * Due On
+             * @description From the day interval, or estimated from the rider's weekly distance.
+             */
+            due_on: string | null;
+            /**
+             * Progress
+             * @description Share of the interval used (1.0 is due), the larger of the two intervals.
+             */
+            progress: number;
+            /** Wear Value */
+            wear_value: number | null;
+            /** Wear Measured On */
+            wear_measured_on: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "soon" | "overdue";
+            /** Reason */
+            reason: string;
+            /** Gear Name */
+            gear_name: string;
+            /** Odometer M */
+            odometer_m: number;
+        };
+        /**
+         * ServiceItem
+         * @description One thing to look after on a gear item, with where it stands now.
+         *
+         *     Progress is on the gear's odometer: `since_m` is the distance since the last
+         *     service (or since `base_on` when none is logged).
+         */
+        ServiceItem: {
+            /** Item Id */
+            item_id: number;
+            /** Gear Id */
+            gear_id: number;
+            /** Part */
+            part: string;
+            /** Name */
+            name: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "replace" | "service" | "check";
+            /** Interval M */
+            interval_m: number | null;
+            /** Interval Days */
+            interval_days: number | null;
+            /** Base On */
+            base_on: string;
+            /** Base Odometer M */
+            base_odometer_m: number;
+            /** Wear Warn */
+            wear_warn: number | null;
+            /** Wear Limit */
+            wear_limit: number | null;
+            /** Notes */
+            notes: string | null;
+            /** Active */
+            active: number;
+            /** Last Done On */
+            last_done_on: string;
+            /** Last Done Odometer M */
+            last_done_odometer_m: number;
+            /**
+             * Last Done Logged
+             * @description False while counting from the item's own start, true once a service is logged.
+             */
+            last_done_logged: boolean;
+            /** Since M */
+            since_m: number;
+            /** Age Days */
+            age_days: number;
+            /**
+             * Km Left
+             * @description Negative when past the distance interval; null without one.
+             */
+            km_left: number | null;
+            /** Days Left */
+            days_left: number | null;
+            /** Due Odometer M */
+            due_odometer_m: number | null;
+            /**
+             * Due On
+             * @description From the day interval, or estimated from the rider's weekly distance.
+             */
+            due_on: string | null;
+            /**
+             * Progress
+             * @description Share of the interval used (1.0 is due), the larger of the two intervals.
+             */
+            progress: number;
+            /** Wear Value */
+            wear_value: number | null;
+            /** Wear Measured On */
+            wear_measured_on: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "soon" | "overdue";
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * ServiceItemRequest
+         * @description `POST /api/gear/{id}/service/items` and the PATCH body. Give `interval_km`
+         *     or `interval_m`, and `interval_days`; a null on PATCH clears a field.
+         */
+        ServiceItemRequest: {
+            /** Part */
+            part?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Action */
+            action?: ("replace" | "service" | "check") | null;
+            /** Interval Km */
+            interval_km?: number | null;
+            /** Interval M */
+            interval_m?: number | null;
+            /** Interval Days */
+            interval_days?: number | null;
+            /** Base On */
+            base_on?: string | null;
+            /** Base Odometer M */
+            base_odometer_m?: number | null;
+            /** Wear Warn */
+            wear_warn?: number | null;
+            /** Wear Limit */
+            wear_limit?: number | null;
+            /** Notes */
+            notes?: string | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** ServiceLogEntry */
+        ServiceLogEntry: {
+            /** Log Id */
+            log_id: number;
+            /** Gear Id */
+            gear_id: number;
+            /** Item Id */
+            item_id: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "service" | "measurement" | "note";
+            /** Done On */
+            done_on: string;
+            /** Odometer M */
+            odometer_m: number;
+            /** Part */
+            part: string | null;
+            /** Name */
+            name: string;
+            /** Value */
+            value: number | null;
+            /** Cost */
+            cost: number | null;
+            /** Note */
+            note: string | null;
+            /** Created At */
+            created_at: string;
+        };
+        /**
+         * ServiceLogRequest
+         * @description `POST /api/gear/{id}/service/log`: a free entry (a spoke replaced), a
+         *     measurement (`kind: measurement`, `part: chain`, `value: 0.4`) or a note.
+         */
+        ServiceLogRequest: {
+            /**
+             * Kind
+             * @default note
+             * @enum {string}
+             */
+            kind: "service" | "measurement" | "note";
+            /** Name */
+            name?: string | null;
+            /** Part */
+            part?: string | null;
+            /** Item Id */
+            item_id?: number | null;
+            /** Done On */
+            done_on?: string | null;
+            /** Odometer M */
+            odometer_m?: number | null;
+            /** Value */
+            value?: number | null;
+            /** Cost */
+            cost?: number | null;
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * ServiceOverview
+         * @description `GET /api/gear/{id}/service`.
+         */
+        ServiceOverview: {
+            /** Gear Id */
+            gear_id: number;
+            /** Odometer M */
+            odometer_m: number;
+            /** Items */
+            items: components["schemas"]["ServiceItem"][];
+            /** Log */
+            log: components["schemas"]["ServiceLogEntry"][];
+            /** Overdue */
+            overdue: number;
+            /** Soon */
+            soon: number;
+            /**
+             * Templates
+             * @description Templates on offer for this kind of gear.
+             */
+            templates: string[];
+        };
+        /** ServiceTemplateRequest */
+        ServiceTemplateRequest: {
+            /** Template */
+            template: string;
+            /**
+             * Base On
+             * @description Where counting starts for the new items; default today.
+             */
+            base_on?: string | null;
+        };
+        /** ServiceTemplateResult */
+        ServiceTemplateResult: {
+            /** Created */
+            created: components["schemas"]["ServiceItem"][];
+            /**
+             * Skipped
+             * @description Parts the gear already had an item for.
+             */
+            skipped: string[];
         };
         /**
          * SetupStatus
@@ -11422,6 +11900,294 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_service: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gear_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_service_item_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gear_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceItemRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_service_template: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gear_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceTemplateResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_service_log: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gear_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceLogRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceLogEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_service_item_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceDeleted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_service_item_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceItemRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_service_done: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ServiceDoneRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceDoneResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_service_log_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                log_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceDeleted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_service_due: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceDue"];
                 };
             };
         };
