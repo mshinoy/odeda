@@ -54,7 +54,7 @@ Odeda reads and judges your plan. It also makes labelled suggestions from your o
 ## Wider reach
 
 - **Miles as well as kilometres.** *In: Settings, Units; weight stays in kilograms.*
-- **Gear components.** Chains, tyres and cleats, not only shoes.
+- **Gear components for shoes.** Bike maintenance is built (T179); shoes and cleats stay a retirement distance.
 - **Other languages.**
 - **More sources.** Strava and others, next to Garmin.
 

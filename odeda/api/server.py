@@ -69,6 +69,7 @@ from ..db import fields as fields_mod
 from ..db.store import Store
 from ..edits import exercises as relabels_mod
 from ..edits import gear as gear_mod
+from ..edits import service as service_mod
 from ..edits import overrides as ov_mod
 from ..ingest import auto_sync as auto_mod
 from ..ingest import plan_ics as plan_ics_mod
@@ -214,6 +215,17 @@ from .schemas import (
     GearDeleted,
     GearDetail,
     GearWriteRequest,
+    ServiceDeleted,
+    ServiceDoneResult,
+        ServiceDoneRequest,
+    ServiceDue,
+    ServiceItem,
+    ServiceItemRequest,
+    ServiceLogEntry,
+    ServiceLogRequest,
+    ServiceOverview,
+    ServiceTemplateRequest,
+    ServiceTemplateResult,
     OverridesSummary,
     SyncEstimate,
     SyncStartRequest,
@@ -1646,7 +1658,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def api_gear(include_retired: bool = True, kind: str | None = None) -> dict[str, Any]:
         with store() as st:
             return {
-                "gear": gear_mod.list_gear(st, include_retired, kind),
+                "gear": [
+                    {**g, **service_mod.counts_for(st, int(g["gear_id"]))}
+                    for g in gear_mod.list_gear(st, include_retired, kind)
+                ],
                 "defaults": gear_mod.list_defaults(st),
                 "kinds": list(gear_mod.GEAR_KINDS),
             }
@@ -1678,6 +1693,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "WHERE ag.gear_id = ? ORDER BY v.day DESC LIMIT 500",
                 (gear_id,),
             )
+            item = {**item, **service_mod.counts_for(st, gear_id)}
             return {"gear": item, "activities": activities}
 
     @app.patch("/api/gear/{gear_id}", response_model=GearItem)
@@ -1704,6 +1720,104 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def api_gear_delete(gear_id: int) -> dict[str, Any]:
         with store() as st:
             return {"deleted": gear_mod.delete(st, gear_id)}
+
+    # -- gear service (bike maintenance) -------------------------------------
+
+    def _service_call(fn: Any) -> Any:
+        """Run a service call, mapping its errors to 404 / 400."""
+        try:
+            return fn()
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except (service_mod.ServiceError, TypeError, ValueError) as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.get("/api/gear/{gear_id}/service", response_model=ServiceOverview)
+    def api_service(gear_id: int) -> dict[str, Any]:
+        with store() as st:
+            return _service_call(lambda: service_mod.service_overview(st, gear_id))
+
+    @app.post("/api/gear/{gear_id}/service/items", response_model=ServiceItem)
+    def api_service_item_create(
+        gear_id: int, payload: ServiceItemRequest = Body(...)
+    ) -> dict[str, Any]:
+        with store() as st:
+            def go() -> dict[str, Any]:
+                attrs = service_mod.clean_attrs(
+                    payload.model_dump(exclude_unset=True),
+                    (*service_mod.CREATABLE_ITEM, "interval_km"),
+                )
+                return service_mod.create_item(st, gear_id, **attrs)
+
+            return _service_call(go)
+
+    @app.post("/api/gear/{gear_id}/service/template", response_model=ServiceTemplateResult)
+    def api_service_template(
+        gear_id: int, payload: ServiceTemplateRequest = Body(...)
+    ) -> dict[str, Any]:
+        with store() as st:
+            return _service_call(
+                lambda: service_mod.apply_template(st, gear_id, payload.template, payload.base_on)
+            )
+
+    @app.post("/api/gear/{gear_id}/service/log", response_model=ServiceLogEntry)
+    def api_service_log(gear_id: int, payload: ServiceLogRequest = Body(...)) -> dict[str, Any]:
+        with store() as st:
+            def go() -> dict[str, Any]:
+                if payload.kind == "measurement" and payload.part and payload.value is not None:
+                    return service_mod.log_measurement(
+                        st, gear_id, payload.part, payload.value,
+                        done_on=payload.done_on, note=payload.note,
+                    )
+                return service_mod.log_entry(
+                    st, gear_id, kind=payload.kind, name=payload.name, part=payload.part,
+                    item_id=payload.item_id, done_on=payload.done_on,
+                    odometer_m_=payload.odometer_m, value=payload.value, cost=payload.cost,
+                    note=payload.note,
+                )
+
+            return _service_call(go)
+
+    @app.patch("/api/service/items/{item_id}", response_model=ServiceItem)
+    def api_service_item_update(
+        item_id: int, payload: ServiceItemRequest = Body(...)
+    ) -> dict[str, Any]:
+        with store() as st:
+            return _service_call(
+                lambda: service_mod.update_item(st, item_id, **payload.model_dump(exclude_unset=True))
+            )
+
+    @app.delete("/api/service/items/{item_id}", response_model=ServiceDeleted)
+    def api_service_item_delete(item_id: int) -> dict[str, Any]:
+        with store() as st:
+            return {"deleted": service_mod.delete_item(st, item_id)}
+
+    @app.post("/api/service/items/{item_id}/done", response_model=ServiceDoneResult)
+    def api_service_done(
+        item_id: int, payload: ServiceDoneRequest = Body(default_factory=ServiceDoneRequest)
+    ) -> dict[str, Any]:
+        with store() as st:
+            return _service_call(
+                lambda: service_mod.mark_done(
+                    st, item_id, done_on=payload.done_on, odometer_m_=payload.odometer_m,
+                    cost=payload.cost, note=payload.note,
+                )
+            )
+
+    @app.delete("/api/service/log/{log_id}", response_model=ServiceDeleted)
+    def api_service_log_delete(log_id: int) -> dict[str, Any]:
+        with store() as st:
+            return {"deleted": service_mod.delete_log(st, log_id)}
+
+    @app.get("/api/service/due", response_model=ServiceDue)
+    def api_service_due() -> dict[str, Any]:
+        with store() as st:
+            items = service_mod.due_items(st)
+            return {
+                "items": items,
+                "overdue": sum(1 for i in items if i["status"] == "overdue"),
+                "soon": sum(1 for i in items if i["status"] == "soon"),
+            }
 
     @app.put("/api/activities/{activity_id}/gear", response_model=ActivityGearResult)
     def api_set_activity_gear(

@@ -32,7 +32,7 @@ building it. When one is started, move it into `PLAN.md` as tasks and leave a po
 | 14 | Smaller leads | mixed; post-race review and digest are built, the rest are not |
 | 15 | A faster first run | ideas 1 and 2 built (T116); 3 to 5 wait for outside feedback |
 | 16 | Miles as well as kilometres | built (T170): units setting, every page, the assistant and digest, calendars in miles; gaps listed in the section |
-| 17 | Gear components | not built |
+| 17 | Gear components | built for bikes as T179 (shoes and cleats not built) |
 | 18 | Other languages | not built |
 | 19 | Deliberately not built | stays |
 | 20 | A live demo | built: odeda.run, with the read-only demo mode (T122 to T128) |
@@ -503,7 +503,7 @@ done and a replace-at distance. Its mileage is the gear's mileage since it was f
 a chain is "retire this one, add a new one" and the old one keeps its history. The retirement
 warning reuses the shoes' warning state.
 
-**Build when:** someone asks, or when the Gear page is next opened for another reason. Small.
+**Built 2026-12-21 for bikes as T179 / D47** (service items with km and day intervals, a log, chain wear, a road-bike template). A retirement distance on shoes stays as it was; components on shoes are not built.
 
 ---
 

@@ -480,6 +480,8 @@ describe("gear and routes", () => {
     remaining_m: 287660.0,
     state: "ok",
     distance_per_week_km: 7.1,
+    service_overdue: 0,
+    service_soon: 0,
   };
 
   it("reads the retired flag as a boolean, and keeps the mileage beside it", () => {

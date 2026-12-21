@@ -90,7 +90,8 @@ separately by the provider.
 | `hr_zone_mix` | time in each heart-rate zone by period, and the easy share |
 | `habits` | when you train (weekday, hour, month) and consistency |
 | `routes_summary` | the routes you repeat, with attempts and best time; one route's every attempt |
-| `gear_status` | shoes and bikes with distance, first and last use, retirement limit |
+| `gear_status` | shoes and bikes with distance, first and last use, retirement limit, and the service items due |
+| `service_status` | bike maintenance: each service item with status, km and days left, chain wear, and the recent service log |
 
 **Recovery, body and the goal**
 

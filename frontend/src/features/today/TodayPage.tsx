@@ -30,6 +30,7 @@ import { StatTiles } from "@/features/today/StatTiles";
 import { TodayCard } from "@/features/today/TodayCard";
 import { TodayPageSkeleton } from "@/features/today/TodayPageSkeleton";
 import { ReviewCard } from "@/features/race/ReviewCard";
+import { ServiceDueCard } from "@/features/today/ServiceDueCard";
 import { ProgressCard } from "@/features/today/ProgressCard";
 import { WeekColumn } from "@/features/today/WeekColumn";
 import {
@@ -96,6 +97,7 @@ export function TodayPage() {
       {setup.data && showFirstRun(setup.data) && <FirstRunCard setup={setup.data} />}
       {plan.data?.active_plan && <NamedPlanBadge plan={plan.data.active_plan} />}
       {review.data?.race && <ReviewCard review={review.data} />}
+      <ServiceDueCard />
       <div className="short:gap-3 grid gap-5 lg:min-h-[calc(100svh-13rem)] lg:grid-cols-[minmax(0,1fr)_26rem]">
         <div className="short:gap-3 flex min-w-0 flex-col gap-5">
           <div className="short:gap-3 grid gap-5 lg:grid-cols-[1.35fr_1fr]">

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { StatusDot } from "@/components/StatusDot";
 import { WearBar } from "@/features/gear/WearBar";
 import { wearLabel, wearOf, wearTone } from "@/features/gear/gearView";
+import { dueSummary } from "@/features/gear/service/serviceView";
 import { formatDate, formatDistance, formatInteger, formatPercent } from "@/lib/format";
 
 interface GearCardProps {
@@ -40,6 +41,15 @@ export function GearCard({ item, isDefaultFor, onEdit, onAssign }: GearCardProps
         <span>{formatInteger(item.activityCount)} activities</span>
         {item.lastUse && <span>last {formatDate(item.lastUse)}</span>}
       </p>
+
+      {(item.serviceOverdue > 0 || item.serviceSoon > 0) && (
+        <p className="text-xs">
+          <StatusDot
+            tone={item.serviceOverdue > 0 ? "critical" : "warning"}
+            label={`Service: ${dueSummary(item.serviceOverdue, item.serviceSoon)}`}
+          />
+        </p>
+      )}
 
       {isDefaultFor.length > 0 && (
         <p className="text-muted-foreground text-xs">Default for {isDefaultFor.join(", ")}</p>

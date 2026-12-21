@@ -735,6 +735,10 @@ class GearItem(_Model):
     state: GearState
     distance_per_week_km: float | None
     """Tracked distance spread over first use to last use; null when unused."""
+    service_overdue: int = 0
+    """Service items past their interval (`edits/service.py`); filled by the list and detail."""
+    service_soon: int = 0
+    """Service items within their warning margin."""
 
 
 class GearDefaultRule(_Model):
@@ -3851,3 +3855,163 @@ class GarminScoresView(_Model):
     battery: GarminBattery | None = None
     hr_zones: HrZoneHistory | None = None
     """Garmin's heart-rate zone setup, now and over time."""
+
+
+# ---------------------------------------------------------------------------
+# Gear service (bike maintenance)
+# ---------------------------------------------------------------------------
+
+ServiceStatus = Literal["ok", "soon", "overdue"]
+ServiceAction = Literal["replace", "service", "check"]
+ServiceLogKind = Literal["service", "measurement", "note"]
+
+
+class ServiceItem(_Model):
+    """One thing to look after on a gear item, with where it stands now.
+
+    Progress is on the gear's odometer: `since_m` is the distance since the last
+    service (or since `base_on` when none is logged).
+    """
+
+    item_id: int
+    gear_id: int
+    part: str
+    name: str
+    action: ServiceAction
+    interval_m: float | None
+    interval_days: int | None
+    base_on: str
+    base_odometer_m: float
+    wear_warn: float | None
+    wear_limit: float | None
+    notes: str | None
+    active: int
+    last_done_on: str
+    last_done_odometer_m: float
+    last_done_logged: bool
+    """False while counting from the item's own start, true once a service is logged."""
+    since_m: float
+    age_days: int
+    km_left: float | None
+    """Negative when past the distance interval; null without one."""
+    days_left: int | None
+    due_odometer_m: float | None
+    due_on: str | None
+    """From the day interval, or estimated from the rider's weekly distance."""
+    progress: float
+    """Share of the interval used (1.0 is due), the larger of the two intervals."""
+    wear_value: float | None
+    wear_measured_on: str | None
+    status: ServiceStatus
+    reason: str
+
+
+class ServiceLogEntry(_Model):
+    log_id: int
+    gear_id: int
+    item_id: int | None
+    kind: ServiceLogKind
+    done_on: str
+    odometer_m: float
+    part: str | None
+    name: str
+    value: float | None
+    cost: float | None
+    note: str | None
+    created_at: str
+
+
+class ServiceOverview(_Model):
+    """`GET /api/gear/{id}/service`."""
+
+    gear_id: int
+    odometer_m: float
+    items: list[ServiceItem]
+    log: list[ServiceLogEntry]
+    overdue: int
+    soon: int
+    templates: list[str]
+    """Templates on offer for this kind of gear."""
+
+
+class ServiceItemRequest(_Model):
+    """`POST /api/gear/{id}/service/items` and the PATCH body. Give `interval_km`
+    or `interval_m`, and `interval_days`; a null on PATCH clears a field."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    part: str | None = None
+    name: str | None = None
+    action: ServiceAction | None = None
+    interval_km: float | None = Field(None, gt=0)
+    interval_m: float | None = Field(None, gt=0)
+    interval_days: int | None = Field(None, gt=0)
+    base_on: str | None = None
+    base_odometer_m: float | None = Field(None, ge=0)
+    wear_warn: float | None = Field(None, gt=0)
+    wear_limit: float | None = Field(None, gt=0)
+    notes: str | None = None
+    active: bool | None = None
+
+
+class ServiceTemplateRequest(_Model):
+    model_config = ConfigDict(extra="forbid")
+
+    template: str
+    base_on: str | None = None
+    """Where counting starts for the new items; default today."""
+
+
+class ServiceTemplateResult(_Model):
+    created: list[ServiceItem]
+    skipped: list[str]
+    """Parts the gear already had an item for."""
+
+
+class ServiceDoneRequest(_Model):
+    model_config = ConfigDict(extra="forbid")
+
+    done_on: str | None = None
+    odometer_m: float | None = Field(None, ge=0)
+    """Default: the gear's odometer on `done_on`."""
+    cost: float | None = Field(None, ge=0)
+    note: str | None = None
+
+
+class ServiceDoneResult(_Model):
+    entry: ServiceLogEntry
+    item: ServiceItem
+
+
+class ServiceLogRequest(_Model):
+    """`POST /api/gear/{id}/service/log`: a free entry (a spoke replaced), a
+    measurement (`kind: measurement`, `part: chain`, `value: 0.4`) or a note."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: ServiceLogKind = "note"
+    name: str | None = None
+    part: str | None = None
+    item_id: int | None = None
+    done_on: str | None = None
+    odometer_m: float | None = Field(None, ge=0)
+    value: float | None = Field(None, ge=0)
+    cost: float | None = Field(None, ge=0)
+    note: str | None = None
+
+
+class ServiceDeleted(_Model):
+    deleted: bool
+
+
+class ServiceDueItem(ServiceItem):
+    gear_name: str
+    odometer_m: float
+
+
+class ServiceDue(_Model):
+    """`GET /api/service/due`: due and overdue items on gear in use, worst first."""
+
+    items: list[ServiceDueItem]
+    overdue: int
+    soon: int

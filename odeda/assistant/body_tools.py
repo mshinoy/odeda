@@ -25,6 +25,7 @@ from ..analytics import readiness as readiness_mod
 from ..analytics import routes as routes_mod
 from ..analytics import steer as steer_mod
 from ..edits import gear as gear_mod
+from ..edits import service as service_mod
 from .activity_tools import _bucket
 from .toolkit import (
     MAX_ROWS, SPORT_TYPES, Tool, _DATE, _SPORT, _avg, _capped, _clock, _day, _pace, _round, _schema,
@@ -186,7 +187,51 @@ def gear_status(store, args: Mapping[str, Any]) -> dict[str, Any]:
             "activities": g.get("activity_count"), "first_used": g.get("first_use"), "last_used": g.get("last_use"),
             "retire_at_km": _round(float(g["retirement_distance_m"]) / 1000.0, 0) if g.get("retirement_distance_m") else None,
         })
+        if not g.get("retired"):
+            ov = service_mod.service_overview(store, int(g["gear_id"]))
+            due = [_service_line(i) for i in ov["items"] if i["active"] and i["status"] != "ok"]
+            out[-1]["service"] = {"tracked_items": sum(1 for i in ov["items"] if i["active"]),
+                                  "overdue": ov["overdue"], "due_soon": ov["soon"], "due": due}
     return {"source": "gear", "gear": out}
+
+
+def _service_line(i: Mapping[str, Any]) -> dict[str, Any]:
+    """One service item as the assistant reads it: status, why, and the numbers behind it."""
+    return {
+        "item": i["name"], "part": i["part"], "status": i["status"], "why": i["reason"],
+        "km_left": i["km_left"], "days_left": i["days_left"],
+        "last_done": i["last_done_on"], "last_done_logged": i["last_done_logged"],
+        "interval_km": _round(i["interval_m"] / 1000.0, 0) if i["interval_m"] else None,
+        "interval_days": i["interval_days"], "wear_pct": i["wear_value"],
+        "next_due_on": i["due_on"],
+    }
+
+
+def service_status(store, args: Mapping[str, Any]) -> dict[str, Any]:
+    """Bike maintenance: every service item with its status, and the recent service log."""
+    rows = gear_mod.list_gear(store, include_retired=False)
+    if args.get("gear"):
+        want = str(args["gear"]).lower()
+        rows = [g for g in rows if want in gear_mod.display_name(g).lower() or want == str(g["gear_id"])]
+    out = []
+    for g in rows:
+        ov = service_mod.service_overview(store, int(g["gear_id"]))
+        if not ov["items"] and not ov["log"]:
+            continue
+        out.append({
+            "gear": gear_mod.display_name(g), "kind": g.get("kind"),
+            "odometer_km": _round(ov["odometer_m"] / 1000.0, 1),
+            "overdue": ov["overdue"], "due_soon": ov["soon"],
+            "items": [_service_line(i) for i in ov["items"] if i["active"]],
+            "recent_log": [
+                {"date": e["done_on"], "kind": e["kind"], "what": e["name"],
+                 "at_km": _round(e["odometer_m"] / 1000.0, 0), "reading_pct": e["value"],
+                 "cost": e["cost"], "note": e["note"]}
+                for e in ov["log"][:int(args.get("log", 10))]
+            ],
+        })
+    note = None if out else "No service items are tracked yet; they are added on the Gear page."
+    return {"source": "gear service", "gear": out, "note": note}
 
 
 def routes_summary(store, args: Mapping[str, Any]) -> dict[str, Any]:
@@ -303,8 +348,14 @@ TOOLS: tuple[Tool, ...] = (
          "ready', 'can I still get ready', 'how far do I get by race day'.",
          _schema({}), catchup_path),
     Tool("gear_status",
-         "Shoes and bikes with the distance on each, first and last use, and retirement limit.",
+         "Shoes and bikes with the distance on each, first and last use, and retirement limit, and for each the service items that are due or overdue.",
          _schema({"include_retired": {"type": "boolean"}}), gear_status),
+    Tool("service_status",
+         "Bike maintenance: each service item (chain, cassette, tyres, brake pads, cables, drivetrain "
+         "clean...) with its status (ok, soon, overdue), why, km and days left, last done, chain-wear "
+         "readings, and the recent service log. Optional gear (name or id) and log (entries to show). "
+         "Use for 'what does my bike need', 'when did I last change the chain'.",
+         _schema({"gear": {"type": "string"}, "log": {"type": "integer"}}), service_status),
     Tool("routes_summary",
          "Routes the athlete repeats, with attempts, first and last day, best and average time. With a "
          "route_id, every attempt in date order (to see whether a loop is getting faster).",

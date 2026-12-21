@@ -339,6 +339,50 @@ CREATE TABLE IF NOT EXISTS gear_defaults (
 );
 
 -- ---------------------------------------------------------------------------
+-- Gear service (v18): what each part of a bike needs, and what was done
+-- ---------------------------------------------------------------------------
+
+-- One row per thing to look after on a gear item (chain, tyres, a drivetrain clean).
+-- `base_*` is where counting starts when nothing has been logged yet; once a service is
+-- logged the last service is what counts, so deleting a log entry cannot lose the start.
+CREATE TABLE IF NOT EXISTS gear_service_items (
+    item_id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    gear_id          INTEGER NOT NULL REFERENCES gear (gear_id) ON DELETE CASCADE,
+    part             TEXT NOT NULL,          -- chain | cassette | tyres | ... | other
+    name             TEXT NOT NULL,
+    action           TEXT NOT NULL DEFAULT 'service', -- replace | service | check
+    interval_m       REAL,                   -- NULL = no distance interval
+    interval_days    INTEGER,                -- NULL = no time interval
+    base_on          TEXT NOT NULL,          -- ISO date counting starts
+    base_odometer_m  REAL NOT NULL,          -- gear odometer (metres) on that date
+    wear_warn        REAL,                   -- measured wear (%) that warns
+    wear_limit       REAL,                   -- measured wear (%) that means replace
+    notes            TEXT,
+    active           INTEGER NOT NULL DEFAULT 1,
+    created_at       TEXT NOT NULL,
+    updated_at       TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_gear_service_items_gear ON gear_service_items (gear_id, active);
+
+-- The log: a service done, a measurement (chain wear) or a plain note (a spoke).
+CREATE TABLE IF NOT EXISTS gear_service_log (
+    log_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    gear_id       INTEGER NOT NULL REFERENCES gear (gear_id) ON DELETE CASCADE,
+    item_id       INTEGER REFERENCES gear_service_items (item_id) ON DELETE SET NULL,
+    kind          TEXT NOT NULL DEFAULT 'service', -- service | measurement | note
+    done_on       TEXT NOT NULL,
+    odometer_m    REAL NOT NULL,                   -- gear odometer on that date
+    part          TEXT,
+    name          TEXT NOT NULL,
+    value         REAL,                            -- a measurement's reading (wear %)
+    cost          REAL,
+    note          TEXT,
+    created_at    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_gear_service_log_gear ON gear_service_log (gear_id, done_on);
+CREATE INDEX IF NOT EXISTS idx_gear_service_log_item ON gear_service_log (item_id, done_on);
+
+-- ---------------------------------------------------------------------------
 -- Routes (v2)
 -- ---------------------------------------------------------------------------
 

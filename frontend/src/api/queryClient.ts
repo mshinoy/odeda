@@ -43,6 +43,10 @@ export const queryKeys = {
   exercises: (id: string) => ["exercises", id] as const,
   fields: ["fields"] as const,
   gear: ["gear"] as const,
+  /** Bike maintenance, every gear item's and the due list, under one prefix. */
+  serviceAll: ["service"] as const,
+  service: (gearId: number) => ["service", gearId] as const,
+  serviceDue: ["service", "due"] as const,
   routes: ["routes"] as const,
   /** Every route detail: a merge or a split changes more routes than the one it names. */
   routeAll: ["route"] as const,

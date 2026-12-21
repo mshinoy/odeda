@@ -69,6 +69,32 @@ offset for mileage they already had, and a retirement threshold with a warning s
 * Mileage counts activities you have not excluded from stats, so a bad GPS fix does
   not retire your shoes early.
 
+### Bike maintenance
+
+Each gear item (bikes first) can carry **service items**: chain, cassette, chainrings, tyres,
+brake pads, cables, wheels, a lube, a full drivetrain clean. An item has an interval in
+distance, in days, or both, and is due by whichever comes first. Progress runs on the bike's
+**odometer** (the mileage it had before tracking plus the rides on it), so every ride moves
+every bar.
+
+* **Status:** OK, **Due soon** (within 15 % of the distance interval, or 14 days) and
+  **Overdue**. The Gear page lists each bike's items worst first with the distance and days
+  left; a card shows a count; **Today** shows a "Maintenance due" card only while something is
+  due; and Ask's `gear_status` and `service_status` say what is due.
+* **Done** restarts an item's count from the bike's odometer on the date you give, so
+  "I changed the chain last Tuesday" works; cost and a note are optional. The **log** keeps
+  every service with the odometer at the time, and Remove undoes one.
+* **Chain wear** is a logged reading in % (a chain checker). 0.5 % warns and 0.75 % means
+  replace by default, whatever the chain's kilometres; a reading older than the last
+  replacement is ignored, and logging one ticks off the "Chain wear check" reminder.
+* **Standard items:** *Add standard road-bike items* creates a set for a bike (lube every
+  150 km, a drivetrain clean and a chain-wear check every 600 km, chain 2,500 km, tyres 3,500
+  km, brake pads 2,500 km, cassette 7,500 km, chainrings 9,000 km, cables yearly, wheels
+  every 3,000 km or 6 months). The intervals lean short for a dusty climate; every one is
+  editable. Nothing is created until you press it, and counting starts that day.
+* A new item with nothing logged counts from the day and odometer it was created; Odeda
+  never guesses what was done before. Logging a service never edits a ride.
+
 ## Aggregates
 
 Lifetime and per-period, filterable by type, date range and gear: totals, "you have
