@@ -116,7 +116,8 @@ export function MakePage() {
         {/* On a phone: headline, the video moving, what to do now. Side by side when wide. */}
         <div className="mx-auto grid max-w-5xl items-center gap-x-10 gap-y-5 px-6 py-6 md:grid-cols-[1.2fr_1fr] md:py-12">
           <div className="flex flex-col gap-3 md:self-end">
-            <p className="display text-xl text-[var(--make-run)]">
+            <p className="display flex items-center gap-2 text-xl text-[var(--make-run)]">
+              <img src="/favicon-mark.svg" width="36" height="32" alt="" />
               Odeda wrapped{" "}
               <span lang="ml" className="malayalam ml-2 text-[var(--make-pink)]">
                 ഓടെടാ

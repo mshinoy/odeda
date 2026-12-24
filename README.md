@@ -1,6 +1,6 @@
 # Odeda
 
-**Garmin shows you what happened. Odeda tells you whether you are on track.**
+**Your watch shows you what happened. Odeda tells you whether you are on track.**
 
 **[Try the live demo at odeda.run](https://odeda.run)**: three years of synthetic training in Doha, read-only, nothing to install.
 

@@ -72,3 +72,27 @@ def test_a_demo_has_no_sign_in_even_with_a_password_set(settings, fake_ui):
     )
     assert client.get("/api/setup").status_code == 200
     assert client.get("/api/config").json()["auth_required"] is False
+
+
+class TestFrontPage:
+    """welcome.html is the front page of the demo; an install of one's own opens into the app."""
+
+    def _client(self, settings, fake_ui, demo):
+        (fake_ui / "welcome.html").write_text("<!doctype html><title>front page</title>")
+        return TestClient(create_app(replace(settings, ui_dir=fake_ui, demo=demo)))
+
+    def test_demo_root_is_the_front_page(self, settings, fake_ui):
+        client = self._client(settings, fake_ui, demo=True)
+        for path in ("/", "/welcome"):
+            assert "front page" in client.get(path).text
+
+    def test_demo_links_into_the_app_still_reach_it(self, settings, fake_ui):
+        client = self._client(settings, fake_ui, demo=True)
+        for path in ("/status", "/train/race", "/wrapped", "/make", "/routes/1"):
+            assert "data-spa-index" in client.get(path).text
+
+    def test_own_install_opens_the_app(self, settings, fake_ui):
+        client = self._client(settings, fake_ui, demo=False)
+        assert "data-spa-index" in client.get("/").text
+        assert "front page" in client.get("/welcome").text
+
