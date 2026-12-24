@@ -221,19 +221,18 @@ export function MakePage() {
           />
         </Step>
 
-        <Step number="03" title={model ? "Download it" : "See it move"}>
-          <div className="flex w-full flex-col items-center gap-4">
-            <Player
-              key={`${model ? model.year : "sample"} ${look.style} ${look.size} ${look.theme}`}
-              model={shown}
-              look={look}
-              sample={!model}
-              note={
-                model ? "Your video is made in your browser. Your files are never uploaded." : ""
-              }
-            />
-          </div>
-        </Step>
+        {model && (
+          <Step number="03" title="Download it">
+            <div className="flex w-full flex-col items-center gap-4">
+              <Player
+                key={`${model.year} ${look.style} ${look.size} ${look.theme}`}
+                model={model}
+                look={look}
+                note="Your video is made in your browser. Your files are never uploaded."
+              />
+            </div>
+          </Step>
+        )}
       </main>
     </div>
   );

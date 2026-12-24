@@ -14,9 +14,6 @@ import { SIZES, STYLES, THEMES } from "@/features/recap/options";
 import { buildRecap, DURATION_S, type RecapModel } from "@/features/recap/recapModel";
 import { useUnitsStore } from "@/store/units";
 
-/** How long a looping preview rests on its last frame. */
-const HOLD_S = 2.5;
-
 export function RecapPage() {
   const [year, setYear] = useState<number | null>(null);
   const query = useRecap(year);
@@ -128,13 +125,10 @@ export function Player({
   model,
   look,
   note,
-  sample = false,
 }: {
   model: RecapModel;
   look: RecapLook;
   note: string;
-  /** A made-up year on show: it replays by itself and there is nothing to download. */
-  sample?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const abort = useRef<AbortController | null>(null);
@@ -156,10 +150,9 @@ export function Player({
     let cancelled = false;
     const tick = (now: number) => {
       started ??= now;
-      const elapsed = (now - started) / 1000;
-      const t = Math.min(DURATION_S, sample ? elapsed % (DURATION_S + HOLD_S) : elapsed);
+      const t = Math.min(DURATION_S, (now - started) / 1000);
       drawRecap(ctx, model, look, t);
-      if (sample || t < DURATION_S) frame = requestAnimationFrame(tick);
+      if (t < DURATION_S) frame = requestAnimationFrame(tick);
     };
     void Promise.all(RECAP_FACES.map((face) => document.fonts.load(face))).finally(() => {
       if (!cancelled) frame = requestAnimationFrame(tick);
@@ -168,7 +161,7 @@ export function Player({
       cancelled = true;
       cancelAnimationFrame(frame);
     };
-  }, [model, look, run, units, exporting, sample]);
+  }, [model, look, run, units, exporting]);
 
   const download = async () => {
     const controller = new AbortController();
@@ -206,7 +199,7 @@ export function Player({
         <Button variant="outline" size="sm" disabled={exporting} onClick={() => setRun(run + 1)}>
           <RotateCcw /> Replay
         </Button>
-        {sample ? null : exporting ? (
+        {exporting ? (
           <Button variant="outline" size="sm" onClick={() => abort.current?.abort()}>
             Cancel ({Math.round((share ?? 0) * 100)}%)
           </Button>
@@ -216,7 +209,7 @@ export function Player({
           </Button>
         )}
       </div>
-      {!sample && !canEncodeVideo() && (
+      {!canEncodeVideo() && (
         <p className="text-muted-foreground text-xs">
           This browser cannot make a video. Open this page over HTTPS in Chrome, Edge or Safari.
         </p>
