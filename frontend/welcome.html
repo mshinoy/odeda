@@ -8,12 +8,12 @@
     <title>Odeda | ഓടെടാ: run like you mean it</title>
     <meta
       name="description"
-      content="Garmin shows you what happened. Odeda tells you whether you are on track. Self-hosted, open-source training analytics."
+      content="Your watch shows you what happened. Odeda tells you whether you are on track. Self-hosted, open-source training analytics."
     />
     <meta property="og:title" content="Odeda | ഓടെടാ: run like you mean it" />
     <meta
       property="og:description"
-      content="Garmin shows you what happened. Odeda tells you whether you are on track."
+      content="Your watch shows you what happened. Odeda tells you whether you are on track."
     />
     <link
       rel="icon"
@@ -33,24 +33,39 @@
         />
       </svg>
 
-      <h1>
-        Run <br class="narrow" />like<br class="wide" />
-        you <br class="narrow" /><em>mean it.</em>
-      </h1>
-      <p class="shout" lang="ml">ഓടെടാ!</p>
-      <p class="gloss">Malayalam for “run, da!”</p>
+      <div class="pitch">
+        <h1>
+          Run <br class="narrow" />like<br class="wide" />
+          you <br class="narrow" /><em>mean it.</em>
+        </h1>
+        <p class="shout" lang="ml">ഓടെടാ!</p>
+        <p class="gloss">Malayalam for “run, da!”</p>
 
-      <div class="actions">
-        <a class="button button-lime" href="/status"><span>Try the demo →</span></a>
-        <a class="button button-line" href="#install"><span>Install it</span></a>
+        <div class="actions">
+          <a class="button button-lime button-big" href="/status"><span>Try the demo →</span></a>
+          <p class="promise">No sign-up. Nothing to install.</p>
+          <a class="quiet" href="#install">or install it yourself ↓</a>
+        </div>
       </div>
+
+      <!-- The app itself, high on the page: three of its screens in turn. -->
+      <a class="peek" href="/status" aria-label="Try the demo">
+        <img
+          src="/src/welcome/shots/today.webp"
+          width="780"
+          height="1400"
+          alt="The app: today’s session, readiness and the race countdown"
+        />
+        <img src="/src/welcome/shots/flyover.webp" width="688" height="1018" alt="" />
+        <img src="/src/welcome/shots/plan.webp" width="780" height="1400" alt="" />
+      </a>
 
       <div class="stripes" aria-hidden="true"><i></i><i></i><i></i></div>
     </header>
 
     <main>
       <section class="value">
-        <p>Garmin shows you what happened.</p>
+        <p>Your watch shows you what happened.</p>
         <p><strong>Odeda tells you whether you are on track.</strong></p>
       </section>
 
@@ -197,12 +212,22 @@ docker compose up -d</code></pre>
           upload Garmin’s data export.
         </p>
         <div class="actions">
-          <a class="button button-lime" href="https://github.com/mshinoy/odeda">
+          <a class="button button-line" href="https://github.com/mshinoy/odeda">
             <span>GitHub →</span>
           </a>
-          <a class="button button-line" href="/status"><span>Try the demo</span></a>
         </div>
       </section>
+
+      <section class="last">
+        <h2>See it for yourself</h2>
+        <a class="button button-lime button-big" href="/status"><span>Try the demo →</span></a>
+        <p class="promise">No sign-up. Nothing to install.</p>
+      </section>
+
+      <!-- Sticks to the foot of the screen from the moment the hero is scrolled past. -->
+      <div class="dock">
+        <a class="button button-lime" href="/status"><span>Try the demo →</span></a>
+      </div>
     </main>
 
     <footer>
