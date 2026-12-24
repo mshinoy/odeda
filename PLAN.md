@@ -157,7 +157,7 @@ happen comes before anything that makes the app nicer.
 | 29 Assistant over your data | AC: `open` | 5 / 6 (T148 todo) |
 | 30 Fenix 8 | AD: `open` | 11 / 11 |
 | 31 Launch, and what followed | AE: `open` | 14 / 16 (T164 step 1 is the owner's) |
-| 32 Year recap | AF: `ready for review` | 4 / 4 |
+| 32 Year recap | AF: `ready for review` | 5 / 5 |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
 
