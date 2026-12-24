@@ -4,6 +4,7 @@
 import "@fontsource/barlow-condensed/700-italic.css";
 import "@fontsource/barlow-condensed/900-italic.css";
 import { Lock } from "lucide-react";
+import { useConfig } from "@/api/queries/useSettings";
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { NativeSelect } from "@/components/NativeSelect";
 import { Button } from "@/components/ui/button";
@@ -104,6 +105,10 @@ export function MakePage() {
   };
 
   const shown = model ?? sample;
+  // The public demo has a front page and a demo to send people to; an install of one's own
+  // has neither, only the app behind "/".
+  const demo = useConfig().data?.demo;
+  const away = activities ? "_blank" : undefined;
   const found = `${activities?.length ?? 0} ${activities?.length === 1 ? "activity" : "activities"} read`;
   return (
     <div
@@ -117,8 +122,11 @@ export function MakePage() {
         <div className="mx-auto grid max-w-5xl items-center gap-x-10 gap-y-5 px-6 py-6 md:grid-cols-[1.2fr_1fr] md:py-12">
           <div className="flex flex-col gap-3 md:self-end">
             <p className="display flex items-center gap-2 text-xl text-[var(--make-run)]">
-              <img src="/favicon-mark.svg" width="36" height="32" alt="" />
-              Odeda wrapped{" "}
+              {/* Another tab once there are activities: leaving would lose them. */}
+              <a href="/" target={away} className="flex items-center gap-2 hover:underline">
+                <img src="/favicon-mark.svg" width="36" height="32" alt="" />
+                Odeda wrapped
+              </a>
               <span lang="ml" className="malayalam ml-2 text-[var(--make-pink)]">
                 ഓടെടാ
               </span>
@@ -301,10 +309,40 @@ export function MakePage() {
                 look={look}
                 note="Your video is made in your browser. Your files are never uploaded."
               />
+              {demo && (
+                <p className="text-muted-foreground mt-6 max-w-md border-t pt-6 text-center">
+                  Training for a race? Odeda tells you if you're on track.{" "}
+                  <a
+                    className="text-[var(--make-run)] underline underline-offset-2"
+                    href="/status"
+                    target="_blank"
+                  >
+                    Try the demo →
+                  </a>
+                </p>
+              )}
             </div>
           </Step>
         )}
       </main>
+
+      <footer className="text-muted-foreground mx-auto flex max-w-5xl justify-center gap-6 border-t px-6 py-6 text-sm">
+        {demo && (
+          <a className="hover:underline" href="/status" target={away}>
+            Demo
+          </a>
+        )}
+        <a className="hover:underline" href="https://github.com/mshinoy/odeda" target={away}>
+          GitHub
+        </a>
+        <a
+          className="hover:underline"
+          href="#privacy"
+          onClick={() => document.getElementById("privacy")?.setAttribute("open", "")}
+        >
+          Privacy
+        </a>
+      </footer>
     </div>
   );
 }
@@ -312,7 +350,10 @@ export function MakePage() {
 /** One line under the upload box; the rest opens in place for those who want it. */
 function PrivacyNote() {
   return (
-    <details className="text-muted-foreground -mt-3 w-full text-center text-xs">
+    <details
+      id="privacy"
+      className="text-muted-foreground -mt-3 w-full scroll-mt-6 text-center text-xs"
+    >
       <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         <Lock aria-hidden className="mr-1 inline size-3 align-[-1px]" />
         Made in your browser. Your activities never reach our server.{" "}

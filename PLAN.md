@@ -157,7 +157,7 @@ happen comes before anything that makes the app nicer.
 | 29 Assistant over your data | AC: `open` | 5 / 6 (T148 todo) |
 | 30 Fenix 8 | AD: `open` | 11 / 11 |
 | 31 Launch, and what followed | AE: `open` | 14 / 16 (T164 step 1 is the owner's) |
-| 32 Year recap | AF: `ready for review` | 9 / 9 |
+| 32 Year recap | AF: `ready for review` | 10 / 10 |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
 
@@ -436,6 +436,7 @@ Asked for by the owner on 2026-12-24, to post a year of activities.
 | T187 | **"Night sprint" for `/wrapped` and its video.** The landing page's teal-black, contour lines, volt and pink; run, ride and walk checked apart under simulated colour blindness in both video themes; a touch of Malayalam from a bundled font | done (2026-12-24) | T186 |
 | T188 | **Recap opens on last year until 31 January.** The public page, the app's page and the Strava year picker | done (2026-12-24) | T187 |
 | T190 | **Name and address on every frame of the recap video.** Logo and name left, odeda.run/wrapped right, under a thin line at the foot, clear of a story's bottom 14%; totals moved up; Warp clipped away from the words | done (2026-12-24) | T188 |
+| T191 | **Links from `/wrapped`.** Logo to the front page, footer (Demo, GitHub, Privacy), "Try the demo" under the finished video; demo links only on the public demo | done (2026-12-24) | T190 |
 
 ### Phase 33 — A front page for odeda.run · Checkpoint AG: `ready for review`
 
