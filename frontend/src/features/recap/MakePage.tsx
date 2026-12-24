@@ -31,6 +31,9 @@ const PAGE_STYLE = {
 export function MakePage() {
   const [look, setLook] = useState<RecapLook>({ style: "months", size: "story", theme: "dark" });
   const studio = useRef<HTMLElement>(null);
+  const video = useRef<HTMLElement>(null);
+  // Counts presses of "Make my video", so each one plays it from the start.
+  const [made, setMade] = useState(0);
   const sample = useMemo(() => buildRecap(SAMPLE_YEAR, sampleActivities()), []);
   const [activities, setActivities] = useState<RecapActivity[] | null>(null);
   const [year, setYear] = useState<number | null>(null);
@@ -79,6 +82,7 @@ export function MakePage() {
   };
 
   const shown = model ?? sample;
+  const found = `${activities?.length ?? 0} ${activities?.length === 1 ? "activity" : "activities"} read`;
   return (
     <div
       className="dark bg-background text-foreground min-h-svh overflow-x-clip"
@@ -154,6 +158,11 @@ export function MakePage() {
             )}
           </section>
           <PrivacyNote />
+          {activities && (
+            <p role="status" className="display text-2xl text-[var(--make-walk)]">
+              ✓ {found}
+            </p>
+          )}
           <StravaConnect onActivities={load} />
           {problem && (
             <p role="alert" className="text-destructive text-sm">
@@ -219,13 +228,28 @@ export function MakePage() {
             look={look}
             onPick={(style) => setLook({ ...look, style })}
           />
+          {model && (
+            <div className="flex flex-col items-center gap-2">
+              <button
+                type="button"
+                className="display rounded-full bg-[var(--make-run)] px-10 py-4 text-3xl text-black transition hover:scale-105"
+                onClick={() => {
+                  setMade(made + 1);
+                  video.current?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                Make my video ↓
+              </button>
+              <p className="text-muted-foreground text-sm">{found}. Pick a style above first.</p>
+            </div>
+          )}
         </Step>
 
         {model && (
-          <Step number="03" title="Download it">
+          <Step number="03" title="Your video" ref={video}>
             <div className="flex w-full flex-col items-center gap-4">
               <Player
-                key={`${model.year} ${look.style} ${look.size} ${look.theme}`}
+                key={`${made} ${model.year} ${look.style} ${look.size} ${look.theme}`}
                 model={model}
                 look={look}
                 note="Your video is made in your browser. Your files are never uploaded."
