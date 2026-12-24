@@ -17,7 +17,12 @@ export function App() {
       <TooltipProvider delayDuration={150}>
         <UnitsSync />
         <PreviewNote />
-        <RouterProvider key={units} router={router} />
+        {/* The public recap page holds a visitor's activities only in memory, so it must
+            not be remounted; it reads the units itself. */}
+        <RouterProvider
+          key={window.location.pathname === "/wrapped" ? "wrapped" : units}
+          router={router}
+        />
       </TooltipProvider>
     </QueryClientProvider>
   );

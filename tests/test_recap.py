@@ -7,6 +7,7 @@ from datetime import date
 import pytest
 from fastapi.testclient import TestClient
 
+from odeda.api.preview import recap_year
 from odeda.api.server import create_app
 from odeda.db.store import Store
 from odeda.seed.synthetic import seed_database
@@ -20,13 +21,26 @@ def client(settings):
     return TestClient(create_app(settings))
 
 
-def test_defaults_to_the_latest_year(client):
+def test_defaults_to_the_latest_year(client, monkeypatch):
+    class Summer(date):
+        @classmethod
+        def today(cls):
+            return date(2026, 7, 1)
+
+    monkeypatch.setattr("odeda.api.preview.date", Summer)
     body = client.get("/api/recap").json()
     assert body["year"] == 2026
     assert body["years"] == [2026, 2025]
     days = [a["day"] for a in body["activities"]]
     assert days == sorted(days)
     assert all(d.startswith("2026-") for d in days)
+
+
+def test_january_opens_on_last_year():
+    assert recap_year([2027, 2026], date(2027, 1, 31)) == 2026
+    assert recap_year([2027], date(2027, 1, 1)) == 2027
+    assert recap_year([2027, 2026], date(2027, 2, 1)) == 2027
+    assert recap_year([], date(2027, 1, 1)) is None
 
 
 def test_an_asked_for_year(client):

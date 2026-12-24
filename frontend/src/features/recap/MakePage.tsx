@@ -9,19 +9,41 @@ import { NativeSelect } from "@/components/NativeSelect";
 import { Button } from "@/components/ui/button";
 import { readFiles } from "@/features/recap/files/readFiles";
 import type { RecapLook } from "@/features/recap/drawRecap";
+import { InAppNotice } from "@/features/recap/InAppNotice";
 import { HeroReel, RouteBackdrop, StylePicker } from "@/features/recap/MakeShowcase";
 import { SIZES, THEMES } from "@/features/recap/options";
 import { Player } from "@/features/recap/RecapPage";
 import { SAMPLE_YEAR, sampleActivities } from "@/features/recap/sample";
-import { buildRecap } from "@/features/recap/recapModel";
+import { buildRecap, defaultYear } from "@/features/recap/recapModel";
 import { StravaConnect } from "@/features/recap/StravaConnect";
 import type { RecapActivity } from "@/api/adapters";
 import { colorTokens, cssVariables, recapColors } from "@/design/tokens";
+import contours from "@/welcome/contours.svg?url";
 import { presetChoices, presetOf } from "@/lib/format";
 import { useUnitsStore } from "@/store/units";
 
 const PAGE_STYLE = {
   ...cssVariables(colorTokens.dark),
+  // "Night sprint": deep teal-black, volt for what to press, pink for speed.
+  "--background": "#071d24",
+  "--foreground": "#f4fbe9",
+  "--card": "#0c2831",
+  "--card-foreground": "#f4fbe9",
+  "--muted-foreground": "#9dc0c6",
+  "--border": "#1f4b57",
+  "--input": "#1f4b57",
+  "--primary": "#c8f135",
+  "--primary-foreground": "#071d24",
+  "--secondary": "#12333d",
+  "--secondary-foreground": "#f4fbe9",
+  "--accent": "#12333d",
+  "--accent-foreground": "#f4fbe9",
+  "--popover": "#0c2831",
+  "--popover-foreground": "#f4fbe9",
+  "--ring": "#c8f135",
+  "--make-pink": recapColors.dark.stripe,
+  backgroundImage: `url("${contours}")`,
+  backgroundSize: "800px 1200px",
   "--make-run": recapColors.dark.run,
   "--make-ride": recapColors.dark.ride,
   "--make-walk": recapColors.dark.walk,
@@ -46,7 +68,7 @@ export function MakePage() {
     () => [...new Set(activities?.map((a) => Number(a.day.slice(0, 4))))].sort((a, b) => b - a),
     [activities],
   );
-  const chosen = year ?? years[0];
+  const chosen = year ?? defaultYear(years);
   const model = useMemo(
     () =>
       activities && chosen
@@ -88,36 +110,52 @@ export function MakePage() {
       className="dark bg-background text-foreground min-h-svh overflow-x-clip"
       style={PAGE_STYLE}
     >
+      <InAppNotice />
       <header className="relative isolate">
         <RouteBackdrop />
-        <div className="mx-auto grid max-w-5xl items-center gap-10 px-6 py-12 md:grid-cols-[1.2fr_1fr]">
-          <div className="flex flex-col items-start gap-5">
-            <p className="display text-xl text-[var(--make-run)]">Odeda wrapped</p>
-            <h1 className="display text-6xl leading-[0.9] sm:text-8xl">
+        {/* On a phone: headline, the video moving, what to do now. Side by side when wide. */}
+        <div className="mx-auto grid max-w-5xl items-center gap-x-10 gap-y-5 px-6 py-6 md:grid-cols-[1.2fr_1fr] md:py-12">
+          <div className="flex flex-col gap-3 md:self-end">
+            <p className="display flex items-center gap-2 text-xl text-[var(--make-run)]">
+              <img src="/favicon-mark.svg" width="36" height="32" alt="" />
+              Odeda wrapped{" "}
+              <span lang="ml" className="malayalam ml-2 text-[var(--make-pink)]">
+                ഓടെടാ
+              </span>
+            </p>
+            <h1 className="display text-5xl leading-[0.9] sm:text-8xl">
               Your year,
               <br />
               drawn in <span className="text-[var(--make-run)]">lines</span>.
             </h1>
-            <p className="text-muted-foreground max-w-md text-lg">
-              Every run, ride and walk of the year draws itself into a 15-second video, with your
-              distance counting up underneath. Made for your story or your feed.
+            <span aria-hidden className="speed-stripe" />
+          </div>
+          <div className="flex justify-center md:col-start-2 md:row-span-2 md:row-start-1">
+            <HeroReel model={sample} />
+          </div>
+          <div className="flex flex-col items-center gap-4 md:items-start md:self-start">
+            <div className="flex flex-wrap justify-center gap-3">
+              <a
+                href="#add"
+                className="display rounded-full bg-[var(--make-run)] px-5 py-2.5 text-xl text-black transition hover:scale-105"
+              >
+                Make yours ↓
+              </a>
+              <a href="#export" className="display rounded-full border-2 px-4 py-2 text-xl">
+                No export yet?
+              </a>
+            </div>
+            <p className="text-muted-foreground max-w-md text-center text-lg md:text-left">
+              Every run, ride and walk of your year in a 15-second video, from your Strava or Garmin
+              export or your FIT, GPX and TCX files.
             </p>
-            <ul className="flex flex-wrap gap-2 text-sm">
+            <ul className="flex flex-wrap justify-center gap-2 text-sm md:justify-start">
               {["Free", "No account", "Nothing uploaded", "No maps, no place names"].map((text) => (
                 <li key={text} className="bg-card rounded-full border px-3 py-1">
                   {text}
                 </li>
               ))}
             </ul>
-            <a
-              href="#add"
-              className="display rounded-full bg-[var(--make-run)] px-8 py-3 text-2xl text-black transition hover:scale-105"
-            >
-              Make yours ↓
-            </a>
-          </div>
-          <div className="flex justify-center">
-            <HeroReel model={sample} />
           </div>
         </div>
       </header>
@@ -142,7 +180,7 @@ export function MakePage() {
                 <input
                   type="file"
                   multiple
-                  accept=".zip,.fit,.gpx,.tcx,.gz"
+                  // No `accept`: phones grey out .fit and .tcx files they do not know.
                   className="sr-only"
                   onChange={(e) => {
                     void take([...(e.target.files ?? [])]);
@@ -169,14 +207,23 @@ export function MakePage() {
               {problem}
             </p>
           )}
+          <div id="export" className="flex w-full scroll-mt-6 flex-col items-center gap-3">
+            <h3 className="display text-2xl">No export yet? Ask today, come back when it lands</h3>
+          </div>
           <div className="grid w-full gap-3 sm:grid-cols-3">
             <HowTo from="Strava" kind="run">
-              Settings, My Account, Download or Delete Your Account, Request Your Archive. It
-              arrives by email.
+              On strava.com, not the app: Settings, My Account, Download or Delete Your Account,
+              Request Your Archive. It arrives by email.{" "}
+              <ExportLink href="https://support.strava.com/hc/en-us/articles/216918437">
+                How to
+              </ExportLink>
             </HowTo>
             <HowTo from="Garmin" kind="ride">
               Account Management Centre, Export Your Data. It arrives by email, which can take a few
-              days.
+              days.{" "}
+              <ExportLink href="https://www.garmin.com/account/datamanagement/">
+                Ask Garmin
+              </ExportLink>
             </HowTo>
             <HowTo from="Just a few files" kind="walk">
               Any watch or app that saves FIT, GPX or TCX. Choose several at once.
@@ -317,6 +364,14 @@ function Step({
       </h2>
       {children}
     </section>
+  );
+}
+
+function ExportLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a className="text-foreground underline" href={href} target="_blank" rel="noreferrer">
+      {children}
+    </a>
   );
 }
 
