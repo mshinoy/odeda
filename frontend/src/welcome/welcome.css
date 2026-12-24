@@ -63,8 +63,18 @@ h2,
 }
 
 .wordmark {
-  font-size: 2.5rem;
+  font-size: clamp(1.75rem, 9.3vw, 2.5rem);
+  white-space: nowrap;
   letter-spacing: 0.02em;
+}
+.wordmark img {
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.28em;
+  margin-right: 0.15em;
+  /* The icon's own ground is the page's colour; a hairline keeps its shape. */
+  border: 1px solid var(--contour);
+  border-radius: 22%;
 }
 .wordmark > span[aria-hidden] {
   color: var(--pink);

@@ -15,15 +15,23 @@
       property="og:description"
       content="Your watch shows you what happened. Odeda tells you whether you are on track."
     />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23071d24'/%3E%3Cpath d='M9 27 17 5h6l-8 22z' fill='%23c8f135'/%3E%3Cpath d='M19 27 24 13h4l-5 14z' fill='%23ff4f7b'/%3E%3C/svg%3E"
-    />
+    <meta property="og:url" content="https://odeda.run/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://odeda.run/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/favicon-180.png" />
+    <link rel="manifest" href="/favicon.webmanifest" />
     <link rel="stylesheet" href="/src/welcome/welcome.css" />
   </head>
   <body>
     <header class="hero">
-      <p class="wordmark">Odeda <span aria-hidden="true">|</span> <span lang="ml">ഓടെടാ</span></p>
+      <p class="wordmark">
+        <img src="/favicon.svg" width="80" height="80" alt="" />
+        Odeda <span aria-hidden="true">|</span> <span lang="ml">ഓടെടാ</span>
+      </p>
 
       <svg class="route" viewBox="0 0 400 300" aria-hidden="true" preserveAspectRatio="none">
         <path
@@ -231,7 +239,10 @@ docker compose up -d</code></pre>
     </main>
 
     <footer>
-      <p class="wordmark">Odeda <span aria-hidden="true">|</span> <span lang="ml">ഓടെടാ</span></p>
+      <p class="wordmark">
+        <img src="/favicon.svg" width="80" height="80" alt="" />
+        Odeda <span aria-hidden="true">|</span> <span lang="ml">ഓടെടാ</span>
+      </p>
       <p>
         Screenshots show synthetic demo data. Not affiliated with, endorsed by, or supported by
         Garmin.
