@@ -1,6 +1,7 @@
 // One frame of the recap on a canvas. The preview and the video both come from here, so what
 // is on the page is what is saved.
 import { recapColors, type Theme } from "@/design/tokens";
+import contours from "@/welcome/contours.svg?raw";
 import {
   DRAW_S,
   HIGHLIGHTS_FROM_S,
@@ -28,8 +29,58 @@ export interface RecapLook {
 }
 
 export const RECAP_FONT = '"Barlow Condensed", "Geist Variable", sans-serif';
-/** The faces the canvas uses, to load before drawing. */
-export const RECAP_FACES = [600, 700, 900].map((w) => `italic ${w} 40px "Barlow Condensed"`);
+const MARK = "ഓടെടാ";
+const MARK_FONT = '800 52px "Anek Malayalam"';
+
+/** Loads the faces the canvas uses, before anything is drawn with them. */
+export const loadRecapFonts = () =>
+  Promise.all([
+    ...[600, 700, 900].map((w) => document.fonts.load(`italic ${w} 40px "Barlow Condensed"`)),
+    // The sample text picks the Malayalam part of the font, which a bare load would skip.
+    document.fonts.load(MARK_FONT, MARK),
+  ]);
+
+/** The map-like lines behind everything, made once. Absent where there is no `Path2D`. */
+let contourPath: Path2D | null | undefined;
+const contourLines = () =>
+  (contourPath ??=
+    typeof Path2D === "undefined" ? null : new Path2D(/ d="([^"]+)"/.exec(contours)?.[1] ?? ""));
+/** The size the lines were drawn for. */
+const CONTOUR_W = 800;
+const CONTOUR_H = 1200;
+
+function drawContours(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  colors: Colors,
+) {
+  const path = contourLines();
+  if (!path) return;
+  const scale = Math.max(width / CONTOUR_W, height / CONTOUR_H);
+  ctx.save();
+  ctx.scale(scale, scale);
+  ctx.strokeStyle = colors.contour;
+  ctx.lineWidth = 1.2;
+  ctx.globalAlpha = 0.6;
+  ctx.stroke(path);
+  ctx.restore();
+}
+
+/** Three slanted pink bars, getting shorter: speed. */
+function drawStripe(ctx: CanvasRenderingContext2D, x: number, y: number, colors: Colors) {
+  ctx.fillStyle = colors.stripe;
+  let left = x;
+  for (const w of [150, 56, 28]) {
+    ctx.beginPath();
+    ctx.moveTo(left + 9, y);
+    ctx.lineTo(left + w + 9, y);
+    ctx.lineTo(left + w, y + 14);
+    ctx.lineTo(left, y + 14);
+    ctx.fill();
+    left += w + 14;
+  }
+}
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const KIND_LABEL = { run: "RUN", ride: "RIDE", walk: "WALK" } as const;
@@ -361,6 +412,7 @@ export function drawRecap(
   ctx.lineCap = "round";
   ctx.fillStyle = colors.page;
   ctx.fillRect(0, 0, width, height);
+  drawContours(ctx, width, height, colors);
   STYLES[look.style](ctx, model, t, area, colors);
 
   // The warp flies past the edges, so the words get the page colour behind them.
@@ -385,6 +437,10 @@ export function drawRecap(
   ctx.fillStyle = colors.faint;
   ctx.fillRect(SIDE, headTop + 170, width - 2 * SIDE, 3);
   ctx.fillRect(SIDE, figuresTop - 10, width - 2 * SIDE, 3);
+  drawStripe(ctx, SIDE, headTop + 165, colors);
+  ctx.font = MARK_FONT;
+  ctx.fillStyle = colors.stripe;
+  ctx.fillText(MARK, width - SIDE, headTop + 38);
   drawFigures(ctx, model, t, figuresTop, width, colors);
   ctx.restore();
 }

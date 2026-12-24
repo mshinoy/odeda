@@ -1,3 +1,4 @@
+import "@fontsource/anek-malayalam/800.css";
 import "@fontsource/barlow-condensed/600-italic.css";
 import "@fontsource/barlow-condensed/700-italic.css";
 import "@fontsource/barlow-condensed/900-italic.css";
@@ -8,7 +9,7 @@ import { NativeSelect } from "@/components/NativeSelect";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { canEncodeVideo } from "@/features/activity/export/runExport";
-import { drawRecap, RECAP_FACES, RECAP_SIZES, type RecapLook } from "@/features/recap/drawRecap";
+import { drawRecap, loadRecapFonts, RECAP_SIZES, type RecapLook } from "@/features/recap/drawRecap";
 import { exportRecap } from "@/features/recap/exportRecap";
 import { SIZES, STYLES, THEMES } from "@/features/recap/options";
 import { buildRecap, DURATION_S, type RecapModel } from "@/features/recap/recapModel";
@@ -163,7 +164,7 @@ export function Player({
       drawRecap(ctx, model, look, t);
       if (t < DURATION_S) frame = requestAnimationFrame(tick);
     };
-    void Promise.all(RECAP_FACES.map((face) => document.fonts.load(face))).finally(() => {
+    void loadRecapFonts().finally(() => {
       if (!cancelled) frame = requestAnimationFrame(tick);
     });
     return () => {

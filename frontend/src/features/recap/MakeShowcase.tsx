@@ -1,11 +1,9 @@
 // The moving parts of the public page: lines that draw themselves behind the headline, the
 // sample video that plays beside it, and a thumbnail for each style.
 import { useEffect, useRef } from "react";
-import { drawRecap, RECAP_FACES, RECAP_SIZES, type RecapLook } from "@/features/recap/drawRecap";
+import { drawRecap, loadRecapFonts, RECAP_SIZES, type RecapLook } from "@/features/recap/drawRecap";
 import { STYLES } from "@/features/recap/options";
 import { DURATION_S, type RecapModel } from "@/features/recap/recapModel";
-
-const fonts = () => Promise.all(RECAP_FACES.map((face) => document.fonts.load(face)));
 
 const stillness = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
@@ -65,7 +63,7 @@ export function HeroReel({ model }: { model: RecapModel }) {
       );
       frame = requestAnimationFrame(tick);
     };
-    void fonts().finally(() => {
+    void loadRecapFonts().finally(() => {
       if (cancelled) return;
       if (stillness()) drawRecap(ctx, model, look(0), 12.5);
       else frame = requestAnimationFrame(tick);
@@ -167,7 +165,7 @@ function Thumb({ model, look }: { model: RecapModel; look: RecapLook }) {
       visible = entry?.isIntersecting ?? false;
       run();
     });
-    void fonts().finally(() => {
+    void loadRecapFonts().finally(() => {
       if (cancelled) return;
       ready = true;
       draw(still);

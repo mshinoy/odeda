@@ -136,6 +136,29 @@
   text-transform: uppercase;
 }
 
+/* The one word of Malayalam, upright and heavy beside the slanted English. */
+.malayalam {
+  font-family: "Anek Malayalam", sans-serif;
+  font-style: normal;
+  font-weight: 800;
+}
+
+/* Pink speed bars under the headline. */
+.speed-stripe {
+  display: block;
+  width: 11rem;
+  height: 0.5rem;
+  background: linear-gradient(
+    90deg,
+    var(--make-pink) 0 62%,
+    transparent 62% 68%,
+    var(--make-pink) 68% 86%,
+    transparent 86% 91%,
+    var(--make-pink) 91%
+  );
+  transform: skewX(-32deg);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .route-draw {
     stroke-dasharray: 1;

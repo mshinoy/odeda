@@ -18,11 +18,32 @@ import { buildRecap } from "@/features/recap/recapModel";
 import { StravaConnect } from "@/features/recap/StravaConnect";
 import type { RecapActivity } from "@/api/adapters";
 import { colorTokens, cssVariables, recapColors } from "@/design/tokens";
+import contours from "@/welcome/contours.svg?url";
 import { presetChoices, presetOf } from "@/lib/format";
 import { useUnitsStore } from "@/store/units";
 
 const PAGE_STYLE = {
   ...cssVariables(colorTokens.dark),
+  // "Night sprint": deep teal-black, volt for what to press, pink for speed.
+  "--background": "#071d24",
+  "--foreground": "#f4fbe9",
+  "--card": "#0c2831",
+  "--card-foreground": "#f4fbe9",
+  "--muted-foreground": "#9dc0c6",
+  "--border": "#1f4b57",
+  "--input": "#1f4b57",
+  "--primary": "#c8f135",
+  "--primary-foreground": "#071d24",
+  "--secondary": "#12333d",
+  "--secondary-foreground": "#f4fbe9",
+  "--accent": "#12333d",
+  "--accent-foreground": "#f4fbe9",
+  "--popover": "#0c2831",
+  "--popover-foreground": "#f4fbe9",
+  "--ring": "#c8f135",
+  "--make-pink": recapColors.dark.stripe,
+  backgroundImage: `url("${contours}")`,
+  backgroundSize: "800px 1200px",
   "--make-run": recapColors.dark.run,
   "--make-ride": recapColors.dark.ride,
   "--make-walk": recapColors.dark.walk,
@@ -95,12 +116,18 @@ export function MakePage() {
         {/* On a phone: headline, the video moving, what to do now. Side by side when wide. */}
         <div className="mx-auto grid max-w-5xl items-center gap-x-10 gap-y-5 px-6 py-6 md:grid-cols-[1.2fr_1fr] md:py-12">
           <div className="flex flex-col gap-3 md:self-end">
-            <p className="display text-xl text-[var(--make-run)]">Odeda wrapped</p>
+            <p className="display text-xl text-[var(--make-run)]">
+              Odeda wrapped{" "}
+              <span lang="ml" className="malayalam ml-2 text-[var(--make-pink)]">
+                ഓടെടാ
+              </span>
+            </p>
             <h1 className="display text-5xl leading-[0.9] sm:text-8xl">
               Your year,
               <br />
               drawn in <span className="text-[var(--make-run)]">lines</span>.
             </h1>
+            <span aria-hidden className="speed-stripe" />
           </div>
           <div className="flex justify-center md:col-start-2 md:row-span-2 md:row-start-1">
             <HeroReel model={sample} />

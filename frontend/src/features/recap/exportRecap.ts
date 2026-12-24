@@ -9,7 +9,7 @@ import {
 } from "mediabunny";
 import { exportBitrate } from "@/features/activity/export/exportPlan";
 import { CODEC_PREFERENCE } from "@/features/activity/export/runExport";
-import { drawRecap, RECAP_FACES, RECAP_SIZES, type RecapLook } from "@/features/recap/drawRecap";
+import { drawRecap, loadRecapFonts, RECAP_SIZES, type RecapLook } from "@/features/recap/drawRecap";
 import { DURATION_S, FPS, type RecapModel } from "@/features/recap/recapModel";
 
 export async function exportRecap(
@@ -27,7 +27,7 @@ export async function exportRecap(
   canvas.height = size.height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not make a canvas to draw the video on");
-  await Promise.all(RECAP_FACES.map((face) => document.fonts.load(face)));
+  await loadRecapFonts();
 
   const output = new Output({ format: new Mp4OutputFormat(), target: new BufferTarget() });
   // No wish for hardware: a browser without a hardware encoder would refuse the whole video.
