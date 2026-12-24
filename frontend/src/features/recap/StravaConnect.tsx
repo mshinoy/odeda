@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { RecapActivity } from "@/api/adapters";
+import { seasonYear } from "@/features/recap/recapModel";
 import { NativeSelect } from "@/components/NativeSelect";
 import { Button } from "@/components/ui/button";
 import { authorize, fetchYear, takeReturn } from "@/features/recap/strava";
@@ -18,7 +19,7 @@ export function StravaConnect({
   const [clientId, setClientId] = useState<string | null>(null);
   const thisYear = new Date().getFullYear();
   // Back from Strava, the address still holds what was asked for.
-  const [year, setYear] = useState(() => returningYear() ?? thisYear);
+  const [year, setYear] = useState(() => returningYear() ?? seasonYear());
   const [status, setStatus] = useState<string | null>(() =>
     returningYear() ? "Getting your activities from Strava…" : null,
   );

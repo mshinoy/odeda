@@ -17,6 +17,7 @@ whose 8 KB limit is why the track is simplified at all: 150 points encode to abo
 
 from __future__ import annotations
 
+from datetime import date
 import json
 import math
 from collections import defaultdict
@@ -233,11 +234,19 @@ def _exercises(st: Store, ids: Sequence[str]) -> dict[str, list[dict[str, Any]]]
 # ---------------------------------------------------------------- a year's recap
 
 
+def recap_year(years: list[int], today: date) -> int | None:
+    """The year a recap opens on, from those with data (newest first). All through January
+    it is still last year's that people are making, so that one while it is there."""
+    if today.month == 1 and today.year - 1 in years:
+        return today.year - 1
+    return years[0] if years else None
+
+
 def recap(st: Store, year: int | None = None) -> dict[str, Any]:
     """One year's activities with their route shapes, for the recap.
 
     A recap is made to be shared, so activities marked private are left out. Excluded
-    ones are left out as everywhere else. `year` defaults to the latest with data.
+    ones are left out as everywhere else. `year` defaults as `recap_year` says.
     """
     shared = "FROM v_activities_included WHERE COALESCE(private, 0) = 0"
     years = [
@@ -245,7 +254,7 @@ def recap(st: Store, year: int | None = None) -> dict[str, Any]:
         for r in st.query(f"SELECT DISTINCT substr(day, 1, 4) AS year {shared} ORDER BY 1 DESC")
     ]
     if year is None:
-        year = years[0] if years else None
+        year = recap_year(years, date.today())
     rows = (
         st.query(
             "SELECT activity_id, day, activity_type, distance_m, "

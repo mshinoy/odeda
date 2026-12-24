@@ -14,7 +14,7 @@ import { HeroReel, RouteBackdrop, StylePicker } from "@/features/recap/MakeShowc
 import { SIZES, THEMES } from "@/features/recap/options";
 import { Player } from "@/features/recap/RecapPage";
 import { SAMPLE_YEAR, sampleActivities } from "@/features/recap/sample";
-import { buildRecap } from "@/features/recap/recapModel";
+import { buildRecap, defaultYear } from "@/features/recap/recapModel";
 import { StravaConnect } from "@/features/recap/StravaConnect";
 import type { RecapActivity } from "@/api/adapters";
 import { colorTokens, cssVariables, recapColors } from "@/design/tokens";
@@ -68,7 +68,7 @@ export function MakePage() {
     () => [...new Set(activities?.map((a) => Number(a.day.slice(0, 4))))].sort((a, b) => b - a),
     [activities],
   );
-  const chosen = year ?? years[0];
+  const chosen = year ?? defaultYear(years);
   const model = useMemo(
     () =>
       activities && chosen

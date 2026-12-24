@@ -141,3 +141,13 @@ export function totalsAt(model: RecapModel, t: number): Totals {
   }
   return totals;
 }
+
+/** All through January it is still last year's recap that people are making. */
+export const seasonYear = (today = new Date()) =>
+  today.getFullYear() - (today.getMonth() === 0 ? 1 : 0);
+
+/** The year a recap opens on, from those with data (newest first). */
+export function defaultYear(years: number[], today = new Date()): number | undefined {
+  const season = seasonYear(today);
+  return today.getMonth() === 0 && years.includes(season) ? season : years[0];
+}
