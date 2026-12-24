@@ -3,6 +3,7 @@
 // videos stand out, whatever the app's own theme is.
 import "@fontsource/barlow-condensed/700-italic.css";
 import "@fontsource/barlow-condensed/900-italic.css";
+import { Lock } from "lucide-react";
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { NativeSelect } from "@/components/NativeSelect";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,9 @@ const PAGE_STYLE = {
 export function MakePage() {
   const [look, setLook] = useState<RecapLook>({ style: "months", size: "story", theme: "dark" });
   const studio = useRef<HTMLElement>(null);
+  const video = useRef<HTMLElement>(null);
+  // Counts presses of "Make my video", so each one plays it from the start.
+  const [made, setMade] = useState(0);
   const sample = useMemo(() => buildRecap(SAMPLE_YEAR, sampleActivities()), []);
   const [activities, setActivities] = useState<RecapActivity[] | null>(null);
   const [year, setYear] = useState<number | null>(null);
@@ -78,6 +82,7 @@ export function MakePage() {
   };
 
   const shown = model ?? sample;
+  const found = `${activities?.length ?? 0} ${activities?.length === 1 ? "activity" : "activities"} read`;
   return (
     <div
       className="dark bg-background text-foreground min-h-svh overflow-x-clip"
@@ -129,8 +134,7 @@ export function MakePage() {
           >
             <p className="display text-3xl">Drop your Strava or Garmin export here</p>
             <p className="text-muted-foreground max-w-md text-sm">
-              The export ZIP, or FIT, GPX and TCX files. They are read on this device and never
-              uploaded.
+              The export ZIP, or FIT, GPX and TCX files.
             </p>
             <Button asChild size="lg">
               <label className="cursor-pointer">
@@ -153,6 +157,12 @@ export function MakePage() {
               </p>
             )}
           </section>
+          <PrivacyNote />
+          {activities && (
+            <p role="status" className="display text-2xl text-[var(--make-walk)]">
+              ✓ {found}
+            </p>
+          )}
           <StravaConnect onActivities={load} />
           {problem && (
             <p role="alert" className="text-destructive text-sm">
@@ -218,45 +228,71 @@ export function MakePage() {
             look={look}
             onPick={(style) => setLook({ ...look, style })}
           />
-        </Step>
-
-        <Step number="03" title={model ? "Download it" : "See it move"}>
-          {!model && (
-            <p className="bg-card rounded-full border px-4 py-1 text-sm">
-              This is a made-up year.{" "}
-              <a className="underline" href="#add">
-                Add yours
-              </a>{" "}
-              to see your own.
-            </p>
+          {model && (
+            <div className="flex flex-col items-center gap-2">
+              <button
+                type="button"
+                className="display rounded-full bg-[var(--make-run)] px-10 py-4 text-3xl text-black transition hover:scale-105"
+                onClick={() => {
+                  setMade(made + 1);
+                  video.current?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                Make my video ↓
+              </button>
+              <p className="text-muted-foreground text-sm">{found}. Pick a style above first.</p>
+            </div>
           )}
-          <div className="flex w-full flex-col items-center gap-4">
-            <Player
-              key={`${model ? model.year : "sample"} ${look.style} ${look.size} ${look.theme}`}
-              model={shown}
-              look={look}
-              sample={!model}
-              note={model ? "your data stays on this device" : "yours is made the same way"}
-            />
-          </div>
         </Step>
-      </main>
 
-      <footer className="text-muted-foreground mx-auto max-w-5xl border-t px-6 py-8 text-xs">
-        <p>
-          <strong>Privacy.</strong> Files never leave your browser. There are no accounts, cookies
-          or saved data here. Built into{" "}
+        {model && (
+          <Step number="03" title="Your video" ref={video}>
+            <div className="flex w-full flex-col items-center gap-4">
+              <Player
+                key={`${made} ${model.year} ${look.style} ${look.size} ${look.theme}`}
+                model={model}
+                look={look}
+                note="Your video is made in your browser. Your files are never uploaded."
+              />
+            </div>
+          </Step>
+        )}
+      </main>
+    </div>
+  );
+}
+
+/** One line under the upload box; the rest opens in place for those who want it. */
+function PrivacyNote() {
+  return (
+    <details className="text-muted-foreground -mt-3 w-full text-center text-xs">
+      <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <Lock aria-hidden className="mr-1 inline size-3 align-[-1px]" />
+        Made in your browser. Your activities never reach our server.{" "}
+        <span className="text-foreground underline underline-offset-2">Privacy</span>
+      </summary>
+      <ul className="mx-auto mt-3 flex max-w-xl list-disc flex-col gap-1.5 pl-5 text-left">
+        <li>
+          No account, no sign-up. Close the tab and your activities are gone. Only your choice of
+          kilometres or miles is remembered, in your browser.
+        </li>
+        <li>
+          odeda.run keeps a basic visit log for about 90 days: IP address, country, page, browser
+          and the site you came from. It is served through Cloudflare.
+        </li>
+        <li>
+          The code is open source:{" "}
           <a className="underline" href="https://github.com/mshinoy/odeda">
-            Odeda
+            read it on GitHub
           </a>
-          , a self-hosted training log.{" "}
+          , or{" "}
           <a className="underline" href="https://github.com/mshinoy/odeda/issues">
-            Questions
+            ask a question
           </a>
           .
-        </p>
-      </footer>
-    </div>
+        </li>
+      </ul>
+    </details>
   );
 }
 

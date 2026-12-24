@@ -145,7 +145,7 @@ happen comes before anything that makes the app nicer.
 | 17 The nav and the pages it points to | Q: `ready for review` | 6 / 6 |
 | 18 Page redesign | R: `approved` | 5 / 5 (T70 dropped) |
 | 19 Data defects | S: `approved` | 6 / 6 (T88 dropped) |
-| 20 Race prep | T: `open` | 4 / 4 |
+| 20 Race prep | T: `open` | 5 / 5 |
 | 21 Platform | U: `open` | 4 / 4 |
 | 22 Weather and wind | V: `approved` | 6 / 6 |
 | 23 Plan rules | W: `approved` | 2 / 2 |
@@ -157,7 +157,7 @@ happen comes before anything that makes the app nicer.
 | 29 Assistant over your data | AC: `open` | 5 / 6 (T148 todo) |
 | 30 Fenix 8 | AD: `open` | 11 / 11 |
 | 31 Launch, and what followed | AE: `open` | 14 / 16 (T164 step 1 is the owner's) |
-| 32 Year recap | AF: `ready for review` | 4 / 4 |
+| 32 Year recap | AF: `ready for review` | 5 / 5 |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
 
@@ -431,6 +431,7 @@ Asked for by the owner on 2026-12-24, to post a year of activities.
 | T181 | **The recap for anyone: `/wrapped`.** A public page outside the app: Strava or Garmin export ZIPs, FIT, GPX and TCX read in the browser (own readers, no new dependency), nothing uploaded; linked from the demo's banner | done (2026-12-24) | T180 |
 | T182 | **Connect with Strava on `/wrapped`.** Off until `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET` are set; the server swaps the code and revokes, the browser reads the activities. Not tried against Strava yet; Strava's own button artwork to add before launch. Garmin's official API is left out: its programme is for approved businesses and the entry tier sends no past activities | done (2026-12-24) | T181 |
 | T183 | **`/wrapped` with something to look at.** A hero with a playing sample, numbered steps, style thumbnails drawn by the real renderer that follow size and theme, an invented sample year, sporty type, and movement that stops for those who ask for less | done (2026-12-24) | T182 |
+| T184 | **Say plainly what `/wrapped` keeps, and show how each style moves.** "In your browser" wording, a one-line note that opens into the details, visit log included; looping style thumbnails, drawn only on screen; the player step appears once there are activities, reached by "Make my video", with the count read shown | done (2026-12-24) | T183 |
 
 ### Open decisions
 
