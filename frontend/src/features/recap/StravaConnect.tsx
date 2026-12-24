@@ -65,8 +65,9 @@ export function StravaConnect({
         </Button>
       </div>
       <p className="text-muted-foreground max-w-md text-center text-xs">
-        Reads that year's activities (not the ones only you can see), in your browser. Nothing is
-        kept, and the access is given back as soon as they are loaded. Compatible with Strava.
+        Your browser reads that year's activities (not the ones only you can see) straight from
+        Strava. Our server only completes the sign-in and does not save your access. Once the list
+        is in, we ask Strava to end that access. Compatible with Strava.
       </p>
       {status && (
         <p role="status" className="text-sm">

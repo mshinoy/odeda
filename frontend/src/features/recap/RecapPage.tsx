@@ -31,7 +31,7 @@ export function RecapPage() {
       model={model}
       years={data.years}
       onYear={setYear}
-      note="private activities are left out"
+      note="The video is made in your browser. Private activities are left out."
     />
   );
 }
@@ -227,8 +227,7 @@ export function Player({
         </p>
       )}
       <p className="text-muted-foreground max-w-xl text-center text-xs">
-        15 seconds, no sound, made on this device. Route shapes only, with no map or place names;{" "}
-        {note}.
+        15 seconds, no sound. Route shapes only, with no map or place names. {note}
       </p>
     </>
   );
