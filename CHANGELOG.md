@@ -8,7 +8,7 @@ version, tagged `vMAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
-- **A footer on the recap video (T190):** the loop logo, "ODEDA | ഓടെടാ" and odeda.run/wrapped on every frame, above the part of a story that Instagram's reply bar covers. The totals moved up to make room.
+- **The recap video says where it came from (T190):** a thin line with the loop logo, "ODEDA | ഓടെടാ" and odeda.run/wrapped at the foot of every frame, above the part of a story that Instagram's reply bar covers. The totals moved up to make room, and the Warp style's routes no longer run behind the words.
 - **The recap opens on last year through January (T188):** on `/wrapped`, the app's Recap page and the Strava year picker, so a few January activities no longer turn "your year" into the new one. Other years stay in the picker.
 - **"Night sprint" for `/wrapped` and the recap video (T187):** deep teal-black with contour lines, volt for runs and buttons, pink for rides and the speed stripe, blue for walks, and ഓടെടാ on the page and the video, under the same loop logo as the front page. The light video theme has its own darker set of the same three.
 - **`/wrapped` for people arriving from Instagram (T186):** a notice inside apps whose browser may not save a video, a phone's first screen with the video moving and what to do now, links for asking for an export, a Share button for the finished video where the phone has one, and a title and picture when the link is shared. File picking no longer greys out FIT and TCX files, and changing units no longer drops the activities you added.

@@ -435,7 +435,7 @@ Asked for by the owner on 2026-12-24, to post a year of activities.
 | T186 | **`/wrapped` on a phone, from Instagram.** In-app browser notice, video first, export links, Share button, link preview added by the server, no file type filter, units no longer remount the page. Not tried on a real phone | done (2026-12-24) | T184 |
 | T187 | **"Night sprint" for `/wrapped` and its video.** The landing page's teal-black, contour lines, volt and pink; run, ride and walk checked apart under simulated colour blindness in both video themes; a touch of Malayalam from a bundled font | done (2026-12-24) | T186 |
 | T188 | **Recap opens on last year until 31 January.** The public page, the app's page and the Strava year picker | done (2026-12-24) | T187 |
-| T190 | **Footer on every frame of the recap video.** Logo, name and odeda.run/wrapped, clear of a story's bottom 14%; totals moved up | done (2026-12-24) | T188 |
+| T190 | **Name and address on every frame of the recap video.** Logo and name left, odeda.run/wrapped right, under a thin line at the foot, clear of a story's bottom 14%; totals moved up; Warp clipped away from the words | done (2026-12-24) | T188 |
 
 ### Phase 33 — A front page for odeda.run · Checkpoint AG: `ready for review`
 
