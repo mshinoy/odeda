@@ -431,7 +431,7 @@ Asked for by the owner on 2026-12-24, to post a year of activities.
 | T181 | **The recap for anyone: `/wrapped`.** A public page outside the app: Strava or Garmin export ZIPs, FIT, GPX and TCX read in the browser (own readers, no new dependency), nothing uploaded; linked from the demo's banner | done (2026-12-24) | T180 |
 | T182 | **Connect with Strava on `/wrapped`.** Off until `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET` are set; the server swaps the code and revokes, the browser reads the activities. Not tried against Strava yet; Strava's own button artwork to add before launch. Garmin's official API is left out: its programme is for approved businesses and the entry tier sends no past activities | done (2026-12-24) | T181 |
 | T183 | **`/wrapped` with something to look at.** A hero with a playing sample, numbered steps, style thumbnails drawn by the real renderer that follow size and theme, an invented sample year, sporty type, and movement that stops for those who ask for less | done (2026-12-24) | T182 |
-| T184 | **Say plainly what `/wrapped` keeps.** "In your browser" wording, a privacy list checked against the code, visit log included | done (2026-12-24) | T183 |
+| T184 | **Say plainly what `/wrapped` keeps.** "In your browser" wording, a one-line note that opens into the details, checked against the code, visit log included | done (2026-12-24) | T183 |
 
 ### Open decisions
 
