@@ -26,8 +26,8 @@ building it. When one is started, move it into `PLAN.md` as tasks and leave a po
 | 8 | Summaries that come to you | the weekly digest is built (T85); sending it to the owner is set aside (2026-12-10), see 19 |
 | 9 | Training insights | partly: the plan steer (T104) says ahead or behind and what is at risk |
 | 10 | Shareable pages and images | not built |
-| 11 | More sources (Strava and others) | not built |
-| 12 | The official Garmin API | after 500 stars; not started |
+| 11 | More sources (files first, then APIs) | not built; order and Strava limits written up 2026-12-24 |
+| 12 | The official Garmin API | business programme after 500 stars; a personal-key tier is listed, to check |
 | 13 | Rename | done (Odeda, 2026-11-17) |
 | 14 | Smaller leads | mixed; post-race review and digest are built, the rest are not |
 | 15 | A faster first run | ideas 1 and 2 built (T116); 3 to 5 wait for outside feedback |
@@ -348,15 +348,35 @@ for one view; the same idea for a plain image or page covers the rest.
 
 ---
 
-### 11. More sources: Strava and others
+### 11. More sources: files first, then APIs
 
-**Why.** Many runners are not on Garmin only, and Strava is where activities are shared. The
-Fitbit work shows the data layer can take a second source (`fitbit.py`, `fitbit_sync.py`,
-`body_composition`).
+**Why.** Many runners are not on Garmin only. athletedata.health, for comparison, sells chat over
+about 45 apps and devices (read 2026-12-24); Odeda reads Garmin and Fitbit.
 
-**Shape.** A small source interface (fetch, normalise, dedupe against existing activities),
-Strava first via its official API or its data export, then Coros, Polar, Suunto or plain
-GPX/FIT upload. The same activity from two sources must merge, not double.
+**Shape.** A small source interface (fetch, normalise, dedupe against existing activities). The
+same activity from two sources must merge, not double, so the dedupe is the first piece of work.
+
+**Order.**
+1. **FIT, GPX and TCX upload, and Strava's own bulk export file.** No approvals, no keys, and it
+   covers most watches and apps.
+2. **intervals.icu**, with the user's own API key.
+3. **Polar AccessLink** (any Polar Flow user can create a client), then **Wahoo** (access is on
+   request, with a review for production).
+4. **Garmin's personal API key** may belong at the top, see 12.
+
+**Not doing.**
+- **A Strava API connection.** Strava's API policy (effective 1 June 2026,
+  <https://www.strava.com/legal/api_policy>) bars use of its data with AI applications and
+  self-built MCP servers, and caching it beyond 7 days. Odeda is built around all three. The
+  user's export file is the route.
+- **Suunto's API**: its page says no access for personal use.
+- **An aggregator such as Terra**: from $399 a month, billed annually.
+
+**Not checked yet.** COROS and Oura (their pages did not load), and the Polar, Wahoo,
+intervals.icu and WHOOP legal terms. Read them before building on any of these.
+
+**Features athletedata has that are worth considering.** Sending the planned session to the watch,
+and a race-day fuelling plan. Food logging, lab reports and video form analysis are not planned.
 
 **Build when:** the export import (6) works and users ask for it.
 
@@ -365,6 +385,13 @@ GPX/FIT upload. The same activity from two sources must merge, not double.
 ### 12. After 500 stars: the official Garmin API
 
 *Not before. A milestone, not a date.*
+
+**Check first (2026-12-24).** Garmin's developer page
+(<https://developer.garmin.com/gc-developer-program/overview/>) now lists a personal tier:
+individuals create their own key at <https://connect.garmin.com/app/settings/personalApiToken>
+and pull activities (JSON and FIT) and health data. If that holds for a real account, it needs no
+application and no webhook, could replace the unofficial login, and does not wait for 500 stars.
+The rest of this section is about the business programme.
 
 **Why wait.** Garmin's Connect Developer Program (the Health and Activity APIs) is free but
 gated: you apply and they review the product and use case, and they have favoured businesses
