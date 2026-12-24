@@ -6,6 +6,7 @@ import { ComparePage } from "@/features/compare/ComparePage";
 import { GearPage } from "@/features/gear/GearPage";
 import { HealthPage } from "@/features/health/HealthPage";
 import { LoginPage } from "@/features/auth/LoginPage";
+import { MakePage } from "@/features/recap/MakePage";
 import { MapPage } from "@/features/map/MapPage";
 import { PlanPage } from "@/features/plan/PlanPage";
 import { RoutesToMap } from "@/features/routes/RoutesToMap";
@@ -25,6 +26,8 @@ import { TrendsPage } from "@/features/trends/TrendsPage";
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage />, errorElement: <RouteError /> },
+  // The recap for anyone's own files, without the app around it.
+  { path: "/make", element: <MakePage />, errorElement: <RouteError /> },
   {
     element: <AppShell />,
     errorElement: <RouteError />,

@@ -37,6 +37,15 @@ visitor -> Cloudflare (odeda.run) -> this machine, IPv6, port 443 (nginx) -> ode
 The edge refuses any request not addressed to the demo's own name, caps uploads at 64 KB and
 limits each visitor to ten requests a second. The demo itself refuses every change.
 
+## Connect with Strava on /make
+
+`/make` works from files with no setup. For the sign-in button, register an app at
+strava.com/settings/api with the callback domain `odeda.run`, put its client id and secret in
+`.env` beside this compose file as `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET`, and
+`docker compose up -d`. A new app serves only its owner until the athlete limit is raised
+(10 by yourself, more after Strava's review). Before opening it to others, read Strava's API
+agreement and brand guidelines: the button should be Strava's own artwork.
+
 ## Keeping it current
 
 The seed ends on the day it runs, so an untouched demo goes stale and every page turns red. `scripts/demo-refresh.sh` reseeds into a scratch volume, loads the rolling plan and swaps it in. Run it from the host's cron every other day:

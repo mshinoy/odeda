@@ -94,6 +94,7 @@ from . import auth as auth_mod
 from . import gym as gym_mod
 from .cache import CacheWarmer, cached
 from . import preview as preview_mod
+from . import strava as strava_mod
 from .schemas import (
     ActivityDetail,
     Aggregate,
@@ -112,6 +113,10 @@ from .schemas import (
     ActivityList,
     ActivityPreviews,
     Recap,
+    StravaCode,
+    StravaConfig,
+    StravaRevoke,
+    StravaToken,
     ActivityRouteRequest,
     ActivityRouteResult,
     ActivityStreams,
@@ -423,7 +428,13 @@ def warm_caches(settings: Settings) -> None:
 log = logging.getLogger(__name__)
 
 #: POST routes that only read, and so stay open on a read-only demo.
-DEMO_ALLOWED_WRITES = frozenset({"/api/plan/upload/preview", "/api/plan/table/preview"})
+#: The Strava pair writes nothing here either: they pass a sign-in through.
+DEMO_ALLOWED_WRITES = frozenset({
+    "/api/plan/upload/preview",
+    "/api/plan/table/preview",
+    "/api/strava/token",
+    "/api/strava/revoke",
+})
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -1313,6 +1324,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(400, f"at most {MAX_PREVIEWS} ids at once")
         with store() as st:
             return {"polylines": preview_mod.polylines(st, ids)}
+
+    @app.get("/api/strava/config", response_model=StravaConfig)
+    def api_strava_config() -> dict[str, Any]:
+        return {"client_id": strava_mod.client_id()}
+
+    @app.post("/api/strava/token", response_model=StravaToken)
+    def api_strava_token(payload: StravaCode) -> dict[str, Any]:
+        try:
+            return {"access_token": strava_mod.access_token(payload.code)}
+        except strava_mod.StravaError as exc:
+            raise HTTPException(502, f"Strava sign-in failed: {exc}") from None
+
+    @app.post("/api/strava/revoke", status_code=204)
+    def api_strava_revoke(payload: StravaRevoke) -> Response:
+        try:
+            strava_mod.revoke(payload.token)
+        except strava_mod.StravaError as exc:
+            raise HTTPException(502, f"Strava did not take the access back: {exc}") from None
+        return Response(status_code=204)
 
     @app.get("/api/recap", response_model=Recap)
     def api_recap(year: int | None = Query(None, ge=1990, le=2100)) -> dict[str, Any]:

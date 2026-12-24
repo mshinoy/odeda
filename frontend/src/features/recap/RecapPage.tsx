@@ -37,7 +37,6 @@ const THEMES: [RecapLook["theme"], string][] = [
 
 export function RecapPage() {
   const [year, setYear] = useState<number | null>(null);
-  const [look, setLook] = useState<RecapLook>({ style: "months", size: "story", theme: "dark" });
   const query = useRecap(year);
   const data = query.data;
   const model = useMemo(() => (data?.year ? buildRecap(data.year, data.activities) : null), [data]);
@@ -45,16 +44,38 @@ export function RecapPage() {
   if (query.error) return <p role="alert">Could not load the recap: {query.error.message}</p>;
   if (!data) return <p className="text-muted-foreground text-sm">Loading your year…</p>;
   if (!model) return <p className="text-muted-foreground text-sm">No activities to recap yet.</p>;
+  return (
+    <RecapStudio
+      model={model}
+      years={data.years}
+      onYear={setYear}
+      note="private activities are left out"
+    />
+  );
+}
 
+/** The choices, the player and the download, for a year from wherever it came. */
+export function RecapStudio({
+  model,
+  years,
+  onYear,
+  note,
+}: {
+  model: RecapModel;
+  years: number[];
+  onYear: (year: number) => void;
+  note: string;
+}) {
+  const [look, setLook] = useState<RecapLook>({ style: "months", size: "story", theme: "dark" });
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="flex flex-wrap items-center justify-center gap-3">
         <NativeSelect
           aria-label="Year"
           value={model.year}
-          onChange={(e) => setYear(Number(e.target.value))}
+          onChange={(e) => onYear(Number(e.target.value))}
         >
-          {data.years.map((y) => (
+          {years.map((y) => (
             <option key={y} value={y}>
               {y}
             </option>
@@ -84,6 +105,7 @@ export function RecapPage() {
         key={`${model.year} ${look.style} ${look.size} ${look.theme}`}
         model={model}
         look={look}
+        note={note}
       />
     </div>
   );
@@ -120,7 +142,7 @@ function Choice<T extends string>({
   );
 }
 
-function Player({ model, look }: { model: RecapModel; look: RecapLook }) {
+function Player({ model, look, note }: { model: RecapModel; look: RecapLook; note: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const abort = useRef<AbortController | null>(null);
   const [run, setRun] = useState(0);
@@ -211,8 +233,8 @@ function Player({ model, look }: { model: RecapModel; look: RecapLook }) {
         </p>
       )}
       <p className="text-muted-foreground max-w-xl text-center text-xs">
-        15 seconds, no sound, made on this device. Route shapes only, with no map or place names;
-        private activities are left out.
+        15 seconds, no sound, made on this device. Route shapes only, with no map or place names;{" "}
+        {note}.
       </p>
     </>
   );
