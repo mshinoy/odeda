@@ -67,6 +67,89 @@ function drawContours(
   ctx.restore();
 }
 
+/** The front page's loop, from `public/favicon-mark.svg`, and where its drawing sits. */
+const LOOP = "M43 16C62 14 72 29 68 44S53 66 34 63S12 48 15 34S27 18 43 16Z";
+const LOOP_BOX = { x: 7, y: 9, w: 69, h: 62 };
+const SITE = "odeda.run/wrapped";
+/** A story's reply bar covers about this share of its foot. */
+export const STORY_CLEAR = 0.14;
+/** The baseline of the footer's last line: clear of the reply bar on a story. */
+export const footerBase = (size: RecapSize) => {
+  const { height } = RECAP_SIZES[size];
+  return Math.round(size === "story" ? height * (1 - STORY_CLEAR) - 8 : height - 36);
+};
+
+const LOGO = { w: 54, h: 48, gap: 16 };
+/** The least room between the name and the address when they share a line. */
+const FOOTER_GAP = 40;
+const NAME = "ODEDA  |  ";
+
+/** Where the two halves of the footer go: side by side when both fit with room between,
+ * otherwise the address on a line of its own, centred, so they can never collide. */
+export function footerLayout(brandW: number, siteW: number, room: number, base: number) {
+  const stacked = brandW + FOOTER_GAP + siteW > room;
+  const brandBase = stacked ? base - 62 : base;
+  return {
+    stacked,
+    brandBase,
+    brandX: stacked ? SIDE + (room - brandW) / 2 : SIDE,
+    siteX: SIDE + (stacked ? (room - siteW) / 2 : room - siteW),
+    /** The thin line above it all. */
+    ruleY: brandBase - 68,
+  };
+}
+
+/** Measures the footer's words and says where they go. */
+function measureFooter(ctx: CanvasRenderingContext2D, width: number, base: number) {
+  ctx.font = font(900, 52);
+  const nameW = ctx.measureText(NAME).width;
+  const siteW = ctx.measureText(SITE).width;
+  ctx.font = MARK_FONT;
+  const markW = ctx.measureText(MARK).width;
+  const brandW = LOGO.w + LOGO.gap + nameW + markW;
+  return { nameW, ...footerLayout(brandW, siteW, width - 2 * SIDE, base) };
+}
+
+/** Who made it and where to make one: a thin line, the loop and name, and the address. */
+function drawFooter(
+  ctx: CanvasRenderingContext2D,
+  at: ReturnType<typeof measureFooter>,
+  base: number,
+  width: number,
+  colors: Colors,
+) {
+  ctx.fillStyle = colors.faint;
+  ctx.fillRect(SIDE, at.ruleY, width - 2 * SIDE, 2);
+  if (typeof Path2D !== "undefined") {
+    ctx.save();
+    ctx.translate(at.brandX, at.brandBase - 42);
+    ctx.scale(LOGO.w / LOOP_BOX.w, LOGO.h / LOOP_BOX.h);
+    ctx.translate(-LOOP_BOX.x, -LOOP_BOX.y);
+    ctx.strokeStyle = colors.run;
+    ctx.lineWidth = 11;
+    ctx.stroke(new Path2D(LOOP));
+    ctx.beginPath();
+    ctx.arc(63, 24, 8.5, 0, Math.PI * 2);
+    ctx.fillStyle = colors.stripe;
+    ctx.fill();
+    ctx.strokeStyle = colors.page;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+  }
+  const x = at.brandX + LOGO.w + LOGO.gap;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.font = font(900, 52);
+  ctx.fillStyle = colors.ink;
+  ctx.fillText(NAME, x, at.brandBase);
+  ctx.fillStyle = colors.run;
+  ctx.fillText(SITE, at.siteX, base);
+  ctx.font = MARK_FONT;
+  ctx.fillStyle = colors.ink;
+  ctx.fillText(MARK, x + at.nameW, at.brandBase);
+}
+
 /** Three slanted pink bars, getting shorter: speed. */
 function drawStripe(ctx: CanvasRenderingContext2D, x: number, y: number, colors: Colors) {
   ctx.fillStyle = colors.stripe;
@@ -404,7 +487,10 @@ export function drawRecap(
   const story = look.size === "story";
   // A story's top and bottom sit under the app's own buttons, so it keeps clear of them.
   const headTop = story ? 120 : 48;
-  const figuresTop = height - (story ? 540 : 436);
+  const base = footerBase(look.size);
+  const footer = measureFooter(ctx, width, base);
+  // The totals end 391 below their top; the footer's line follows.
+  const figuresTop = footer.ruleY - 415;
   const area = { x: SIDE, y: headTop + 200, w: width - 2 * SIDE, h: figuresTop - headTop - 230 };
 
   ctx.save();
@@ -413,16 +499,15 @@ export function drawRecap(
   ctx.fillStyle = colors.page;
   ctx.fillRect(0, 0, width, height);
   drawContours(ctx, width, height, colors);
-  STYLES[look.style](ctx, model, t, area, colors);
-
-  // The warp flies past the edges, so the words get the page colour behind them.
+  ctx.save();
+  // The warp flies past the edges: held between the two rules, it never crosses the words.
   if (look.style === "warp") {
-    ctx.globalAlpha = 0.82;
-    ctx.fillStyle = colors.page;
-    ctx.fillRect(0, 0, width, headTop + 170);
-    ctx.fillRect(0, figuresTop - 10, width, height - figuresTop + 10);
-    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.rect(0, headTop + 173, width, figuresTop - 10 - (headTop + 173));
+    ctx.clip();
   }
+  STYLES[look.style](ctx, model, t, area, colors);
+  ctx.restore();
 
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
@@ -438,9 +523,7 @@ export function drawRecap(
   ctx.fillRect(SIDE, headTop + 170, width - 2 * SIDE, 3);
   ctx.fillRect(SIDE, figuresTop - 10, width - 2 * SIDE, 3);
   drawStripe(ctx, SIDE, headTop + 165, colors);
-  ctx.font = MARK_FONT;
-  ctx.fillStyle = colors.stripe;
-  ctx.fillText(MARK, width - SIDE, headTop + 38);
   drawFigures(ctx, model, t, figuresTop, width, colors);
+  drawFooter(ctx, footer, base, width, colors);
   ctx.restore();
 }
