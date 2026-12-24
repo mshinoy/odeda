@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { buttonVariants } from "@/components/ui/button";
 import { useMemo } from "react";
 import type { ActivityPage } from "@/api/queries/useActivities";
 import { useActivities } from "@/api/queries/useActivities";
@@ -75,6 +77,9 @@ export function ActivitiesPage() {
       <div className="flex items-center gap-3">
         <span className="text-muted-foreground text-sm tabular-nums">{results?.rangeLabel}</span>
         <div className="ml-auto flex items-center gap-2">
+          <Link to="/recap" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            Year recap
+          </Link>
           {state.view === "cards" && (
             <SortSelect
               sort={state.sort}

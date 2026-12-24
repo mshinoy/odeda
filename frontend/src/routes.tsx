@@ -18,6 +18,7 @@ import { SettingsPage } from "@/features/settings/SettingsPage";
 import { AppShell } from "@/features/shell/AppShell";
 import { NotFound } from "@/features/shell/NotFound";
 import { RouteError } from "@/features/shell/RouteError";
+import { RecapPage } from "@/features/recap/RecapPage";
 import { RacePage } from "@/features/race/RacePage";
 import { TodayPage } from "@/features/today/TodayPage";
 import { TrendsPage } from "@/features/trends/TrendsPage";
@@ -52,6 +53,7 @@ export const router = createBrowserRouter([
           { path: "trends", element: <Redirect to="/train/trends" /> },
           { path: "activities", element: <ActivitiesPage /> },
           { path: "activities/:id", element: <ActivityPage /> },
+          { path: "recap", element: <RecapPage /> },
           { path: "map", element: <MapPage /> },
           { path: "health", element: <HealthPage /> },
           // The list of routes lives on the map now; old links keep their ?route= and ?kind=.

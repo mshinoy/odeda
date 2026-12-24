@@ -490,6 +490,37 @@ export function toActivityPreviews(raw: Schemas["ActivityPreviews"]): ActivityPr
   return raw.polylines;
 }
 
+export interface RecapActivity {
+  day: string;
+  type: string;
+  distanceM: number;
+  movingS: number;
+  elevationGainM: number;
+  /** Encoded route pieces, or "" without GPS. */
+  shape: string;
+}
+
+export interface Recap {
+  year: number | null;
+  years: number[];
+  activities: RecapActivity[];
+}
+
+export function toRecap(raw: Schemas["Recap"]): Recap {
+  return {
+    year: raw.year,
+    years: raw.years,
+    activities: raw.activities.map((a) => ({
+      day: a.day,
+      type: a.activity_type,
+      distanceM: a.distance_m ?? 0,
+      movingS: a.moving_s ?? 0,
+      elevationGainM: a.elevation_gain_m ?? 0,
+      shape: a.shape,
+    })),
+  };
+}
+
 /** `gear_ids` comes from SQLite's group_concat: "3,7" or null. */
 function parseGearIds(value: string | null): number[] {
   if (value === null || value === "") return [];

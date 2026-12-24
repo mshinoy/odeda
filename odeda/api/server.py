@@ -111,6 +111,7 @@ from .schemas import (
     ActivityGearResult,
     ActivityList,
     ActivityPreviews,
+    Recap,
     ActivityRouteRequest,
     ActivityRouteResult,
     ActivityStreams,
@@ -1312,6 +1313,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(400, f"at most {MAX_PREVIEWS} ids at once")
         with store() as st:
             return {"polylines": preview_mod.polylines(st, ids)}
+
+    @app.get("/api/recap", response_model=Recap)
+    def api_recap(year: int | None = Query(None, ge=1990, le=2100)) -> dict[str, Any]:
+        """A year's activities and route shapes, for the recap page."""
+        with store() as st:
+            return preview_mod.recap(st, year)
 
     @app.get("/api/activities/{activity_id}", response_model=ActivityDetail)
     def api_activity(
