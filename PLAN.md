@@ -157,7 +157,7 @@ happen comes before anything that makes the app nicer.
 | 29 Assistant over your data | AC: `open` | 5 / 6 (T148 todo) |
 | 30 Fenix 8 | AD: `open` | 11 / 11 |
 | 31 Launch, and what followed | AE: `open` | 14 / 16 (T164 step 1 is the owner's) |
-| 32 Year recap | AF: `ready for review` | 3 / 3 |
+| 32 Year recap | AF: `ready for review` | 4 / 4 |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
 
@@ -430,6 +430,7 @@ Asked for by the owner on 2026-12-24, to post a year of activities.
 | T180 | **Year recap video.** `GET /api/recap` (a year's activities and simplified route shapes, private and excluded ones left out) and a `/recap` page reached from Activities: a 15 s canvas animation in four styles (Months, Glyph, Stack, Warp), Story 9:16 or Feed 3:4, dark or light, with the year's highlights, downloaded as an MP4 encoded in the browser. Barlow Condensed for its type. No map, no place names. A test export found that asking for a hardware encoder made browsers without one refuse; the recap no longer asks | done (2026-12-24) | — |
 | T181 | **The recap for anyone: `/make`.** A public page outside the app: Strava or Garmin export ZIPs, FIT, GPX and TCX read in the browser (own readers, no new dependency), nothing uploaded; linked from the demo's banner | done (2026-12-24) | T180 |
 | T182 | **Connect with Strava on `/make`.** Off until `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET` are set; the server swaps the code and revokes, the browser reads the activities. Not tried against Strava yet; Strava's own button artwork to add before launch. Garmin's official API is left out: its programme is for approved businesses and the entry tier sends no past activities | done (2026-12-24) | T181 |
+| T183 | **`/make` with something to look at.** A hero with a playing sample, numbered steps, style thumbnails drawn by the real renderer that follow size and theme, an invented sample year, sporty type, and movement that stops for those who ask for less | done (2026-12-24) | T182 |
 
 ### Open decisions
 

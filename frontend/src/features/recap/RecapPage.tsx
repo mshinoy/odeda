@@ -8,32 +8,14 @@ import { NativeSelect } from "@/components/NativeSelect";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { canEncodeVideo } from "@/features/activity/export/runExport";
-import {
-  drawRecap,
-  RECAP_FACES,
-  RECAP_SIZES,
-  type RecapLook,
-  type RecapSize,
-  type RecapStyle,
-} from "@/features/recap/drawRecap";
+import { drawRecap, RECAP_FACES, RECAP_SIZES, type RecapLook } from "@/features/recap/drawRecap";
 import { exportRecap } from "@/features/recap/exportRecap";
+import { SIZES, STYLES, THEMES } from "@/features/recap/options";
 import { buildRecap, DURATION_S, type RecapModel } from "@/features/recap/recapModel";
 import { useUnitsStore } from "@/store/units";
 
-const STYLES: [RecapStyle, string][] = [
-  ["months", "Months"],
-  ["glyph", "Glyph"],
-  ["stack", "Stack"],
-  ["warp", "Warp"],
-];
-const SIZES: [RecapSize, string][] = [
-  ["story", "Story 9:16"],
-  ["feed", "Feed 3:4"],
-];
-const THEMES: [RecapLook["theme"], string][] = [
-  ["dark", "Dark"],
-  ["light", "Light"],
-];
+/** How long a looping preview rests on its last frame. */
+const HOLD_S = 2.5;
 
 export function RecapPage() {
   const [year, setYear] = useState<number | null>(null);
@@ -142,7 +124,18 @@ function Choice<T extends string>({
   );
 }
 
-function Player({ model, look, note }: { model: RecapModel; look: RecapLook; note: string }) {
+export function Player({
+  model,
+  look,
+  note,
+  sample = false,
+}: {
+  model: RecapModel;
+  look: RecapLook;
+  note: string;
+  /** A made-up year on show: it replays by itself and there is nothing to download. */
+  sample?: boolean;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const abort = useRef<AbortController | null>(null);
   const [run, setRun] = useState(0);
@@ -163,9 +156,10 @@ function Player({ model, look, note }: { model: RecapModel; look: RecapLook; not
     let cancelled = false;
     const tick = (now: number) => {
       started ??= now;
-      const t = Math.min(DURATION_S, (now - started) / 1000);
+      const elapsed = (now - started) / 1000;
+      const t = Math.min(DURATION_S, sample ? elapsed % (DURATION_S + HOLD_S) : elapsed);
       drawRecap(ctx, model, look, t);
-      if (t < DURATION_S) frame = requestAnimationFrame(tick);
+      if (sample || t < DURATION_S) frame = requestAnimationFrame(tick);
     };
     void Promise.all(RECAP_FACES.map((face) => document.fonts.load(face))).finally(() => {
       if (!cancelled) frame = requestAnimationFrame(tick);
@@ -174,7 +168,7 @@ function Player({ model, look, note }: { model: RecapModel; look: RecapLook; not
       cancelled = true;
       cancelAnimationFrame(frame);
     };
-  }, [model, look, run, units, exporting]);
+  }, [model, look, run, units, exporting, sample]);
 
   const download = async () => {
     const controller = new AbortController();
@@ -205,14 +199,14 @@ function Player({ model, look, note }: { model: RecapModel; look: RecapLook; not
         height={size.height}
         role="img"
         aria-label={`Animation of the routes of ${model.year}`}
-        className="h-[min(72svh,900px)] max-w-full rounded-lg border object-contain"
+        className="h-auto max-h-[min(72svh,900px)] w-auto max-w-full rounded-lg border"
         style={{ aspectRatio: `${size.width} / ${size.height}` }}
       />
       <div className="flex items-center gap-2">
         <Button variant="outline" size="sm" disabled={exporting} onClick={() => setRun(run + 1)}>
           <RotateCcw /> Replay
         </Button>
-        {exporting ? (
+        {sample ? null : exporting ? (
           <Button variant="outline" size="sm" onClick={() => abort.current?.abort()}>
             Cancel ({Math.round((share ?? 0) * 100)}%)
           </Button>
@@ -222,7 +216,7 @@ function Player({ model, look, note }: { model: RecapModel; look: RecapLook; not
           </Button>
         )}
       </div>
-      {!canEncodeVideo() && (
+      {!sample && !canEncodeVideo() && (
         <p className="text-muted-foreground text-xs">
           This browser cannot make a video. Open this page over HTTPS in Chrome, Edge or Safari.
         </p>

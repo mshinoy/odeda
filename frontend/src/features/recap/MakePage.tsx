@@ -1,17 +1,36 @@
 // The recap for anyone, outside the app: their files are read in their browser, or their
-// Strava list is fetched by it. Nothing about them is kept.
-import { useMemo, useState } from "react";
+// Strava list is fetched by it. Nothing about them is kept. The page is always dark, so the
+// videos stand out, whatever the app's own theme is.
+import "@fontsource/barlow-condensed/700-italic.css";
+import "@fontsource/barlow-condensed/900-italic.css";
+import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { NativeSelect } from "@/components/NativeSelect";
 import { Button } from "@/components/ui/button";
 import { readFiles } from "@/features/recap/files/readFiles";
-import { RecapStudio } from "@/features/recap/RecapPage";
+import type { RecapLook } from "@/features/recap/drawRecap";
+import { HeroReel, RouteBackdrop, StylePicker } from "@/features/recap/MakeShowcase";
+import { SIZES, THEMES } from "@/features/recap/options";
+import { Player } from "@/features/recap/RecapPage";
+import { SAMPLE_YEAR, sampleActivities } from "@/features/recap/sample";
 import { buildRecap } from "@/features/recap/recapModel";
 import { StravaConnect } from "@/features/recap/StravaConnect";
 import type { RecapActivity } from "@/api/adapters";
+import { colorTokens, cssVariables, recapColors } from "@/design/tokens";
 import { presetChoices, presetOf } from "@/lib/format";
 import { useUnitsStore } from "@/store/units";
 
+const PAGE_STYLE = {
+  ...cssVariables(colorTokens.dark),
+  "--make-run": recapColors.dark.run,
+  "--make-ride": recapColors.dark.ride,
+  "--make-walk": recapColors.dark.walk,
+  colorScheme: "dark",
+} as CSSProperties;
+
 export function MakePage() {
+  const [look, setLook] = useState<RecapLook>({ style: "months", size: "story", theme: "dark" });
+  const studio = useRef<HTMLElement>(null);
+  const sample = useMemo(() => buildRecap(SAMPLE_YEAR, sampleActivities()), []);
   const [activities, setActivities] = useState<RecapActivity[] | null>(null);
   const [year, setYear] = useState<number | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
@@ -35,11 +54,12 @@ export function MakePage() {
     [activities, chosen],
   );
 
-  const load = (found: RecapActivity[], empty: string) => {
+  const load = useCallback((found: RecapActivity[], empty: string) => {
     setYear(null);
     setActivities(found.length ? found : null);
     setProblem(found.length ? null : empty);
-  };
+    if (found.length) studio.current?.scrollIntoView({ behavior: "smooth" });
+  }, []);
 
   const take = async (files: File[]) => {
     if (files.length === 0) return;
@@ -57,92 +77,250 @@ export function MakePage() {
     }
   };
 
+  const shown = model ?? sample;
   return (
-    <main className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 py-10">
-      <header className="text-center">
-        <h1 className="text-3xl font-semibold">Your year in lines</h1>
-        <p className="text-muted-foreground mt-2 text-sm">
-          A 15-second video of your runs, rides and walks. Nothing about you is stored.
-        </p>
+    <div
+      className="dark bg-background text-foreground min-h-svh overflow-x-clip"
+      style={PAGE_STYLE}
+    >
+      <header className="relative isolate">
+        <RouteBackdrop />
+        <div className="mx-auto grid max-w-5xl items-center gap-10 px-6 py-12 md:grid-cols-[1.2fr_1fr]">
+          <div className="flex flex-col items-start gap-5">
+            <p className="display text-xl text-[var(--make-run)]">Odeda wrapped</p>
+            <h1 className="display text-6xl leading-[0.9] sm:text-8xl">
+              Your year,
+              <br />
+              drawn in <span className="text-[var(--make-run)]">lines</span>.
+            </h1>
+            <p className="text-muted-foreground max-w-md text-lg">
+              Every run, ride and walk of the year draws itself into a 15-second video, with your
+              distance counting up underneath. Made for your story or your feed.
+            </p>
+            <ul className="flex flex-wrap gap-2 text-sm">
+              {["Free", "No account", "Nothing uploaded", "No maps, no place names"].map((text) => (
+                <li key={text} className="bg-card rounded-full border px-3 py-1">
+                  {text}
+                </li>
+              ))}
+            </ul>
+            <a
+              href="#add"
+              className="display rounded-full bg-[var(--make-run)] px-8 py-3 text-2xl text-black transition hover:scale-105"
+            >
+              Make yours ↓
+            </a>
+          </div>
+          <div className="flex justify-center">
+            <HeroReel model={sample} />
+          </div>
+        </div>
       </header>
 
-      <NativeSelect
-        aria-label="Units"
-        value={presetOf(units) ?? "metric"}
-        onChange={(e) =>
-          setUnits(presetChoices(e.target.value === "imperial" ? "imperial" : "metric"))
-        }
-      >
-        <option value="metric">Kilometres</option>
-        <option value="imperial">Miles</option>
-      </NativeSelect>
+      <main className="mx-auto flex max-w-5xl flex-col gap-20 px-6 py-16">
+        <Step number="01" title="Add your activities" id="add">
+          <section
+            className="bg-card flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed p-10 text-center transition hover:border-[var(--make-run)]"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              void take([...e.dataTransfer.files]);
+            }}
+          >
+            <p className="display text-3xl">Drop your Strava or Garmin export here</p>
+            <p className="text-muted-foreground max-w-md text-sm">
+              The export ZIP, or FIT, GPX and TCX files. They are read on this device and never
+              uploaded.
+            </p>
+            <Button asChild size="lg">
+              <label className="cursor-pointer">
+                Choose files
+                <input
+                  type="file"
+                  multiple
+                  accept=".zip,.fit,.gpx,.tcx,.gz"
+                  className="sr-only"
+                  onChange={(e) => {
+                    void take([...(e.target.files ?? [])]);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            </Button>
+            {progress && (
+              <p role="status" className="text-sm">
+                {progress}
+              </p>
+            )}
+          </section>
+          <StravaConnect onActivities={load} />
+          {problem && (
+            <p role="alert" className="text-destructive text-sm">
+              {problem}
+            </p>
+          )}
+          <div className="grid w-full gap-3 sm:grid-cols-3">
+            <HowTo from="Strava" kind="run">
+              Settings, My Account, Download or Delete Your Account, Request Your Archive. It
+              arrives by email.
+            </HowTo>
+            <HowTo from="Garmin" kind="ride">
+              Account Management Centre, Export Your Data. It arrives by email, which can take a few
+              days.
+            </HowTo>
+            <HowTo from="Just a few files" kind="walk">
+              Any watch or app that saves FIT, GPX or TCX. Choose several at once.
+            </HowTo>
+          </div>
+        </Step>
 
-      <section
-        className="border-input flex w-full flex-col items-center gap-3 rounded-xl border border-dashed p-8 text-center"
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={(e) => {
-          e.preventDefault();
-          void take([...e.dataTransfer.files]);
-        }}
-      >
-        <p className="font-medium">Drop your Strava or Garmin export here</p>
-        <p className="text-muted-foreground text-xs">
-          The export ZIP, or FIT, GPX and TCX files. They are read on this device and never
-          uploaded.
-        </p>
-        <Button asChild variant="outline" size="sm">
-          <label className="cursor-pointer">
-            Choose files
-            <input
-              type="file"
-              multiple
-              accept=".zip,.fit,.gpx,.tcx,.gz"
-              className="sr-only"
-              onChange={(e) => {
-                void take([...(e.target.files ?? [])]);
-                e.target.value = "";
-              }}
+        <Step number="02" title="Pick your look" ref={studio}>
+          <div className="flex w-full flex-wrap items-center justify-center gap-3">
+            <Segmented
+              label="Size"
+              options={SIZES}
+              value={look.size}
+              onPick={(size) => setLook({ ...look, size })}
             />
-          </label>
-        </Button>
-        {progress && (
-          <p role="status" className="text-sm">
-            {progress}
-          </p>
-        )}
-      </section>
+            <Segmented
+              label="Video theme"
+              options={THEMES}
+              value={look.theme}
+              onPick={(theme) => setLook({ ...look, theme })}
+            />
+            <NativeSelect
+              aria-label="Units"
+              value={presetOf(units) ?? "metric"}
+              onChange={(e) =>
+                setUnits(presetChoices(e.target.value === "imperial" ? "imperial" : "metric"))
+              }
+            >
+              <option value="metric">Kilometres</option>
+              <option value="imperial">Miles</option>
+            </NativeSelect>
+            {model && (
+              <NativeSelect
+                aria-label="Year"
+                value={model.year}
+                onChange={(e) => setYear(Number(e.target.value))}
+              >
+                {years.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </NativeSelect>
+            )}
+          </div>
+          <StylePicker
+            key={JSON.stringify(units)}
+            model={shown}
+            look={look}
+            onPick={(style) => setLook({ ...look, style })}
+          />
+        </Step>
 
-      <StravaConnect onActivities={load} />
+        <Step number="03" title={model ? "Download it" : "See it move"}>
+          {!model && (
+            <p className="bg-card rounded-full border px-4 py-1 text-sm">
+              This is a made-up year.{" "}
+              <a className="underline" href="#add">
+                Add yours
+              </a>{" "}
+              to see your own.
+            </p>
+          )}
+          <div className="flex w-full flex-col items-center gap-4">
+            <Player
+              key={`${model ? model.year : "sample"} ${look.style} ${look.size} ${look.theme}`}
+              model={shown}
+              look={look}
+              sample={!model}
+              note={model ? "your data stays on this device" : "yours is made the same way"}
+            />
+          </div>
+        </Step>
+      </main>
 
-      {problem && (
-        <p role="alert" className="text-destructive text-sm">
-          {problem}
-        </p>
-      )}
-      {model && (
-        <RecapStudio
-          model={model}
-          years={years}
-          onYear={setYear}
-          note="your data stays on this device"
-        />
-      )}
-
-      <footer className="text-muted-foreground max-w-xl space-y-2 text-xs">
-        <p>
-          <strong>Getting your export.</strong> Strava: Settings, My Account, Download or Delete
-          Your Account, Request Your Archive. Garmin: Account Management Centre, Export Your Data.
-          Both arrive by email, which can take a while.
-        </p>
+      <footer className="text-muted-foreground mx-auto max-w-5xl border-t px-6 py-8 text-xs">
         <p>
           <strong>Privacy.</strong> Files never leave your browser. There are no accounts, cookies
-          or saved data here. Questions:{" "}
+          or saved data here. Built into{" "}
+          <a className="underline" href="https://github.com/mshinoy/odeda">
+            Odeda
+          </a>
+          , a self-hosted training log.{" "}
           <a className="underline" href="https://github.com/mshinoy/odeda/issues">
-            github.com/mshinoy/odeda
+            Questions
           </a>
           .
         </p>
       </footer>
-    </main>
+    </div>
+  );
+}
+
+function Step({
+  number,
+  title,
+  id,
+  ref,
+  children,
+}: {
+  number: string;
+  title: string;
+  id?: string;
+  ref?: React.Ref<HTMLElement>;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} ref={ref} className="flex scroll-mt-6 flex-col items-center gap-6">
+      <h2 className="display flex w-full items-baseline gap-3 border-b pb-2 text-4xl sm:text-5xl">
+        <span className="text-[var(--make-run)]">{number}</span>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function HowTo({ from, kind, children }: { from: string; kind: string; children: ReactNode }) {
+  return (
+    <div
+      className="bg-card rounded-xl border border-t-4 p-4"
+      style={{ borderTopColor: `var(--make-${kind})` }}
+    >
+      <h3 className="display text-2xl">{from}</h3>
+      <p className="text-muted-foreground mt-1 text-sm">{children}</p>
+    </div>
+  );
+}
+
+function Segmented<T extends string>({
+  label,
+  options,
+  value,
+  onPick,
+}: {
+  label: string;
+  options: [T, string][];
+  value: T;
+  onPick: (value: T) => void;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex overflow-hidden rounded-lg border-2">
+      {options.map(([key, text]) => (
+        <button
+          key={key}
+          type="button"
+          role="radio"
+          aria-checked={value === key}
+          onClick={() => onPick(key)}
+          className="display aria-checked:bg-foreground aria-checked:text-background px-4 py-1.5 text-lg"
+        >
+          {text}
+        </button>
+      ))}
+    </div>
   );
 }
