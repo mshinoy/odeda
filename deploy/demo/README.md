@@ -7,6 +7,10 @@ only synthetic data, behind Cloudflare. Nothing here is needed to use Odeda your
 visitor -> Cloudflare (odeda.run) -> this machine, IPv6, port 443 (nginx) -> odeda-demo
 ```
 
+On a demo, `/` is the front page (`frontend/welcome.html`) and "Try the demo" leads to
+`/status`. Its screenshots (`frontend/src/welcome/shots/`) are phone views of the demo itself,
+never of real data.
+
 1. **Image.** `docker compose up -d --build` builds it from this checkout (pull `main` first).
    **The maps need a Mapbox token.** Put it in `.env` as `MAPBOX_TOKEN`. The page never holds
    it: it asks the edge for map data under `/mapbox/`, and the edge adds the token on the
