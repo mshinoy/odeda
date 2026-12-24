@@ -204,3 +204,28 @@ export function applyTokens(theme: Theme, root: HTMLElement = document.documentE
   root.classList.toggle("dark", theme === "dark");
   root.style.colorScheme = theme;
 }
+
+/**
+ * The recap video's own colours. It is a picture to post, so it does not follow the app's
+ * theme: the person picks light or dark for the video itself.
+ */
+export const recapColors = {
+  light: {
+    page: "#f2ede3",
+    ink: "#181715",
+    muted: "#8f887a",
+    faint: "#c4bdb1",
+    run: "#ea5220",
+    ride: "#1b67d6",
+    walk: "#169460",
+  },
+  dark: {
+    page: "#232323",
+    ink: "#ffffff",
+    muted: "#a5a29b",
+    faint: "#55534f",
+    run: "#ff5a14",
+    ride: "#3d8bff",
+    walk: "#2fd08a",
+  },
+} as const;

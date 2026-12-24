@@ -477,6 +477,27 @@ class ActivityListRow(ActivityRow):
     """A gym session's exercises, relabels applied; empty for anything else."""
 
 
+class RecapActivity(_Model):
+    day: str
+    activity_type: str
+    distance_m: float | None
+    moving_s: float | None
+    """Moving time, or the elapsed time where there is none."""
+    elevation_gain_m: float | None
+    shape: str
+    """The route as in `ActivityPreviews.polylines`; empty without GPS."""
+
+
+class Recap(_Model):
+    """`GET /api/recap`: a year's activities, private ones left out."""
+
+    year: int | None
+    """None only when there are no activities at all."""
+    years: list[int]
+    """Every year with activities, latest first."""
+    activities: list[RecapActivity]
+
+
 class ActivityPreviews(_Model):
     """`GET /api/activities/previews`: each asked-for activity's route for its card."""
 

@@ -343,6 +343,9 @@ for one view; the same idea for a plain image or page covers the rest.
 
 **Build when:** the video export is settled and the privacy trim exists.
 
+**Built since:** the year recap video (T180 in `PLAN.md`): route shapes only, four styles.
+**Ideas left for it:** hide route starts and ends, choose activity types, a still image.
+
 ---
 
 ### 11. More sources: Strava and others

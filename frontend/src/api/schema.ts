@@ -1087,6 +1087,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/recap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Api Recap
+         * @description A year's activities and route shapes, for the recap page.
+         */
+        get: operations["api_recap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/activities/{activity_id}": {
         parameters: {
             query?: never;
@@ -7347,6 +7367,45 @@ export interface components {
             rhr: number;
         };
         /**
+         * Recap
+         * @description `GET /api/recap`: a year's activities, private ones left out.
+         */
+        Recap: {
+            /**
+             * Year
+             * @description None only when there are no activities at all.
+             */
+            year: number | null;
+            /**
+             * Years
+             * @description Every year with activities, latest first.
+             */
+            years: number[];
+            /** Activities */
+            activities: components["schemas"]["RecapActivity"][];
+        };
+        /** RecapActivity */
+        RecapActivity: {
+            /** Day */
+            day: string;
+            /** Activity Type */
+            activity_type: string;
+            /** Distance M */
+            distance_m: number | null;
+            /**
+             * Moving S
+             * @description Moving time, or the elapsed time where there is none.
+             */
+            moving_s: number | null;
+            /** Elevation Gain M */
+            elevation_gain_m: number | null;
+            /**
+             * Shape
+             * @description The route as in `ActivityPreviews.polylines`; empty without GPS.
+             */
+            shape: string;
+        };
+        /**
          * ReclusterRequest
          * @description `POST /api/routes/recluster` body. Routes the user pinned are left alone.
          */
@@ -11197,6 +11256,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActivityPreviews"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_recap: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recap"];
                 };
             };
             /** @description Validation Error */

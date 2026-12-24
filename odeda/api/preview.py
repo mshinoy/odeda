@@ -228,3 +228,47 @@ def _exercises(st: Store, ids: Sequence[str]) -> dict[str, list[dict[str, Any]]]
         session = gym_mod.exercises_from_payload(payload, relabels.get(row["activity_id"]))
         out[row["activity_id"]] = session["exercises"]
     return out
+
+
+# ---------------------------------------------------------------- a year's recap
+
+
+def recap(st: Store, year: int | None = None) -> dict[str, Any]:
+    """One year's activities with their route shapes, for the recap.
+
+    A recap is made to be shared, so activities marked private are left out. Excluded
+    ones are left out as everywhere else. `year` defaults to the latest with data.
+    """
+    shared = "FROM v_activities_included WHERE COALESCE(private, 0) = 0"
+    years = [
+        int(r["year"])
+        for r in st.query(f"SELECT DISTINCT substr(day, 1, 4) AS year {shared} ORDER BY 1 DESC")
+    ]
+    if year is None:
+        year = years[0] if years else None
+    rows = (
+        st.query(
+            "SELECT activity_id, day, activity_type, distance_m, "
+            f"COALESCE(moving_time_s, duration_s) AS moving_s, elevation_gain_m {shared} "
+            "AND substr(day, 1, 4) = ? ORDER BY start_time_local, activity_id",
+            [str(year)],
+        )
+        if year is not None
+        else []
+    )
+    shapes = polylines(st, [r["activity_id"] for r in rows])
+    return {
+        "year": year,
+        "years": years,
+        "activities": [
+            {
+                "day": r["day"],
+                "activity_type": r["activity_type"],
+                "distance_m": r["distance_m"],
+                "moving_s": r["moving_s"],
+                "elevation_gain_m": r["elevation_gain_m"],
+                "shape": shapes.get(r["activity_id"], ""),
+            }
+            for r in rows
+        ],
+    }

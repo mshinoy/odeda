@@ -74,6 +74,7 @@ last tag is `v0.3.0` (19 Nov 2026). Nothing is in progress on a branch. The repo
 is public (github.com/mshinoy/odeda) and the demo is live at odeda.run.
 
 **Built and in the app:**
+- **Year recap** (32): a 15 s video of a year's runs, rides and walks, in four styles, to post.
 - **MVP** (`v0.1.0`, phases 0 to 15), the tidy-up (16) and the data defects (19).
 - **Today** (17, 21): the day's session and what became of it, readiness and sleep, the race countdown
   with a finish range and the race-morning weather, this week and last week by day, the weeks of
@@ -156,6 +157,7 @@ happen comes before anything that makes the app nicer.
 | 29 Assistant over your data | AC: `open` | 5 / 6 (T148 todo) |
 | 30 Fenix 8 | AD: `open` | 11 / 11 |
 | 31 Launch, and what followed | AE: `open` | 14 / 16 (T164 step 1 is the owner's) |
+| 32 Year recap | AF: `ready for review` | 1 / 1 |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
 
@@ -418,6 +420,14 @@ Publishing the demo and the project, then the catch-up path, race-morning weathe
 | T175b | **The gaps T170 left.** Server-worded paces, the assistant's keys (`weekly_km_*`, `km_min`), weather, the Ask prompt, digest, race review, catch-up and race weather cards, and weight (kg only before) follow the choice per measure; every `km`/`kg`/`°C`/`km/h` literal in `odeda/` and `frontend/src/` audited. Done so far: interval and lap paces, set distances, race projection pace, best-effort pace, weather band labels, the digest's weight line, the plan preview line, the assistant's keys (`weekly_km_*`, `km_min`) renamed per measure with rates (`load_per_km`, `watts_per_kg`) and percentages left alone, body and gym weight, wind and rain on the page, split length follows the distance unit only | done (2026-12-13) | T175a |
 | T175c | **No confusion with incoming data.** Every ingest path audited for the unit each field arrives in; one named helper per conversion (`units.garmin_export_*`, `garmin_weight_kg`, `google_health_weight_kg`); `docs/units.md` lists source, field, arrives as, stored as; one real-shaped sample per source asserted in `tests/test_units_incoming.py` (including a real FIT binary and Open-Meteo bodies). Open-Meteo is asked for Celsius, km/h and mm by name and an answer whose `hourly_units` differ is refused, not converted. The Garmin export's speed (read as mm/s) is cross-checked against distance / time and distrusted when it is out by more than 2x. Findings: `floorsAscendedInMeters` was a fallback for the floor count and is removed (no stored row affected); the export speed unit is unverified; details descriptors' `factor` is ignored on purpose | done (2026-12-13) | T175a |
 | T175d | **Docs and check.** `docs/honest-limits.md`, README/features/configuration/architecture, CHANGELOG, FUTURE §16 updated; `docs/units.md` is new. Each unit flipped and each page walked in the browser against real data (see the PR) | done (2026-12-13) | T175b, T175c |
+
+### Phase 32 — Year recap · Checkpoint AF: `ready for review`
+
+Asked for by the owner on 2026-12-24, to post a year of activities.
+
+| ID | Task | Status | Depends on |
+|---|---|---|---|
+| T180 | **Year recap video.** `GET /api/recap` (a year's activities and simplified route shapes, private and excluded ones left out) and a `/recap` page reached from Activities: a 15 s canvas animation in four styles (Months, Glyph, Stack, Warp), Story 9:16 or Feed 3:4, dark or light, with the year's highlights, downloaded as an MP4 encoded in the browser. Barlow Condensed for its type. No map, no place names. A test export found that asking for a hardware encoder made browsers without one refuse; the recap no longer asks | done (2026-12-24) | — |
 
 ### Open decisions
 

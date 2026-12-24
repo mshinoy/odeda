@@ -27,6 +27,15 @@ activities; what you actually have is **one route you have run 163 times**.
 * **Indoor activities degrade gracefully.** A treadmill run has no route and no
   track, and everything else still works.
 
+## Year recap
+
+**Year recap** on the Activities page plays a year's runs, rides and walks as a 15-second
+animation with running totals. Pick a style (Months, Glyph, Stack or Warp), a size (Story 9:16
+or Feed 3:4) and dark or light, then **Download video** for an MP4. The browser makes the video
+and uploads nothing. It draws route shapes only, without a map or place names, and leaves out
+activities marked private or excluded from statistics. A shape can still be recognised by
+someone who knows the area.
+
 ## Your edits survive every sync
 
 Garmin gets things wrong. The design point:

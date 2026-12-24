@@ -31,7 +31,7 @@ import {
 } from "@/features/activity/readout";
 
 /** H.264 first: it is what Instagram and YouTube want. The rest are for browsers without it. */
-const CODEC_PREFERENCE: VideoCodec[] = ["avc", "hevc", "vp9", "av1"];
+export const CODEC_PREFERENCE: VideoCodec[] = ["avc", "hevc", "vp9", "av1"];
 
 /** How many frames in a row one map draws before taking another stretch. */
 const FRAME_BLOCK = 8;
