@@ -1,0 +1,741 @@
+/* The front page of odeda.run (welcome.html): "Night sprint". It is a page of its own, with no
+   script and none of the app's styles, so a phone loads it quickly. */
+@import "@fontsource-variable/geist";
+@import "@fontsource/barlow-condensed/900-italic.css";
+@import "@fontsource/anek-malayalam/800.css";
+
+:root {
+  --night: #071d24;
+  --contour: #1f4b57;
+  --volt: #c8f135;
+  --pink: #ff4f7b;
+  --ink: #eef6f4;
+  --ink-soft: #a9c2c4;
+  --display: "Barlow Condensed", sans-serif;
+  --malayalam: "Anek Malayalam", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--night);
+  color-scheme: dark;
+}
+
+body {
+  color: var(--ink);
+  font:
+    1.25rem/1.55 "Geist Variable",
+    sans-serif;
+  overflow-x: clip;
+}
+
+/* The map under everything. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("./contours.svg") center / max(100%, 800px) repeat;
+  opacity: 0.5;
+}
+
+h1,
+h2,
+.button,
+.wordmark,
+.value strong,
+.ask li {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+/* The wordmark keeps its Malayalam half in the Malayalam face. */
+[lang="ml"] {
+  font-family: var(--malayalam);
+  font-style: normal;
+  font-weight: 800;
+}
+
+.wordmark {
+  font-size: clamp(1.75rem, 9.3vw, 2.5rem);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.wordmark img {
+  width: 1.2em;
+  height: auto;
+  vertical-align: -0.2em;
+  margin-right: 0.15em;
+}
+/* The Malayalam face has no italic: lean it to match "Odeda". */
+.wordmark > [lang="ml"] {
+  display: inline-block;
+  transform: skew(-12deg);
+}
+.wordmark > span[aria-hidden] {
+  color: var(--pink);
+  padding: 0 0.2em;
+}
+
+/* ---- Hero ---------------------------------------------------------------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* the stripes and the route run off both sides */
+  padding: 1.25rem max(1.25rem, calc(50% - 34rem)) 8.5rem;
+}
+h1 {
+  font-size: clamp(3.25rem, min(20vw, 9.5svh), 9rem);
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+  margin-top: 1.25rem;
+}
+h1 em {
+  font-style: inherit;
+  white-space: nowrap;
+  color: var(--volt);
+}
+
+.wide {
+  display: none;
+}
+
+.shout {
+  font-size: clamp(3rem, min(21vw, 10svh), 11rem);
+  line-height: 1.25;
+  color: var(--volt);
+  transform: skew(-12deg) rotate(-4deg);
+  transform-origin: left center;
+  margin-top: 0.5rem;
+  white-space: nowrap;
+  width: max-content;
+  text-shadow: 0.045em 0.045em 0 var(--pink);
+  animation: lunge 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.gloss {
+  color: var(--ink-soft);
+  font-size: 1.25rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 1.1rem;
+  padding-left: 0.4rem;
+}
+
+.button {
+  display: inline-block;
+  transform: skew(-12deg);
+  padding: 0.7rem 1.4rem;
+  font-size: 1.7rem;
+  line-height: 1.2;
+  text-decoration: none;
+  border: 2px solid var(--volt);
+  transition:
+    translate 0.15s,
+    box-shadow 0.15s;
+}
+.button span {
+  display: inline-block;
+  transform: skew(12deg);
+}
+/* The January promo: smaller and outlined, so "Try the demo" stays the one thing to press. */
+.promo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+  max-width: 24rem;
+  margin-top: 0.75rem;
+  padding: 0.45rem 0.7rem 0.5rem;
+  border: 1px solid var(--contour);
+  border-left: 0.3rem solid var(--pink);
+  background: rgb(7 29 36 / 0.85);
+}
+.promo h2 {
+  font-size: 1.25rem;
+  line-height: 1.1;
+  margin: 0;
+}
+.promo h2::after {
+  content: none;
+}
+.promo p {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+.promo .button {
+  font-size: 1.05rem;
+  padding: 0.2rem 0.6rem;
+  margin-right: 0.3rem;
+}
+
+/* A sample of the recap, drawn here: a few kilobytes and no video to download. Stopped
+   (reduced motion), it shows every month drawn, which is its poster. */
+.sample {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 9rem;
+  aspect-ratio: 9 / 16;
+  margin-top: 0.5rem;
+  background: var(--night);
+  border: 1px solid var(--contour);
+  border-radius: 0.75rem;
+  fill: none;
+}
+.sample text {
+  fill: var(--ink);
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+}
+.sample-year {
+  font-size: 34px;
+}
+.sample text.sample-month,
+.sample text.sample-note {
+  fill: var(--ink-soft);
+  font-size: 11px;
+}
+.sample path {
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: months 9s linear infinite;
+  animation-delay: calc(var(--m) * 0.45s);
+  animation-fill-mode: backwards;
+}
+.sample path.sample-stripe {
+  stroke: var(--pink);
+  stroke-width: 5;
+  stroke-dasharray: none;
+  animation: none;
+}
+
+.button-big {
+  font-size: clamp(1.7rem, 8.5vw, 2.2rem);
+  padding: 0.8rem 1.4rem;
+  white-space: nowrap;
+}
+.hero .actions .button-big {
+  width: calc(100% - 0.6rem);
+  max-width: 22rem;
+  text-align: center;
+}
+.promise {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+.quiet {
+  color: var(--ink-soft);
+  font-size: 1.15rem;
+  text-underline-offset: 0.2em;
+}
+
+/* The screens take turns: each shows for four seconds of twelve. */
+.peek {
+  display: grid;
+  width: min(100%, 22rem, 60svh);
+  aspect-ratio: 3 / 4;
+  margin: 1.5rem auto 0;
+  rotate: -2deg;
+  border: 2px solid var(--volt);
+  border-radius: 1.5rem;
+  overflow: hidden;
+  background: #0d0d0d;
+  box-shadow: 0.6rem 0.6rem 0 var(--pink);
+}
+.peek img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  animation: turn 12s infinite;
+}
+.peek img:first-child {
+  opacity: 1;
+}
+.peek img:nth-child(2) {
+  animation-delay: -8s;
+}
+.peek img:nth-child(3) {
+  animation-delay: -4s;
+}
+
+/* A sticky foot inside <main> cannot rise above main's own top, so it appears only once
+   the hero is scrolled past, with no script. */
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: 0.7rem 1.25rem calc(0.7rem + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.dock .button {
+  pointer-events: auto;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.6);
+}
+.last {
+  text-align: center;
+}
+.last h2::after {
+  margin-inline: auto;
+}
+.last .promise {
+  max-width: none;
+  margin-top: 0.9rem;
+}
+
+.button-lime {
+  background: var(--volt);
+  color: var(--night);
+}
+.button-line {
+  color: var(--ink);
+  background: var(--night);
+}
+.button:hover {
+  translate: 0 -2px;
+  box-shadow: 5px 5px 0 var(--pink);
+}
+a:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
+}
+
+.route {
+  position: absolute;
+  inset: 3rem 0 auto;
+  width: 100%;
+  height: 30rem;
+  z-index: -1;
+  fill: none;
+}
+.route-line {
+  stroke: var(--volt);
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.45;
+  stroke-dasharray: 1;
+  animation: draw 3.2s ease-in-out both;
+}
+
+/* Diagonal speed stripes across the foot of the hero. */
+.stripes {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: 1.5rem;
+  height: 5.5rem;
+  transform: rotate(-4deg);
+  z-index: -1;
+}
+.stripes i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--h);
+  top: var(--y);
+  background: repeating-linear-gradient(
+    115deg,
+    var(--c) 0 var(--dash),
+    transparent var(--dash) calc(var(--dash) + var(--gap))
+  );
+  /* One repeat of the gradient, measured along the x axis, so the drift loops. */
+  --period: calc((var(--dash) + var(--gap)) * 1.1034);
+  width: calc(110% + var(--period));
+  animation: drift var(--t) linear infinite;
+}
+.stripes i:nth-child(1) {
+  --c: var(--volt);
+  --y: 0;
+  --h: 2.25rem;
+  --dash: 180px;
+  --gap: 26px;
+  --t: 2.4s;
+}
+.stripes i:nth-child(2) {
+  --c: var(--pink);
+  --y: 2.75rem;
+  --h: 0.9rem;
+  --dash: 120px;
+  --gap: 40px;
+  --t: 1.4s;
+}
+.stripes i:nth-child(3) {
+  --c: var(--volt);
+  --y: 4.4rem;
+  --h: 0.3rem;
+  --dash: 60px;
+  --gap: 50px;
+  --t: 0.9s;
+}
+
+/* ---- Sections ------------------------------------------------------------ */
+section,
+footer {
+  padding: 4rem max(1.25rem, calc(50% - 34rem));
+}
+
+h2 {
+  font-size: clamp(2.75rem, 11vw, 4.5rem);
+  line-height: 0.95;
+  margin-bottom: 1rem;
+}
+h2::after {
+  content: "";
+  display: block;
+  width: 4.5rem;
+  height: 0.45rem;
+  margin-top: 0.6rem;
+  background: linear-gradient(90deg, var(--volt) 70%, var(--pink) 70%);
+  transform: skew(-30deg);
+}
+
+section p {
+  max-width: 32rem;
+  color: var(--ink-soft);
+}
+.small {
+  font-size: 1.125rem;
+  margin-top: 0.75rem;
+}
+
+.value {
+  background: var(--volt);
+  color: var(--night);
+  padding-block: 3rem;
+}
+.value p {
+  color: inherit;
+  max-width: none;
+  font-size: 1.5rem;
+}
+.value strong {
+  display: block;
+  font-size: clamp(2.75rem, 11vw, 5.5rem);
+  line-height: 0.95;
+  margin-top: 0.5rem;
+}
+
+.split {
+  display: grid;
+  gap: 2rem;
+}
+
+.shots {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.shots img {
+  display: block;
+  width: min(100%, 22rem, 60svh);
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid var(--contour);
+  border-radius: 1.25rem;
+  background: #0d0d0d;
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.45);
+}
+.shots img:first-child {
+  rotate: -2deg;
+}
+.pair {
+  flex-wrap: wrap;
+  gap: 1.5rem 1rem;
+}
+.pair img + img {
+  rotate: 2deg;
+}
+.trio {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  width: min(100%, 24rem);
+  justify-self: center;
+}
+.trio img {
+  width: 100%;
+}
+.trio img:first-child {
+  grid-column: 1 / -1;
+}
+.trio img:not(:first-child) {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top;
+}
+.trio img:last-child {
+  rotate: 2deg;
+}
+
+.ask ul {
+  max-width: 34rem;
+  list-style: none;
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.5rem 0;
+}
+.ask li {
+  justify-self: start;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  padding: 0.65rem 1.1rem;
+  background: var(--contour);
+  border-left: 0.4rem solid var(--volt);
+  transform: skew(-8deg);
+}
+.ask li:nth-child(even) {
+  justify-self: end;
+  border-color: var(--pink);
+}
+
+.recap {
+  border-block: 1px solid var(--contour);
+}
+.recap .button {
+  margin-top: 1.5rem;
+}
+
+pre {
+  margin: 1.25rem 0;
+  max-width: 34rem;
+  padding: 1rem 1.1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #041318;
+  border: 1px solid var(--contour);
+  border-left: 0.4rem solid var(--volt);
+  font-size: 1.125rem;
+  line-height: 1.8;
+}
+code {
+  font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
+  font-size: 1em;
+  color: var(--ink);
+}
+
+footer {
+  border-top: 1px solid var(--contour);
+  color: var(--ink-soft);
+  font-size: 1.125rem;
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 2.5rem;
+}
+footer .wordmark {
+  color: var(--ink);
+}
+
+@media (min-width: 52rem) {
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 3rem;
+    min-height: min(100svh, 62rem);
+  }
+  .hero .wordmark {
+    grid-column: 1 / -1;
+    align-self: start;
+  }
+  .peek {
+    width: min(22rem, 30vw, 60svh);
+    margin: 0;
+  }
+  .hero .actions .button-big {
+    width: auto;
+  }
+  .dock {
+    justify-content: flex-end;
+  }
+  .wide {
+    display: inline;
+  }
+  .narrow {
+    display: none;
+  }
+  .shout {
+    margin-left: 5rem;
+  }
+  .split {
+    grid-template-columns: 1fr 1.3fr;
+    align-items: center;
+    gap: 4rem;
+  }
+  .split.flip .words {
+    order: 2;
+  }
+  .split.flip {
+    grid-template-columns: 1.3fr 1fr;
+  }
+  /* On a wide window the promo sits beside the button, not under it. */
+  .calls {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+  .hero .actions {
+    flex-direction: column;
+    align-items: flex-start;
+    flex: none;
+  }
+  .promise {
+    flex-basis: auto;
+  }
+  .calls .promo {
+    max-width: 19rem;
+    margin-top: 1.1rem;
+  }
+  /* A laptop window is short: the hero is sized by its height too, so the button and the
+     app both show without scrolling. */
+  h1 {
+    font-size: min(9rem, 9vw, 15svh);
+    margin-top: 0.5rem;
+  }
+  .shout {
+    font-size: min(11rem, 10vw, 17svh);
+    margin-top: 0;
+  }
+  .gloss {
+    margin-top: 0;
+  }
+  .split:has(.pair) {
+    grid-template-columns: 1fr 1.8fr;
+  }
+  .split.flip:has(.pair) {
+    grid-template-columns: 1.8fr 1fr;
+  }
+  .pair {
+    flex-wrap: nowrap;
+  }
+  .pair img {
+    width: min(calc(50% - 0.5rem), 22rem, 60svh);
+  }
+  /* The flyover with the two maps beside it, so the three together fit the window. */
+  .trio {
+    grid-template-columns: 2fr 1fr;
+    width: min(100%, 34rem, 90svh);
+  }
+  .trio img:first-child {
+    grid-column: 1;
+    grid-row: span 2;
+  }
+  .trio img:not(:first-child) {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+/* A large monitor (27 inch): everything is sized in rem, so this is the whole page 10% up. */
+@media (min-width: 1800px) {
+  html {
+    font-size: 110%;
+  }
+}
+
+/* Room for the sample beside the words, not under them. */
+@media (min-width: 75rem) {
+  .calls .promo {
+    grid-template-columns: 1fr auto auto;
+    max-width: 27rem;
+  }
+  .promo p {
+    grid-column: 1 / 3;
+  }
+  .sample {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    width: 6.5rem;
+    margin-top: 0;
+  }
+}
+
+@keyframes months {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  14%,
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes turn {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  34%,
+  96% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes drift {
+  from {
+    translate: calc(var(--period) * -1);
+  }
+  to {
+    translate: 0;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lunge {
+  from {
+    translate: -2rem;
+    opacity: 0;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

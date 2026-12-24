@@ -433,6 +433,14 @@ Asked for by the owner on 2026-12-24, to post a year of activities.
 | T183 | **`/wrapped` with something to look at.** A hero with a playing sample, numbered steps, style thumbnails drawn by the real renderer that follow size and theme, an invented sample year, sporty type, and movement that stops for those who ask for less | done (2026-12-24) | T182 |
 | T184 | **Say plainly what `/wrapped` keeps, and show how each style moves.** "In your browser" wording, a one-line note that opens into the details, visit log included; looping style thumbnails, drawn only on screen; the player step appears once there are activities, reached by "Make my video", with the count read shown | done (2026-12-24) | T183 |
 
+### Phase 33 — A front page for odeda.run · Checkpoint AG: `ready for review`
+
+Asked for by the owner on 2026-12-24, with the style they picked ("Night sprint").
+
+| ID | Task | Status | Depends on |
+|---|---|---|---|
+| T185 | **Landing page.** `frontend/welcome.html`, a page of its own with next to no script: the night-sprint style (teal-black map contours, volt lime, pink speed stripes, Barlow Condensed, a large ഓടെടാ! in Anek Malayalam, both bundled), phones first, movement that stops for reduced motion. The demo click is the page's aim: one large "Try the demo" with "No sign-up. Nothing to install.", the app's screens taking turns in the hero, the button docked at the foot once the hero is scrolled past and again at the end; installing is the quieter link. A secondary promo for `/wrapped`, with a drawn, looping sample of made-up loops, sits in the hero until 31 January 2027, then removes itself. Screens are single-card crops that fit a laptop window, over faint contours. Large text, 10% larger again from 1800 px wide, the Malayalam in the wordmark leaning like "Odeda", and no watch brand in the pitch lines (owner, 2026-12-24). Hero, the value line, Today, the plan judged, routes, body and gear, ask your data, the year recap, self-hosting and install commands, with screenshots of the synthetic demo only. A logo (lime route loop, pink dot; `frontend/public/`) in the page's header and footer, and as the favicon, phone icon and link-preview image, the favicon and phone icon on the app too. The server gives it at `/` on a demo and at `/welcome` on any instance | done (2026-12-24), not deployed | — |
+
 ### Open decisions
 
 | ID | Question | Status |
@@ -475,6 +483,7 @@ Numbering continues from `docs/history/PLAN-HISTORY.md`, which ends at D16.
 | D45 | **`scripts/verify_docker.sh` is deleted.** It destroyed and rebuilt the volume `garmin-analytics-data`, the production volume's name, and nothing but a history document referred to it. Removed in T171. | 2026-12-13 |
 | D46 | **The small leftovers are cleared in T171** (owner, 2026-12-13): two unused screenshots, `frontend/scripts/verify-zoom.mjs`, the unused `@deck.gl/react` dependency, the `test_review_*` files renamed for what they test, `tools.call` catching every exception, the database and token paths no longer shown to a caller who is not signed in, and a security-contact issue template. The stale worktrees and branches were removed by the owner the same day. | 2026-12-13 |
 | D47 | **Bike maintenance design** (T179). The odometer of a service item is the gear's total distance (initial + tracked rides), so a service logged for a past date records the odometer on that date. An item is due by whichever of its km or day interval comes first; "due soon" is within 15 % of the interval (km) or 14 days left (min of the two thresholds' share), "overdue" at or past it. A new item with no last-done starts counting from the day and odometer it was created (nothing is guessed). Chain wear is a logged reading in % (0.5 warns, 0.75 is replace, the Shimano 11/12-speed gauge values); a reading beyond a limit makes the chain overdue whatever its km. Logging a service never edits rides; deleting a log entry re-derives the item's last-done from what remains. Templates are suggestions the owner applies; nothing is created on a bike without a click (or a request). Shorter intervals than the usual textbook ones for Doha dust. | 2026-12-21 |
+| D48 | **The landing page is the front page of odeda.run, the app one click behind "Try the demo".** A self-hosted install still opens straight into the app (the page is at `/welcome` there). Links into the demo and `/wrapped` are unchanged. Recolouring `/wrapped` and the recap video from orange to the new accent is not part of it. | 2026-12-24 |
 
 ### Parked (not planned; ask the owner before starting)
 

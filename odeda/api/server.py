@@ -2357,6 +2357,11 @@ def _mount_ui(app: FastAPI, settings: Settings) -> None:
             return await http_exception_handler(request, exc)
         if not built:
             return PlainTextResponse(UI_NOT_BUILT, status_code=503)
+        # The front page: at /welcome on any instance, and at / on the public demo only,
+        # so a self-hosted install still opens straight into the app.
+        welcome = ui / "welcome.html"
+        if (path == "/welcome" or (settings.demo and path == "/")) and welcome.is_file():
+            return FileResponse(str(welcome), headers={"Cache-Control": "no-cache"})
         name = path.lstrip("/")
         if name and "/" not in name:
             candidate = (ui / name).resolve()

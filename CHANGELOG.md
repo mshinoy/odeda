@@ -8,6 +8,7 @@ version, tagged `vMAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+- **A front page for odeda.run (T185):** the demo now opens on a landing page that says what Odeda does, shows it on synthetic data and gives the install commands, with "Try the demo" one click away. A self-hosted install still opens straight into the app; the page is at `/welcome` there. Odeda also has a logo now, a lime route loop with a pink dot, as its browser and phone icon.
 - **Clearer privacy wording on `/wrapped` (T184):** "made in your browser" in place of "on this device", one line under the upload box with the full notes, visit log included, behind "Privacy", and the made-up year preview is gone: once you add your activities the page says how many it read, and "Make my video" takes you to the player and download. The style thumbnails now move.
 - **A livelier `/wrapped` page (T183):** a headline and a sample video that plays beside it, three numbered steps, a live thumbnail of each style that follows the chosen size and theme, and where to get your export. The page is always dark.
 - **The year recap for anyone (T181, T182):** `/wrapped` is a page outside the app where someone drops their Strava or Garmin export, or FIT, GPX and TCX files, and gets their own recap video. The files are read in the browser and never uploaded. With a Strava app's keys set (`STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`) it also offers Connect with Strava: the server only swaps the sign-in code and gives the access back, and the browser reads the activities. The demo's banner links to it.
