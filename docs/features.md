@@ -36,7 +36,7 @@ and uploads nothing. It draws route shapes only, without a map or place names, a
 activities marked private or excluded from statistics. A shape can still be recognised by
 someone who knows the area.
 
-**For someone else's files**, `/make` is the same recap without the app: it reads a Strava or
+**For someone else's files**, `/wrapped` is the same recap without the app: it reads a Strava or
 Garmin export ZIP, or FIT, GPX and TCX files, in the browser. Connect with Strava appears when
 `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET` are set.
 

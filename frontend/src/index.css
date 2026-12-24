@@ -127,3 +127,42 @@
     font-size: 15px;
   }
 }
+
+/* The public recap page: sporty headings and a little movement. */
+.display {
+  font-family: "Barlow Condensed", "Geist Variable", sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .route-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: route-draw 7s ease-in-out infinite;
+  }
+  .reel-float {
+    animation: reel-float 6s ease-in-out infinite;
+  }
+}
+
+@keyframes route-draw {
+  60%,
+  85% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes reel-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(2deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(1deg);
+  }
+}

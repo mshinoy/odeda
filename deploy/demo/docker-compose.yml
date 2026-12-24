@@ -24,7 +24,7 @@ services:
     environment:
       GA_DEMO: "1"
       GA_SEED_DEMO: "1"
-      # "Connect with Strava" on /make; off while these are empty.
+      # "Connect with Strava" on /wrapped; off while these are empty.
       STRAVA_CLIENT_ID: ${STRAVA_CLIENT_ID:-}
       STRAVA_CLIENT_SECRET: ${STRAVA_CLIENT_SECRET:-}
       TZ: Asia/Qatar

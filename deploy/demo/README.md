@@ -37,9 +37,9 @@ visitor -> Cloudflare (odeda.run) -> this machine, IPv6, port 443 (nginx) -> ode
 The edge refuses any request not addressed to the demo's own name, caps uploads at 64 KB and
 limits each visitor to ten requests a second. The demo itself refuses every change.
 
-## Connect with Strava on /make
+## Connect with Strava on /wrapped
 
-`/make` works from files with no setup. For the sign-in button, register an app at
+`/wrapped` works from files with no setup. For the sign-in button, register an app at
 strava.com/settings/api with the callback domain `odeda.run`, put its client id and secret in
 `.env` beside this compose file as `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET`, and
 `docker compose up -d`. A new app serves only its owner until the athlete limit is raised
