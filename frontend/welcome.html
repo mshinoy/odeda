@@ -49,10 +49,22 @@
         <p class="shout" lang="ml">ഓടെടാ!</p>
         <p class="gloss">Malayalam for “run, da!”</p>
 
-        <div class="actions">
-          <a class="button button-lime button-big" href="/status"><span>Try the demo →</span></a>
-          <p class="promise">No sign-up. Nothing to install.</p>
-          <a class="quiet" href="#install">or install it yourself ↓</a>
+        <div class="calls">
+          <div class="actions">
+            <a class="button button-lime button-big" href="/status"><span>Try the demo →</span></a>
+            <p class="promise">No sign-up. Nothing to install.</p>
+            <a class="quiet" href="#install">or install it yourself ↓</a>
+          </div>
+
+          <!-- For January 2027 only; the script below takes it away from 1 February. -->
+          <aside class="promo">
+            <h2>Your year, drawn in lines</h2>
+            <p>Your runs, rides and walks as a 15-second video, made in your browser.</p>
+            <a class="button button-line" href="/wrapped"><span>Make yours →</span></a>
+          </aside>
+          <script>
+            if (new Date() >= new Date(2027, 1, 1)) document.querySelector(".promo").remove();
+          </script>
         </div>
       </div>
 
