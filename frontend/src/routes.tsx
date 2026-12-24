@@ -27,7 +27,9 @@ import { TrendsPage } from "@/features/trends/TrendsPage";
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage />, errorElement: <RouteError /> },
   // The recap for anyone's own files, without the app around it.
-  { path: "/make", element: <MakePage />, errorElement: <RouteError /> },
+  { path: "/wrapped", element: <MakePage />, errorElement: <RouteError /> },
+  // The page was first published here.
+  { path: "/make", element: <Navigate to="/wrapped" replace /> },
   {
     element: <AppShell />,
     errorElement: <RouteError />,

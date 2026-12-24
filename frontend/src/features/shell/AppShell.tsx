@@ -31,7 +31,7 @@ export function DemoBanner() {
       className="bg-muted text-muted-foreground border-b px-8 py-1.5 text-center text-xs"
     >
       Demo with synthetic data. It is read-only, so nothing you click here changes anything.{" "}
-      <Link to="/make" className="text-foreground underline underline-offset-2">
+      <Link to="/wrapped" className="text-foreground underline underline-offset-2">
         Make your own year video
       </Link>
       {" · "}
