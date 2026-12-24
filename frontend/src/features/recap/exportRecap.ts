@@ -30,7 +30,8 @@ export async function exportRecap(
   await Promise.all(RECAP_FACES.map((face) => document.fonts.load(face)));
 
   const output = new Output({ format: new Mp4OutputFormat(), target: new BufferTarget() });
-  const source = new VideoSampleSource({ codec, bitrate, hardwareAcceleration: "prefer-hardware" });
+  // No wish for hardware: a browser without a hardware encoder would refuse the whole video.
+  const source = new VideoSampleSource({ codec, bitrate });
   output.addVideoTrack(source, { frameRate: FPS });
   await output.start();
   try {

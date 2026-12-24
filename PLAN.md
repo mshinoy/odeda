@@ -427,7 +427,7 @@ Asked for by the owner on 2026-12-24, to post a year of activities.
 
 | ID | Task | Status | Depends on |
 |---|---|---|---|
-| T180 | **Year recap video.** `GET /api/recap` (a year's activities and simplified route shapes, private and excluded ones left out) and a `/recap` page reached from Activities: a 15 s canvas animation in four styles (Months, Glyph, Stack, Warp), Story 9:16 or Feed 3:4, dark or light, with the year's highlights, downloaded as an MP4 encoded in the browser. Barlow Condensed for its type. No map, no place names | done (2026-12-24) | — |
+| T180 | **Year recap video.** `GET /api/recap` (a year's activities and simplified route shapes, private and excluded ones left out) and a `/recap` page reached from Activities: a 15 s canvas animation in four styles (Months, Glyph, Stack, Warp), Story 9:16 or Feed 3:4, dark or light, with the year's highlights, downloaded as an MP4 encoded in the browser. Barlow Condensed for its type. No map, no place names. A test export found that asking for a hardware encoder made browsers without one refuse; the recap no longer asks | done (2026-12-24) | — |
 
 ### Open decisions
 
