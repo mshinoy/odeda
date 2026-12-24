@@ -515,6 +515,13 @@ footer .wordmark {
   }
 }
 
+/* A large monitor (27 inch): everything is sized in rem, so this is the whole page 10% up. */
+@media (min-width: 1800px) {
+  html {
+    font-size: 110%;
+  }
+}
+
 @keyframes turn {
   0%,
   30% {
