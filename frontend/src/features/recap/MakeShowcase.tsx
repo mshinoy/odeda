@@ -83,7 +83,7 @@ export function HeroReel({ model }: { model: RecapModel }) {
       height={height}
       role="img"
       aria-label="A sample year video"
-      className="reel-float h-auto w-[min(76vw,320px)] rounded-[2rem] border-4 shadow-2xl"
+      className="reel-float h-[42svh] w-auto rounded-[1.5rem] border-4 shadow-2xl md:h-auto md:w-[320px] md:rounded-[2rem]"
     />
   );
 }

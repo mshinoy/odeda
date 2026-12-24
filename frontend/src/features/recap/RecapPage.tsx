@@ -1,7 +1,7 @@
 import "@fontsource/barlow-condensed/600-italic.css";
 import "@fontsource/barlow-condensed/700-italic.css";
 import "@fontsource/barlow-condensed/900-italic.css";
-import { Download, RotateCcw } from "lucide-react";
+import { Download, RotateCcw, Share2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRecap } from "@/api/queries/useRecap";
 import { NativeSelect } from "@/components/NativeSelect";
@@ -13,6 +13,15 @@ import { exportRecap } from "@/features/recap/exportRecap";
 import { SIZES, STYLES, THEMES } from "@/features/recap/options";
 import { buildRecap, DURATION_S, type RecapModel } from "@/features/recap/recapModel";
 import { useUnitsStore } from "@/store/units";
+
+function save(file: File) {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = file.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
 
 export function RecapPage() {
   const [year, setYear] = useState<number | null>(null);
@@ -163,6 +172,20 @@ export function Player({
     };
   }, [model, look, run, units, exporting]);
 
+  // Sharing has to come straight from a tap, and making the file takes longer than a tap
+  // lasts: so the finished file waits here for its own button. Forgotten with the look.
+  const [made, setMade] = useState<{ file: File; model: RecapModel; look: RecapLook } | null>(null);
+  const file = made && made.model === model && made.look === look ? made.file : null;
+
+  const shareVideo = async (video: File) => {
+    try {
+      await navigator.share({ files: [video] });
+    } catch (cause) {
+      if (cause instanceof Error && cause.name !== "AbortError")
+        setError("Sharing did not work here. Save the video instead.");
+    }
+  };
+
   const download = async () => {
     const controller = new AbortController();
     abort.current = controller;
@@ -170,12 +193,11 @@ export function Player({
     setShare(0);
     try {
       const blob = await exportRecap(model, look, setShare, controller.signal);
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `odeda-${model.year}-${look.style}-${look.size}.mp4`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      const video = new File([blob], `odeda-${model.year}-${look.style}-${look.size}.mp4`, {
+        type: "video/mp4",
+      });
+      if (navigator.canShare?.({ files: [video] })) setMade({ file: video, model, look });
+      else save(video);
     } catch (cause) {
       if (!controller.signal.aborted)
         setError(cause instanceof Error ? cause.message : "The video could not be made");
@@ -204,14 +226,27 @@ export function Player({
             Cancel ({Math.round((share ?? 0) * 100)}%)
           </Button>
         ) : (
-          <Button size="sm" disabled={!canEncodeVideo()} onClick={() => void download()}>
-            <Download /> Download video
-          </Button>
+          <>
+            {file ? (
+              <>
+                <Button size="sm" onClick={() => void shareVideo(file)}>
+                  <Share2 /> Share video
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => save(file)}>
+                  <Download /> Save
+                </Button>
+              </>
+            ) : (
+              <Button size="sm" disabled={!canEncodeVideo()} onClick={() => void download()}>
+                <Download /> Download video
+              </Button>
+            )}
+          </>
         )}
       </div>
       {!canEncodeVideo() && (
         <p className="text-muted-foreground text-xs">
-          This browser cannot make a video. Open this page over HTTPS in Chrome, Edge or Safari.
+          This browser cannot make a video. Open this page in Safari or Chrome (over HTTPS).
         </p>
       )}
       {error && (

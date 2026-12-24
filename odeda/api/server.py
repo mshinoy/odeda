@@ -15,6 +15,7 @@ up everywhere at once.
 
 from __future__ import annotations
 
+import html
 import json
 import logging
 import os
@@ -2327,6 +2328,35 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     return app
 
 
+def _wrapped_page(request: Request, index: Path) -> HTMLResponse:
+    """index.html with the public recap page's link preview. Instagram, WhatsApp and the
+    rest read these tags from the HTML as sent, without running the page."""
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme)
+    host = request.headers.get("host", request.url.netloc)
+    site = html.escape(f"{proto}://{host}", quote=True)
+    title = "Your year, drawn in lines"
+    about = "Turn a year of runs, rides and walks into a 15 second video. Free, in your browser."
+    tags = "".join(
+        f'<meta {kind}="{name}" content="{value}" />'
+        for kind, name, value in (
+            ("name", "description", about),
+            ("property", "og:type", "website"),
+            ("property", "og:title", title),
+            ("property", "og:description", about),
+            ("property", "og:url", f"{site}/wrapped"),
+            ("property", "og:image", f"{site}/wrapped-og.png"),
+            ("property", "og:image:width", "1200"),
+            ("property", "og:image:height", "630"),
+            ("name", "twitter:card", "summary_large_image"),
+        )
+    )
+    page = index.read_text(encoding="utf-8")
+    page = page.replace("<title>Odeda</title>", f"<title>{title}</title>")
+    return HTMLResponse(
+        page.replace("</head>", f"{tags}</head>", 1), headers={"Cache-Control": "no-cache"}
+    )
+
+
 def _mount_ui(app: FastAPI, settings: Settings) -> None:
     """Serve the React build: hashed bundles under /assets, index.html for the rest.
 
@@ -2364,6 +2394,8 @@ def _mount_ui(app: FastAPI, settings: Settings) -> None:
             # actually keeps a crafted path inside the build directory.
             if candidate.parent == ui and candidate.is_file():
                 return FileResponse(str(candidate))
+        if path == "/wrapped":
+            return _wrapped_page(request, index)
         # index.html names the hashed bundles, so it must be revalidated after a
         # rebuild; the bundles themselves are immutable by name.
         return FileResponse(str(index), headers={"Cache-Control": "no-cache"})
