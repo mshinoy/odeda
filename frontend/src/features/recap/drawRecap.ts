@@ -67,6 +67,62 @@ function drawContours(
   ctx.restore();
 }
 
+/** The front page's loop, from `public/favicon-mark.svg`, and where its drawing sits. */
+const LOOP = "M43 16C62 14 72 29 68 44S53 66 34 63S12 48 15 34S27 18 43 16Z";
+const LOOP_BOX = { x: 7, y: 9, w: 69, h: 62 };
+const SITE = "odeda.run/wrapped";
+/** A story's reply bar covers about this share of its foot. */
+export const STORY_CLEAR = 0.14;
+/** From the top of the footer to the baseline of its last line. */
+const FOOTER_H = 108;
+
+/** The baseline of the footer's last line: clear of the reply bar on a story. */
+export const footerBase = (size: RecapSize) => {
+  const { height } = RECAP_SIZES[size];
+  return Math.round(size === "story" ? height * (1 - STORY_CLEAR) - 8 : height - 36);
+};
+
+/** Who made it and where to make one: the loop, the name, the address, centred. */
+function drawFooter(ctx: CanvasRenderingContext2D, width: number, base: number, colors: Colors) {
+  const top = base - FOOTER_H;
+  const name = "ODEDA  |  ";
+  const logo = { w: 62, h: 56, gap: 18 };
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.font = font(900, 58);
+  const nameW = ctx.measureText(name).width;
+  ctx.font = MARK_FONT;
+  const markW = ctx.measureText(MARK).width;
+  let x = (width - (logo.w + logo.gap + nameW + markW)) / 2;
+
+  if (typeof Path2D !== "undefined") {
+    ctx.save();
+    ctx.translate(x, top);
+    ctx.scale(logo.w / LOOP_BOX.w, logo.h / LOOP_BOX.h);
+    ctx.translate(-LOOP_BOX.x, -LOOP_BOX.y);
+    ctx.strokeStyle = colors.run;
+    ctx.lineWidth = 11;
+    ctx.stroke(new Path2D(LOOP));
+    ctx.beginPath();
+    ctx.arc(63, 24, 8.5, 0, Math.PI * 2);
+    ctx.fillStyle = colors.stripe;
+    ctx.fill();
+    ctx.strokeStyle = colors.page;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+  }
+  x += logo.w + logo.gap;
+  ctx.fillStyle = colors.ink;
+  ctx.font = font(900, 58);
+  ctx.fillText(name, x, top + 49);
+  ctx.font = MARK_FONT;
+  ctx.fillText(MARK, x + nameW, top + 49);
+  ctx.textAlign = "center";
+  ctx.font = font(700, 40);
+  ctx.fillText(SITE, width / 2, base);
+}
+
 /** Three slanted pink bars, getting shorter: speed. */
 function drawStripe(ctx: CanvasRenderingContext2D, x: number, y: number, colors: Colors) {
   ctx.fillStyle = colors.stripe;
@@ -404,7 +460,8 @@ export function drawRecap(
   const story = look.size === "story";
   // A story's top and bottom sit under the app's own buttons, so it keeps clear of them.
   const headTop = story ? 120 : 48;
-  const figuresTop = height - (story ? 540 : 436);
+  // The totals end 387 below their top; the footer follows.
+  const figuresTop = footerBase(look.size) - FOOTER_H - 412;
   const area = { x: SIDE, y: headTop + 200, w: width - 2 * SIDE, h: figuresTop - headTop - 230 };
 
   ctx.save();
@@ -442,5 +499,6 @@ export function drawRecap(
   ctx.fillStyle = colors.stripe;
   ctx.fillText(MARK, width - SIDE, headTop + 38);
   drawFigures(ctx, model, t, figuresTop, width, colors);
+  drawFooter(ctx, width, footerBase(look.size), colors);
   ctx.restore();
 }
