@@ -41,6 +41,7 @@ body::before {
   inset: 0;
   z-index: -1;
   background: url("./contours.svg") center / max(100%, 800px) repeat;
+  opacity: 0.5;
 }
 
 h1,
@@ -171,8 +172,8 @@ h1 em {
 /* The screens take turns: each shows for four seconds of twelve. */
 .peek {
   display: grid;
-  width: min(100%, 19rem);
-  aspect-ratio: 780 / 1400;
+  width: min(100%, 22rem, 60svh);
+  aspect-ratio: 3 / 4;
   margin: 1.5rem auto 0;
   rotate: -2deg;
   border: 2px solid var(--volt);
@@ -372,8 +373,11 @@ section p {
 }
 .shots img {
   display: block;
-  width: min(100%, 19rem);
+  width: min(100%, 22rem, 60svh);
   height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top;
   border: 1px solid var(--contour);
   border-radius: 1.25rem;
   background: #0d0d0d;
@@ -382,14 +386,12 @@ section p {
 .shots img:first-child {
   rotate: -2deg;
 }
-.pair img,
-.trio img {
-  width: min(58%, 17rem);
+.pair {
+  flex-wrap: wrap;
+  gap: 1.5rem 1rem;
 }
 .pair img + img {
-  margin-left: -16%;
-  margin-top: 3rem;
-  rotate: 3deg;
+  rotate: 2deg;
 }
 .trio {
   display: grid;
@@ -484,7 +486,7 @@ footer .wordmark {
     align-self: start;
   }
   .peek {
-    width: min(19rem, 30vw);
+    width: min(22rem, 30vw, 60svh);
     margin: 0;
   }
   .hero .actions .button-big {
@@ -512,6 +514,45 @@ footer .wordmark {
   }
   .split.flip {
     grid-template-columns: 1.3fr 1fr;
+  }
+  /* A laptop window is short: the hero is sized by its height too, so the button and the
+     app both show without scrolling. */
+  h1 {
+    font-size: min(9rem, 9vw, 15svh);
+    margin-top: 0.5rem;
+  }
+  .shout {
+    font-size: min(11rem, 10vw, 17svh);
+    margin-top: 0;
+  }
+  .gloss {
+    margin-top: 0;
+  }
+  .split:has(.pair) {
+    grid-template-columns: 1fr 1.8fr;
+  }
+  .split.flip:has(.pair) {
+    grid-template-columns: 1.8fr 1fr;
+  }
+  .pair {
+    flex-wrap: nowrap;
+  }
+  .pair img {
+    width: min(calc(50% - 0.5rem), 22rem, 60svh);
+  }
+  /* The flyover with the two maps beside it, so the three together fit the window. */
+  .trio {
+    grid-template-columns: 2fr 1fr;
+    width: min(100%, 34rem, 90svh);
+  }
+  .trio img:first-child {
+    grid-column: 1;
+    grid-row: span 2;
+  }
+  .trio img:not(:first-child) {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 0;
   }
 }
 
