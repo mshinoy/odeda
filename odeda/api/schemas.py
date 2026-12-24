@@ -498,6 +498,23 @@ class Recap(_Model):
     activities: list[RecapActivity]
 
 
+class StravaConfig(_Model):
+    client_id: str | None
+    """None where no Strava app is set up."""
+
+
+class StravaCode(_Model):
+    code: str
+
+
+class StravaToken(_Model):
+    access_token: str
+
+
+class StravaRevoke(_Model):
+    token: str
+
+
 class ActivityPreviews(_Model):
     """`GET /api/activities/previews`: each asked-for activity's route for its card."""
 
