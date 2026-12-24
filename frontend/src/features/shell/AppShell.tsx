@@ -16,8 +16,10 @@ const navItems = [
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
   return cn(
-    "rounded-md px-3 py-1.5 text-sm transition-colors",
-    isActive ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
+    "rounded-md px-3 py-1.5 text-sm whitespace-nowrap max-md:px-2 transition-colors",
+    isActive
+      ? "bg-primary text-primary-foreground"
+      : "text-muted-foreground hover:bg-muted hover:text-foreground",
   );
 }
 
@@ -77,8 +79,19 @@ export function AppShell() {
       <DemoBanner />
       <SyncAlertBanner />
       <header className="bg-background/85 sticky top-0 z-20 border-b backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1480px] items-center gap-6 px-[clamp(1.5rem,4vw,3rem)]">
-          <nav className="flex items-center gap-1">
+        <div className="mx-auto flex min-h-14 max-w-[1480px] flex-wrap items-center gap-x-3 px-[clamp(1.5rem,4vw,3rem)]">
+          <Link
+            to="/status"
+            aria-label="Odeda, to Today"
+            className="flex h-14 shrink-0 items-center gap-2"
+          >
+            <img src="/favicon.svg" alt="" className="size-8" />
+            <span className="font-display hidden text-2xl font-black uppercase italic md:inline">
+              Odeda
+            </span>
+          </Link>
+          {/* On a phone the pages take a row of their own, so none of them is off the screen. */}
+          <nav className="flex min-w-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto max-md:order-last max-md:w-full max-md:pb-2">
             {items.map((item) => (
               <NavLink key={item.to} to={item.to} className={navLinkClass}>
                 {item.label}

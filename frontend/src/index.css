@@ -59,6 +59,8 @@
 @theme inline {
   --shadow-card: var(--ga-shadow-card);
   --color-ink-secondary: var(--ga-ink-secondary);
+  --color-brand: var(--ga-brand);
+  --font-display: "Barlow Condensed", "Geist Variable", sans-serif;
   --color-kind-run: var(--ga-kind-run);
   --color-kind-ride: var(--ga-kind-ride);
   --color-kind-swim: var(--ga-kind-swim);
@@ -71,6 +73,31 @@
   --color-status-warning: var(--ga-status-warning);
   --color-status-serious: var(--ga-status-serious);
   --color-status-critical: var(--ga-status-critical);
+}
+
+/* "Night sprint" headings. Outside the layers, so they hold over the `font-semibold` and
+   `tracking-tight` a heading carries; the size stays the heading's own, raised by
+   font-size-adjust because the condensed face sets small. */
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-size-adjust: 0.6;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+/* The map lines behind every page, in the theme's contour colour. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--ga-contour);
+  mask: url("./welcome/contours.svg") center / max(100%, 800px) repeat;
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 /* Type scale (px): 13 · 15 · 17 · 19 · 21 · 25 · 29 · 41 · 57. One step above Tailwind's
@@ -103,8 +130,12 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* The page colour sits on <html>, so the contour lines can lie between it and the page. */
+  html {
+    @apply bg-background;
+  }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
