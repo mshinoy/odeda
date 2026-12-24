@@ -222,15 +222,6 @@ export function MakePage() {
         </Step>
 
         <Step number="03" title={model ? "Download it" : "See it move"}>
-          {!model && (
-            <p className="bg-card rounded-full border px-4 py-1 text-sm">
-              This is a made-up year.{" "}
-              <a className="underline" href="#add">
-                Add yours
-              </a>{" "}
-              to see your own.
-            </p>
-          )}
           <div className="flex w-full flex-col items-center gap-4">
             <Player
               key={`${model ? model.year : "sample"} ${look.style} ${look.size} ${look.theme}`}
@@ -238,9 +229,7 @@ export function MakePage() {
               look={look}
               sample={!model}
               note={
-                model
-                  ? "Your video is made in your browser. Your files are never uploaded."
-                  : "Sample year, invented routes."
+                model ? "Your video is made in your browser. Your files are never uploaded." : ""
               }
             />
           </div>

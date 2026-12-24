@@ -129,23 +129,54 @@ export function StylePicker({
   );
 }
 
-/** One still of the real drawing, so a thumbnail can never promise something else. */
+/** A small canvas has no use for more than this, and four of them share one phone. */
+const THUMB_FRAME_MS = 1000 / 30;
+
+/** The real drawing on a loop, so a thumbnail shows how its style moves. Drawn only while
+ * on screen, and a single still for those who ask for less movement. */
 function Thumb({ model, look }: { model: RecapModel; look: RecapLook }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const { width, height } = RECAP_SIZES[look.size];
   const { style, size, theme } = look;
   useEffect(() => {
-    const ctx = ref.current?.getContext("2d");
-    if (!ctx) return;
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
     let cancelled = false;
+    let visible = false;
+    let ready = false;
+    let frame = 0;
+    let drawn = 0;
+    // The warp is best caught mid-flight; the others once everything is drawn.
+    const still = style === "warp" ? 7 : 12.5;
+    const draw = (t: number) => {
+      ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+      drawRecap(ctx, model, { style, size, theme }, t);
+    };
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      if (now - drawn < THUMB_FRAME_MS - 2) return;
+      drawn = now;
+      draw(Math.min(DURATION_S, ((now / 1000) * 1.6) % (DURATION_S + 1.5)));
+    };
+    const run = () => {
+      cancelAnimationFrame(frame);
+      if (ready && visible && !stillness()) frame = requestAnimationFrame(tick);
+    };
+    const watch = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? false;
+      run();
+    });
     void fonts().finally(() => {
       if (cancelled) return;
-      ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-      // The warp is best caught mid-flight; the others once everything is drawn.
-      drawRecap(ctx, model, { style, size, theme }, style === "warp" ? 7 : 12.5);
+      ready = true;
+      draw(still);
+      watch.observe(canvas);
     });
     return () => {
       cancelled = true;
+      watch.disconnect();
+      cancelAnimationFrame(frame);
     };
   }, [model, style, size, theme]);
   return (
