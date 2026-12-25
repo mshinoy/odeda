@@ -498,6 +498,10 @@ export interface RecapActivity {
   elevationGainM: number;
   /** Encoded route pieces, or "" without GPS. */
   shape: string;
+  /** The activity's own name, where the source has one. */
+  name?: string;
+  /** Whether it was a race, where the source says; otherwise its name is read for a hint. */
+  race?: boolean;
 }
 
 export interface Recap {
@@ -517,6 +521,8 @@ export function toRecap(raw: Schemas["Recap"]): Recap {
       movingS: a.moving_s ?? 0,
       elevationGainM: a.elevation_gain_m ?? 0,
       shape: a.shape,
+      name: a.name,
+      race: a.race,
     })),
   };
 }

@@ -1,7 +1,14 @@
 // The moving parts of the public page: lines that draw themselves behind the headline, the
 // sample video that plays beside it, and a thumbnail for each style.
 import { useEffect, useRef } from "react";
-import { drawRecap, loadRecapFonts, RECAP_SIZES, type RecapLook } from "@/features/recap/drawRecap";
+import {
+  drawRecap,
+  loadRecapFonts,
+  PLACE_STYLES,
+  RECAP_SIZES,
+  recapDuration,
+  type RecapLook,
+} from "@/features/recap/drawRecap";
 import { STYLES } from "@/features/recap/options";
 import { DURATION_S, type RecapModel } from "@/features/recap/recapModel";
 
@@ -37,14 +44,17 @@ export function RouteBackdrop() {
   );
 }
 
-/** The sample year playing through the four styles, a little faster than the real video. */
+/** The styles the reel plays: those that need no list of places. */
+const REEL = STYLES.filter(([style]) => !PLACE_STYLES.includes(style));
+
+/** The sample year playing through the line styles, a little faster than the real video. */
 export function HeroReel({ model }: { model: RecapModel }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const ctx = ref.current?.getContext("2d");
     if (!ctx) return;
     const look = (style: number): RecapLook => ({
-      style: STYLES[style % STYLES.length]?.[0] ?? "months",
+      style: REEL[style % REEL.length]?.[0] ?? "months",
       size: "story",
       theme: "dark",
     });
@@ -92,6 +102,7 @@ const ABOUT: Record<string, string> = {
   glyph: "Every activity as a letter",
   stack: "All routes, one knot",
   warp: "Fly through your year",
+  timeline: "Day by day, city by city",
 };
 
 export function StylePicker({
@@ -107,7 +118,7 @@ export function StylePicker({
     <div
       role="radiogroup"
       aria-label="Style"
-      className="grid w-full grid-cols-2 gap-3 sm:grid-cols-4"
+      className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5"
     >
       {STYLES.map(([style, name]) => (
         <button
@@ -145,8 +156,9 @@ function Thumb({ model, look }: { model: RecapModel; look: RecapLook }) {
     let ready = false;
     let frame = 0;
     let drawn = 0;
-    // The warp is best caught mid-flight; the others once everything is drawn.
-    const still = style === "warp" ? 7 : 12.5;
+    const duration = recapDuration(model, style);
+    // The warp and the timeline are best caught mid-flight; the others once all is drawn.
+    const still = style === "warp" ? 7 : style === "timeline" ? duration * 0.45 : 12.5;
     const draw = (t: number) => {
       ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
       drawRecap(ctx, model, { style, size, theme }, t);
@@ -155,7 +167,7 @@ function Thumb({ model, look }: { model: RecapModel; look: RecapLook }) {
       frame = requestAnimationFrame(tick);
       if (now - drawn < THUMB_FRAME_MS - 2) return;
       drawn = now;
-      draw(Math.min(DURATION_S, ((now / 1000) * 1.6) % (DURATION_S + 1.5)));
+      draw(Math.min(duration, ((now / 1000) * 1.6) % (duration + 1.5)));
     };
     const run = () => {
       cancelAnimationFrame(frame);

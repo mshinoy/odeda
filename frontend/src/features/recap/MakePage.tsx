@@ -9,13 +9,17 @@ import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactN
 import { NativeSelect } from "@/components/NativeSelect";
 import { Button } from "@/components/ui/button";
 import { readFiles } from "@/features/recap/files/readFiles";
-import type { RecapLook } from "@/features/recap/drawRecap";
+import { PLACE_STYLES, type RecapLook } from "@/features/recap/drawRecap";
+import { KindPicker } from "@/features/recap/KindPicker";
+import { countKinds, usableKinds } from "@/features/recap/kinds";
+import { usePlaces } from "@/features/recap/places/usePlaces";
+import { PLACES_CREDIT } from "@/features/recap/places/places";
 import { InAppNotice } from "@/features/recap/InAppNotice";
 import { HeroReel, RouteBackdrop, StylePicker } from "@/features/recap/MakeShowcase";
 import { SIZES, THEMES } from "@/features/recap/options";
 import { Player } from "@/features/recap/RecapPage";
 import { SAMPLE_YEAR, sampleActivities } from "@/features/recap/sample";
-import { buildRecap, defaultYear } from "@/features/recap/recapModel";
+import { buildRecap, defaultYear, RECAP_KINDS, type RecapKind } from "@/features/recap/recapModel";
 import { StravaConnect } from "@/features/recap/StravaConnect";
 import type { RecapActivity } from "@/api/adapters";
 import { colorTokens, cssVariables, recapColors } from "@/design/tokens";
@@ -57,8 +61,11 @@ export function MakePage() {
   const video = useRef<HTMLElement>(null);
   // Counts presses of "Make my video", so each one plays it from the start.
   const [made, setMade] = useState(0);
-  const sample = useMemo(() => buildRecap(SAMPLE_YEAR, sampleActivities()), []);
+  const sampleYear = useMemo(() => sampleActivities(), []);
+  const reel = useMemo(() => buildRecap(SAMPLE_YEAR, sampleYear), [sampleYear]);
   const [activities, setActivities] = useState<RecapActivity[] | null>(null);
+  const [picked, setPicked] = useState<RecapKind[]>([...RECAP_KINDS]);
+  const { places, problem: placesProblem } = usePlaces(PLACE_STYLES.includes(look.style));
   const [year, setYear] = useState<number | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -70,15 +77,20 @@ export function MakePage() {
     [activities],
   );
   const chosen = year ?? defaultYear(years);
-  const model = useMemo(
+  const ofYear = useMemo(
     () =>
-      activities && chosen
-        ? buildRecap(
-            chosen,
-            activities.filter((a) => a.day.startsWith(String(chosen))),
-          )
-        : null,
+      activities && chosen ? activities.filter((a) => a.day.startsWith(String(chosen))) : null,
     [activities, chosen],
+  );
+  const counts = useMemo(() => countKinds(ofYear ?? sampleYear), [ofYear, sampleYear]);
+  const kinds = useMemo(() => usableKinds(picked, counts), [picked, counts]);
+  const sample = useMemo(
+    () => buildRecap(SAMPLE_YEAR, sampleYear, { kinds, places }),
+    [sampleYear, kinds, places],
+  );
+  const model = useMemo(
+    () => (ofYear && chosen ? buildRecap(chosen, ofYear, { kinds, places }) : null),
+    [ofYear, chosen, kinds, places],
   );
 
   const load = useCallback((found: RecapActivity[], empty: string) => {
@@ -139,7 +151,7 @@ export function MakePage() {
             <span aria-hidden className="speed-stripe" />
           </div>
           <div className="flex justify-center md:col-start-2 md:row-span-2 md:row-start-1">
-            <HeroReel model={sample} />
+            <HeroReel model={reel} />
           </div>
           <div className="flex flex-col items-center gap-4 md:items-start md:self-start">
             <div className="flex flex-wrap justify-center gap-3">
@@ -154,11 +166,11 @@ export function MakePage() {
               </a>
             </div>
             <p className="text-muted-foreground max-w-md text-center text-lg md:text-left">
-              Every run, ride and walk of your year in a 15-second video, from your Strava or Garmin
+              Every run, ride and walk of your year in a short video, from your Strava or Garmin
               export or your FIT, GPX and TCX files.
             </p>
             <ul className="flex flex-wrap justify-center gap-2 text-sm md:justify-start">
-              {["Free", "No account", "Nothing uploaded", "No maps, no place names"].map((text) => (
+              {["Free", "No account", "Nothing uploaded", "Runs, rides, walks"].map((text) => (
                 <li key={text} className="bg-card rounded-full border px-3 py-1">
                   {text}
                 </li>
@@ -277,12 +289,23 @@ export function MakePage() {
               </NativeSelect>
             )}
           </div>
+          <KindPicker
+            counts={counts}
+            value={kinds}
+            onChange={setPicked}
+            className="flex-wrap justify-center"
+          />
           <StylePicker
             key={JSON.stringify(units)}
             model={shown}
             look={look}
             onPick={(style) => setLook({ ...look, style })}
           />
+          {placesProblem && PLACE_STYLES.includes(look.style) && (
+            <p role="alert" className="text-destructive text-sm">
+              {placesProblem}. The video works without city names; reload to try again.
+            </p>
+          )}
           {model && (
             <div className="flex flex-col items-center gap-2">
               <button
@@ -304,7 +327,7 @@ export function MakePage() {
           <Step number="03" title="Your video" ref={video}>
             <div className="flex w-full flex-col items-center gap-4">
               <Player
-                key={`${made} ${model.year} ${look.style} ${look.size} ${look.theme}`}
+                key={`${made} ${model.year} ${look.style} ${look.size} ${look.theme} ${kinds.join(" ")}`}
                 model={model}
                 look={look}
                 note="Your video is made in your browser. Your files are never uploaded."
@@ -363,6 +386,11 @@ function PrivacyNote() {
         <li>
           No account, no sign-up. Close the tab and your activities are gone. Only your choice of
           kilometres or miles is remembered, in your browser.
+        </li>
+        <li>
+          The Timeline style names the city each activity started in. It looks your starts up in a
+          list of cities that comes with this page, in your browser, so no route, start or place is
+          sent anywhere to find it. {PLACES_CREDIT}
         </li>
         <li>
           odeda.run keeps a basic visit log for about 90 days: IP address, country, page, browser

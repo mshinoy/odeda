@@ -3,6 +3,7 @@
 import type { RecapActivity } from "@/api/adapters";
 import { activityKind } from "@/lib/activityKind";
 import { decodePolylinePieces } from "@/lib/polyline";
+import { placeOf, type Found, type Places } from "@/features/recap/places/places";
 
 export type RecapKind = "run" | "ride" | "walk";
 export const RECAP_KINDS: readonly RecapKind[] = ["run", "ride", "walk"];
@@ -25,10 +26,17 @@ export interface Shape {
   height: number;
   /** The furthest point from the middle. */
   radius: number;
+  /** Where the middle and the start are on the globe, [lat, lon] in degrees. */
+  centre: Point;
+  start: Point;
 }
 
 export interface RecapItem {
   kind: RecapKind;
+  /** "2026-03-05". */
+  day: string;
+  name: string;
+  race: boolean;
   /** 0 is January. */
   month: number;
   distanceM: number;
@@ -36,17 +44,29 @@ export interface RecapItem {
   elevationGainM: number;
   shape: Shape | null;
   startS: number;
+  /** The city it started in, once the list of places is in; null without GPS or far out. */
+  place?: Found | null;
 }
 
 export interface RecapModel {
   year: number;
+  /** The kinds asked for, whether or not the year has any. */
+  kinds: readonly RecapKind[];
+  /** Whether places were looked up. */
+  placed: boolean;
   items: RecapItem[];
   /** The items with a route, in order. */
   drawn: (RecapItem & { shape: Shape })[];
   /** The widest route of the year, in metres. */
   widestM: number;
   lastMonth: number;
-  highlights: { longestRunM: number; longestRideM: number; topMonth: number | null };
+  highlights: {
+    /** The longest of each kind, in metres; 0 for a kind with none. */
+    longest: Record<RecapKind, number>;
+    topMonth: number | null;
+    /** Days with at least one activity. */
+    activeDays: number;
+  };
 }
 
 export function toShape(encoded: string): Shape | null {
@@ -70,24 +90,55 @@ export function toShape(encoded: string): Shape | null {
     width: Math.max(maxX - minX, 1),
     height: Math.max(maxY - minY, 1),
     radius: Math.max(...centred.flat().map(([x, y]) => Math.hypot(x, y)), 1),
+    centre: [first[0] - (minY + maxY) / 2 / metresPerDegree, first[1] + (minX + maxX) / 2 / east],
+    start: first,
   };
 }
 
-export function buildRecap(year: number, activities: readonly RecapActivity[]): RecapModel {
+/** Words in an activity's name that say it was a race, for sources that do not say so. */
+const RACE_WORDS =
+  /\b(race|marathon|parkrun|ultra|triathlon|duathlon|ironman|70\.3|gran ?fondo|sportive)\b/i;
+
+export const looksLikeRace = (name: string) => RACE_WORDS.test(name);
+
+export interface RecapOptions {
+  /** Which kinds to keep; all three when left out. */
+  kinds?: readonly RecapKind[];
+  /** The cities to name starts by; no places when left out. */
+  places?: Places | null;
+}
+
+export function buildRecap(
+  year: number,
+  activities: readonly RecapActivity[],
+  options: RecapOptions = {},
+): RecapModel {
+  const kinds = options.kinds ?? RECAP_KINDS;
+  const places = options.places ?? null;
   const counted = activities.flatMap((a) => {
     const kind = activityKind(a.type);
-    return kind === "run" || kind === "ride" || kind === "walk" ? [{ ...a, kind }] : [];
+    return (kind === "run" || kind === "ride" || kind === "walk") && kinds.includes(kind)
+      ? [{ ...a, kind }]
+      : [];
   });
   const step = (DRAW_TO_S - DRAW_FROM_S) / Math.max(counted.length - 1, 1);
-  const items: RecapItem[] = counted.map((a, i) => ({
-    kind: a.kind,
-    month: Number(a.day.slice(5, 7)) - 1,
-    distanceM: a.distanceM,
-    movingS: a.movingS,
-    elevationGainM: a.elevationGainM,
-    shape: a.shape ? toShape(a.shape) : null,
-    startS: DRAW_FROM_S + step * i,
-  }));
+  const items: RecapItem[] = counted.map((a, i) => {
+    const shape = a.shape ? toShape(a.shape) : null;
+    const name = a.name?.trim() ?? "";
+    return {
+      kind: a.kind,
+      day: a.day,
+      name,
+      race: a.race ?? looksLikeRace(name),
+      month: Number(a.day.slice(5, 7)) - 1,
+      distanceM: a.distanceM,
+      movingS: a.movingS,
+      elevationGainM: a.elevationGainM,
+      shape,
+      startS: DRAW_FROM_S + step * i,
+      ...(places && { place: shape ? placeOf(places, shape.start[0], shape.start[1]) : null }),
+    };
+  });
   const drawn = items.filter((i): i is RecapItem & { shape: Shape } => i.shape !== null);
   const months = Array.from({ length: 12 }, () => 0);
   for (const item of items) months[item.month] = (months[item.month] ?? 0) + item.distanceM;
@@ -96,14 +147,16 @@ export function buildRecap(year: number, activities: readonly RecapActivity[]): 
   const best = Math.max(...months);
   return {
     year,
+    kinds,
+    placed: places !== null,
     items,
     drawn,
     widestM: Math.max(1, ...drawn.map((i) => Math.max(i.shape.width, i.shape.height))),
     lastMonth: Math.max(0, ...items.map((i) => i.month)),
     highlights: {
-      longestRunM: longest("run"),
-      longestRideM: longest("ride"),
+      longest: { run: longest("run"), ride: longest("ride"), walk: longest("walk") },
       topMonth: best > 0 ? months.indexOf(best) : null,
+      activeDays: new Set(items.map((i) => i.day)).size,
     },
   };
 }

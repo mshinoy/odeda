@@ -171,7 +171,9 @@ describe("readFiles", () => {
   it("reads quoted CSV cells with line breaks", () => {
     const csv =
       'Activity Name,Activity Type,Filename\n"Long, ""slow""\nrun",Run,activities/9.fit.gz';
-    expect([...stravaTypes(csv)]).toEqual([["9.fit.gz", "Run"]]);
+    expect([...stravaTypes(csv)]).toEqual([
+      ["9.fit.gz", { type: "Run", name: 'Long, "slow"\nrun' }],
+    ]);
   });
 });
 
@@ -196,6 +198,16 @@ describe("shapes and Strava", () => {
         distance: 100,
         map: { summary_polyline: null },
       }),
-    ).toMatchObject({ day: "2026-05-01", type: "mountainbikeride", shape: "" });
+    ).toMatchObject({ day: "2026-05-01", type: "mountainbikeride", shape: "", race: false });
+  });
+
+  it("keeps a Strava race's name and says it was one", () => {
+    expect(
+      fromStrava({
+        start_date_local: "2026-01-18T06:00:00Z",
+        name: "Harbour Half",
+        workout_type: 1,
+      }),
+    ).toMatchObject({ name: "Harbour Half", race: true });
   });
 });

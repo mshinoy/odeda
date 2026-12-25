@@ -10,6 +10,9 @@ const PAGE = 200;
 
 export interface StravaActivity {
   start_date_local: string;
+  name?: string;
+  /** 1 is a run race, 11 a ride race. */
+  workout_type?: number | null;
   sport_type?: string;
   type?: string;
   distance?: number;
@@ -27,6 +30,8 @@ export function fromStrava(a: StravaActivity): RecapActivity {
     movingS: a.moving_time ?? 0,
     elevationGainM: a.total_elevation_gain ?? 0,
     shape: a.map?.summary_polyline ?? "",
+    name: a.name ?? "",
+    race: a.workout_type === 1 || a.workout_type === 11,
   };
 }
 

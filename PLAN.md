@@ -74,7 +74,7 @@ last tag is `v0.3.0` (19 Nov 2026). Nothing is in progress on a branch. The repo
 is public (github.com/mshinoy/odeda) and the demo is live at odeda.run.
 
 **Built and in the app:**
-- **Year recap** (32): a 15 s video of a year's runs, rides and walks, in four styles, to post.
+- **Year recap** (32): a video of a year's runs, rides and walks, or any of them, in five styles (one with city names), to post.
 - **MVP** (`v0.1.0`, phases 0 to 15), the tidy-up (16) and the data defects (19).
 - **Today** (17, 21): the day's session and what became of it, readiness and sleep, the race countdown
   with a finish range and the race-morning weather, this week and last week by day, the weeks of
@@ -438,6 +438,9 @@ Asked for by the owner on 2026-12-24, to post a year of activities.
 | T188 | **Recap opens on last year until 31 January.** The public page, the app's page and the Strava year picker | done (2026-12-24) | T187 |
 | T190 | **Name and address on every frame of the recap video.** Logo and name left, odeda.run/wrapped right, under a thin line at the foot, clear of a story's bottom 14%; totals moved up; Warp clipped away from the words | done (2026-12-24) | T188 |
 | T191 | **Links from `/wrapped`.** Logo to the front page, footer (Demo, GitHub, Privacy), "Try the demo" under the finished video; demo links only on the public demo | done (2026-12-24) | T190 |
+| T192 | **Pick the sports for the recap.** Runs, rides and walks in any mix, on `/wrapped` and the app's `/recap`; kinds the year lacks are greyed out and the last one cannot be dropped; the count's word ("RUNS"), the highlights (longest of up to two picked kinds, biggest month, active days), the per-kind row and the file name follow the pick | done (2026-12-25), not deployed | T191 |
+| T193 | **Timeline style, with place names.** The year one activity at a time at its real place: date and a running total up top with activities, hours and cities; the route of the moment bright with a dot on the faint ones before it; the camera glides near, cuts to somewhere new; the city or "Indoors" and its distance below; races hold the screen with their name, distance, time and "race 2 of 3"; it closes on the city where most was done. 15 s for a quiet year, up to about 36 s for a busy one. Cities from a bundled GeoNames list (CC BY 4.0, 32k cities of 15,000+, 394 KB gzipped, `scripts/recap-places.py`) fetched only when the style is picked and looked up in the browser. Names and race flags come from Strava (API and export CSV) and from `/api/recap` (`name`, `race`), otherwise from words like "marathon" in the name. Not exported on this machine | done (2026-12-25), not deployed | T192 |
+| T194 | **Dial style.** A round map of the current place with its routes, a month ring with a tick per active day, the place and its route count as a header, the year's distance, a per-sport table with activities, moving time and climb, a move between places, and a close on the biggest event; real map tiles only if the viewer opts in, drawn without them otherwise | in progress | T193 |
 
 ### Phase 33 — A front page for odeda.run · Checkpoint AG: `ready for review`
 

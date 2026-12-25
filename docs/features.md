@@ -29,12 +29,18 @@ activities; what you actually have is **one route you have run 163 times**.
 
 ## Year recap
 
-**Year recap** on the Activities page plays a year's runs, rides and walks as a 15-second
-animation with running totals. Pick a style (Months, Glyph, Stack or Warp), a size (Story 9:16
-or Feed 3:4) and dark or light, then **Download video** for an MP4. The browser makes the video
-and uploads nothing. It draws route shapes only, without a map or place names, and leaves out
-activities marked private or excluded from statistics. A shape can still be recognised by
-someone who knows the area.
+**Year recap** on the Activities page plays a year's runs, rides and walks, or any of them, as an
+animation with running totals. Pick the sports, a style (Months, Glyph, Stack, Warp or
+Timeline), a size (Story 9:16 or Feed 3:4) and dark or light, then **Download video** for an
+MP4. The browser makes the video and uploads nothing. The line styles are 15 seconds of route
+shapes, without a map or place names. **Timeline** plays the year one activity at a time at its
+real place, 15 to about 36 seconds long: the date, a running total, the city each one started in
+(or "Indoors"), races held on screen with their name, and a close on the city where most was
+done. The city comes from a list of 32,000 cities bundled with the page (GeoNames, CC BY 4.0),
+fetched only when Timeline is picked and looked up in the browser, so no route leaves it. A race
+is what you or Garmin marked as one, or on `/wrapped` what Strava says, or a name with a word
+like "marathon" or "parkrun" in it. Activities marked private or excluded from statistics are
+left out. A shape, and a city name more so, can be recognised by someone who knows the area.
 
 **For someone else's files**, `/wrapped` is the same recap without the app: it reads a Strava or
 Garmin export ZIP, or FIT, GPX and TCX files, in the browser. Connect with Strava appears when

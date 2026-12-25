@@ -486,6 +486,10 @@ class RecapActivity(_Model):
     elevation_gain_m: float | None
     shape: str
     """The route as in `ActivityPreviews.polylines`; empty without GPS."""
+    name: str
+    """The activity's name, "" where it has none."""
+    race: bool
+    """The user's race flag, else Garmin's `eventType`."""
 
 
 class Recap(_Model):

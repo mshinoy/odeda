@@ -242,13 +242,17 @@ def recap_year(years: list[int], today: date) -> int | None:
     return years[0] if years else None
 
 
+#: `gym.RACE_SQL` over the `v` alias the recap reads through: the user's flag, else Garmin's.
+RECAP_RACE_SQL = gym_mod.RACE_SQL.replace("v_activities.", "v.")
+
+
 def recap(st: Store, year: int | None = None) -> dict[str, Any]:
     """One year's activities with their route shapes, for the recap.
 
     A recap is made to be shared, so activities marked private are left out. Excluded
     ones are left out as everywhere else. `year` defaults as `recap_year` says.
     """
-    shared = "FROM v_activities_included WHERE COALESCE(private, 0) = 0"
+    shared = "FROM v_activities_included v WHERE COALESCE(v.private, 0) = 0"
     years = [
         int(r["year"])
         for r in st.query(f"SELECT DISTINCT substr(day, 1, 4) AS year {shared} ORDER BY 1 DESC")
@@ -257,9 +261,12 @@ def recap(st: Store, year: int | None = None) -> dict[str, Any]:
         year = recap_year(years, date.today())
     rows = (
         st.query(
-            "SELECT activity_id, day, activity_type, distance_m, "
-            f"COALESCE(moving_time_s, duration_s) AS moving_s, elevation_gain_m {shared} "
-            "AND substr(day, 1, 4) = ? ORDER BY start_time_local, activity_id",
+            "SELECT v.activity_id, v.day, v.activity_type, v.distance_m, v.activity_name, "
+            "COALESCE(v.moving_time_s, v.duration_s) AS moving_s, v.elevation_gain_m, "
+            f"{RECAP_RACE_SQL} AS is_race "
+            "FROM v_activities_included v LEFT JOIN raw_documents raw ON raw.id = v.raw_id "
+            "WHERE COALESCE(v.private, 0) = 0 "
+            "AND substr(v.day, 1, 4) = ? ORDER BY v.start_time_local, v.activity_id",
             [str(year)],
         )
         if year is not None
@@ -277,6 +284,8 @@ def recap(st: Store, year: int | None = None) -> dict[str, Any]:
                 "moving_s": r["moving_s"],
                 "elevation_gain_m": r["elevation_gain_m"],
                 "shape": shapes.get(r["activity_id"], ""),
+                "name": r["activity_name"] or "",
+                "race": bool(r["is_race"]),
             }
             for r in rows
         ],

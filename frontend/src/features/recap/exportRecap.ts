@@ -9,8 +9,14 @@ import {
 } from "mediabunny";
 import { exportBitrate } from "@/features/activity/export/exportPlan";
 import { CODEC_PREFERENCE } from "@/features/activity/export/runExport";
-import { drawRecap, loadRecapFonts, RECAP_SIZES, type RecapLook } from "@/features/recap/drawRecap";
-import { DURATION_S, FPS, type RecapModel } from "@/features/recap/recapModel";
+import {
+  drawRecap,
+  loadRecapFonts,
+  RECAP_SIZES,
+  recapDuration,
+  type RecapLook,
+} from "@/features/recap/drawRecap";
+import { FPS, type RecapModel } from "@/features/recap/recapModel";
 
 export async function exportRecap(
   model: RecapModel,
@@ -35,7 +41,7 @@ export async function exportRecap(
   output.addVideoTrack(source, { frameRate: FPS });
   await output.start();
   try {
-    const frames = DURATION_S * FPS;
+    const frames = recapDuration(model, look.style) * FPS;
     for (let i = 0; i < frames; i++) {
       if (signal.aborted) throw new DOMException("Export cancelled", "AbortError");
       drawRecap(ctx, model, look, i / FPS);

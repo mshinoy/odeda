@@ -2335,7 +2335,7 @@ def _wrapped_page(request: Request, index: Path) -> HTMLResponse:
     host = request.headers.get("host", request.url.netloc)
     site = html.escape(f"{proto}://{host}", quote=True)
     title = "Your year, drawn in lines"
-    about = "Turn a year of runs, rides and walks into a 15 second video. Free, in your browser."
+    about = "Turn a year of runs, rides and walks into a short video. Free, in your browser."
     tags = "".join(
         f'<meta {kind}="{name}" content="{value}" />'
         for kind, name, value in (
