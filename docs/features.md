@@ -40,10 +40,11 @@ done. The city comes from a list of 32,000 cities bundled with the page (GeoName
 fetched only when Timeline is picked and looked up in the browser, so no route leaves it. A race
 **Dial** tells the year place by place in a round map ringed by the months, with a tick for
 every day something was done, a table by sport underneath, a turning globe between places
-(Natural Earth land, public domain) and a close on the biggest race or longest activity. It can
-put real Mapbox maps under the routes, but only if the viewer turns that on: one image per place,
-centred on it to about a kilometre; on the public demo the request goes through the server, so
-Mapbox does not see the viewer's IP address, and the server's visit log keeps the request. A race
+(Natural Earth land, public domain) and a close on the biggest race or longest activity. It puts
+real Mapbox maps under the routes unless the viewer turns them off: a few images per place, a
+wide one and sharper ones for its close views, each centred on the area to about a kilometre and
+all loaded before the video plays. On the public demo the requests go through the server, so
+Mapbox does not see the viewer's IP address, and the server's visit log keeps them. A race
 is what you or Garmin marked as one, or on `/wrapped` what Strava says, or a name with a word
 like "marathon" or "parkrun" in it. Activities marked private or excluded from statistics are
 left out. A shape, and a city name more so, can be recognised by someone who knows the area.

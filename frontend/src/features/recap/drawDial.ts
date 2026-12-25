@@ -24,7 +24,7 @@ import {
   type Dial,
   type DialRoute,
 } from "@/features/recap/dial";
-import { MAP_CREDIT, type Tile } from "@/features/recap/dialTiles";
+import { MAP_CREDIT, tileFor, type Tile } from "@/features/recap/dialTiles";
 import { loadedLand } from "@/features/recap/places/land";
 import { RECAP_KINDS, type Point, type RecapModel } from "@/features/recap/recapModel";
 import {
@@ -110,9 +110,10 @@ function drawGround(
   ctx: CanvasRenderingContext2D,
   disc: Disc,
   view: { x: number; y: number; half: number },
-  tile: Tile | null | undefined,
+  tiles: readonly Tile[] | undefined,
   colors: Colors,
 ) {
+  const tile = tileFor(tiles, view);
   ctx.fillStyle = colors.disc;
   ctx.fillRect(disc.cx - disc.r, disc.cy - disc.r, disc.r * 2, disc.r * 2);
   if (tile) {
@@ -159,7 +160,7 @@ function drawPlace(
   place: number,
   upTo: number,
   part: number,
-  tiles: (Tile | null)[] | undefined,
+  tiles: Tile[][] | undefined,
   colors: Colors,
   model: RecapModel,
 ) {
@@ -399,7 +400,7 @@ export function drawDial(
   size: RecapSize,
   colors: Colors,
   t: number,
-  tiles: (Tile | null)[] | undefined,
+  tiles: Tile[][] | undefined,
 ) {
   const dial = dialOf(model);
   const { width, height } = RECAP_SIZES[size];
@@ -506,7 +507,7 @@ export function drawDial(
 
   // The foot: the year so far and its table, or at the close the biggest event.
   const y0 = footer.ruleY - bottomH;
-  if (tiles?.some(Boolean)) {
+  if (tiles?.some((t) => t.length > 0)) {
     ctx.textAlign = "right";
     ctx.fillStyle = colors.muted;
     ctx.font = font(600, 22);

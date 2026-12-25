@@ -36,7 +36,7 @@ export async function exportRecap(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not make a canvas to draw the video on");
   await loadRecapFonts();
-  if (look.maps) await loadTiles(model, look.theme);
+  if (look.maps && look.style === "dial") await loadTiles(model, look.theme);
   if (look.style === "dial") await loadLand().catch(() => undefined);
 
   const output = new Output({ format: new Mp4OutputFormat(), target: new BufferTarget() });

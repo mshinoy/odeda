@@ -77,7 +77,12 @@ export function RecapStudio({
   onYear: (year: number) => void;
   note: string;
 }) {
-  const [look, setLook] = useState<RecapLook>({ style: "months", size: "story", theme: "dark" });
+  const [look, setLook] = useState<RecapLook>({
+    style: "months",
+    size: "story",
+    theme: "dark",
+    maps: true,
+  });
   const [picked, setPicked] = useState<RecapKind[]>([...RECAP_KINDS]);
   const counts = useMemo(() => countKinds(activities), [activities]);
   const kinds = useMemo(() => usableKinds(picked, counts), [picked, counts]);
@@ -179,6 +184,8 @@ export function Player({
   const [run, setRun] = useState(0);
   const [share, setShare] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const withMaps = look.maps === true && look.style === "dial";
+  const [mapsReady, setMapsReady] = useState<RecapModel | null>(null);
   const units = useUnitsStore((state) => state.choices);
   const size = RECAP_SIZES[look.size];
   const duration = recapDuration(model, look.style);
@@ -199,16 +206,19 @@ export function Player({
       drawRecap(ctx, model, look, t);
       if (t < duration) frame = requestAnimationFrame(tick);
     };
-    void Promise.all([loadRecapFonts(), look.maps ? loadTiles(model, look.theme) : null]).finally(
+    // Every map is fetched and decoded before the first frame moves, so none pops in late.
+    void Promise.all([loadRecapFonts(), withMaps ? loadTiles(model, look.theme) : null]).finally(
       () => {
-        if (!cancelled) frame = requestAnimationFrame(tick);
+        if (cancelled) return;
+        setMapsReady(model);
+        frame = requestAnimationFrame(tick);
       },
     );
     return () => {
       cancelled = true;
       cancelAnimationFrame(frame);
     };
-  }, [model, look, run, units, exporting, duration]);
+  }, [model, look, run, units, exporting, duration, withMaps]);
 
   // Sharing has to come straight from a tap, and making the file takes longer than a tap
   // lasts: so the finished file waits here for its own button. Forgotten with the look.
@@ -257,6 +267,11 @@ export function Player({
         className="h-auto max-h-[min(72svh,900px)] w-auto max-w-full rounded-lg border"
         style={{ aspectRatio: `${size.width} / ${size.height}` }}
       />
+      {withMaps && mapsReady !== model && (
+        <p role="status" className="text-muted-foreground text-xs">
+          Loading maps…
+        </p>
+      )}
       <div className="flex items-center gap-2">
         <Button variant="outline" size="sm" disabled={exporting} onClick={() => setRun(run + 1)}>
           <RotateCcw /> Replay
@@ -297,7 +312,7 @@ export function Player({
       <p className="text-muted-foreground max-w-xl text-center text-xs">
         {duration} seconds, no sound.{" "}
         {PLACE_STYLES.includes(look.style)
-          ? `City names, worked out in your browser${look.maps && look.style === "dial" ? ", on Mapbox maps you chose to fetch" : ", and no map"}. ${PLACES_CREDIT}`
+          ? `City names, worked out in your browser${look.maps && look.style === "dial" ? ", on Mapbox maps" : ", and no map"}. ${PLACES_CREDIT}`
           : "Route shapes only, with no map or place names."}{" "}
         {note}
       </p>

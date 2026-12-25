@@ -324,7 +324,7 @@ export function drawRecap(
     return;
   }
   if (look.style === "dial") {
-    const tiles = look.maps ? tilesFor(model, look.theme) : undefined;
+    const tiles = look.maps && look.style === "dial" ? tilesFor(model, look.theme) : undefined;
     drawDial(ctx, model, look.size, recapColors[look.theme], t, tiles);
     return;
   }

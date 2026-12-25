@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RecapActivity } from "@/api/adapters";
 import { dialBeatAt, dialOf, dialTotals } from "@/features/recap/dial";
-import { mapsNotice, tileRequest } from "@/features/recap/dialTiles";
+import { mapsNotice, planTiles, tileFor, tileRequest } from "@/features/recap/dialTiles";
 import { encodePolyline } from "@/features/recap/files/track";
 import { parseLand } from "@/features/recap/places/land";
 import { parsePlaces } from "@/features/recap/places/places";
@@ -92,12 +92,37 @@ describe("real maps", () => {
   it("asks for the place rounded to about a kilometre, through the proxy when there is one", () => {
     if (!place) throw new Error("no place");
     const env = readMapEnv({ VITE_MAPBOX_PROXY: "/mapbox" });
-    const { url, half } = tileRequest(place, "dark", env);
+    const { url, half } = tileRequest(place.cover.centre, place.cover.half, "dark", env);
     expect(url).toMatch(
       /^\/mapbox\/api\/styles\/v1\/mapbox\/dark-v11\/static\/51\.\d{2},25\.\d{2},/,
     );
     expect(url).not.toContain("access_token");
     expect(half).toBeGreaterThanOrEqual(place.cover.half);
+  });
+
+  it("plans a wide image per place, sharper ones for close views, within the cap", () => {
+    const env = readMapEnv({ VITE_MAPBOX_PROXY: "/mapbox" });
+    const dial = dialOf(buildRecap(2026, year, { places: PLACES }));
+    const plan = planTiles(dial, "dark", env);
+    expect(plan.length).toBeGreaterThanOrEqual(dial.places.length);
+    expect(plan.length).toBeLessThanOrEqual(dial.places.length + 8);
+    // Every view of a place has an image that covers it.
+    dial.views.forEach((view, i) => {
+      if (!view) return;
+      const mine = plan.filter((t) => t.place === dial.placeOf[i]);
+      expect(mine.some((t) => Math.abs(t.x - view.x) + view.half <= t.half * 1.001)).toBe(true);
+    });
+    // Every URL is rounded to two decimals.
+    for (const t of plan) expect(t.url).toMatch(/static\/-?\d+\.\d{2},-?\d+\.\d{2},/);
+  });
+
+  it("draws the sharpest image that covers the view", () => {
+    const tile = (x: number, half: number) => ({ image: {} as HTMLImageElement, x, y: 0, half });
+    const [wide, sharp, aside] = [tile(0, 10_000), tile(0, 1_000), tile(5_000, 500)];
+    expect(tileFor([wide, sharp, aside], { x: 0, y: 0, half: 800 })).toBe(sharp);
+    expect(tileFor([wide, sharp, aside], { x: 0, y: 0, half: 3_000 })).toBe(wide);
+    expect(tileFor([sharp], { x: 0, y: 0, half: 3_000 })).toBe(sharp);
+    expect(tileFor(undefined, { x: 0, y: 0, half: 3_000 })).toBeUndefined();
   });
 
   it("says who learns what", () => {

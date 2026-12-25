@@ -58,7 +58,12 @@ const PAGE_STYLE = {
 } as CSSProperties;
 
 export function MakePage() {
-  const [look, setLook] = useState<RecapLook>({ style: "months", size: "story", theme: "dark" });
+  const [look, setLook] = useState<RecapLook>({
+    style: "months",
+    size: "story",
+    theme: "dark",
+    maps: true,
+  });
   const studio = useRef<HTMLElement>(null);
   const video = useRef<HTMLElement>(null);
   // Counts presses of "Make my video", so each one plays it from the start.
@@ -384,7 +389,7 @@ function PrivacyNote() {
     >
       <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         <Lock aria-hidden className="mr-1 inline size-3 align-[-1px]" />
-        Made in your browser. Your activities never reach our server.{" "}
+        Made in your browser. Your files are never uploaded.{" "}
         <span className="text-foreground underline underline-offset-2">Privacy</span>
       </summary>
       <ul className="mx-auto mt-3 flex max-w-xl list-disc flex-col gap-1.5 pl-5 text-left">
@@ -397,7 +402,7 @@ function PrivacyNote() {
           up in a list of cities that comes with this page, in your browser, so no route, start or
           place is sent anywhere to find it. {PLACES_CREDIT}
         </li>
-        <li>Dial can show real maps, but only if you turn them on. {mapsNotice()}</li>
+        <li>Dial shows real maps unless you turn them off. {mapsNotice()}</li>
         <li>
           odeda.run keeps a basic visit log for about 90 days: IP address, country, page, browser
           and the site you came from. It is served through Cloudflare.

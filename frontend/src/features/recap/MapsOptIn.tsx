@@ -1,5 +1,5 @@
-// The one place a recap reaches outside the browser, and only when asked: real maps under the
-// dial. Off by default, and the words say what turning it on sends, and to whom.
+// The one place a recap reaches outside the browser: real maps under the dial. On unless turned
+// off, and the words say what they send, and to whom.
 import { mapsNotice, tilesAvailable } from "@/features/recap/dialTiles";
 
 export function MapsOptIn({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {

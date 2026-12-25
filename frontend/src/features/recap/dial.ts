@@ -124,7 +124,7 @@ export function frame(routes: readonly DialRoute[], minHalf: number) {
 }
 
 /** Back from the Mercator plane to degrees. */
-function degrees(x: number, y: number): Point {
+export function degrees(x: number, y: number): Point {
   const lon = x / 6_378_137 / toRad;
   const lat = (2 * Math.atan(Math.exp(-y / 6_378_137)) - Math.PI / 2) / toRad;
   return [lat, lon];
