@@ -16,6 +16,8 @@ import {
   recapDuration,
   type RecapLook,
 } from "@/features/recap/drawRecap";
+import { loadTiles } from "@/features/recap/dialTiles";
+import { loadLand } from "@/features/recap/places/land";
 import { FPS, type RecapModel } from "@/features/recap/recapModel";
 
 export async function exportRecap(
@@ -34,6 +36,8 @@ export async function exportRecap(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not make a canvas to draw the video on");
   await loadRecapFonts();
+  if (look.maps) await loadTiles(model, look.theme);
+  if (look.style === "dial") await loadLand().catch(() => undefined);
 
   const output = new Output({ format: new Mp4OutputFormat(), target: new BufferTarget() });
   // No wish for hardware: a browser without a hardware encoder would refuse the whole video.

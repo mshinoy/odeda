@@ -18,7 +18,9 @@ import {
   recapDuration,
   type RecapLook,
 } from "@/features/recap/drawRecap";
+import { loadTiles } from "@/features/recap/dialTiles";
 import { exportRecap } from "@/features/recap/exportRecap";
+import { MapsOptIn } from "@/features/recap/MapsOptIn";
 import { SIZES, STYLES, THEMES } from "@/features/recap/options";
 import { KindPicker } from "@/features/recap/KindPicker";
 import { countKinds, usableKinds } from "@/features/recap/kinds";
@@ -118,9 +120,12 @@ export function RecapStudio({
         />
       </div>
       <KindPicker counts={counts} value={kinds} onChange={setPicked} />
+      {look.style === "dial" && (
+        <MapsOptIn on={look.maps ?? false} onChange={(maps) => setLook({ ...look, maps })} />
+      )}
       {/* A new year or look is a new player: it starts again and drops any export. */}
       <Player
-        key={`${model.year} ${look.style} ${look.size} ${look.theme} ${kinds.join(" ")}`}
+        key={`${model.year} ${look.style} ${look.size} ${look.theme} ${kinds.join(" ")} ${look.maps}`}
         model={model}
         look={look}
         note={note}
@@ -194,9 +199,11 @@ export function Player({
       drawRecap(ctx, model, look, t);
       if (t < duration) frame = requestAnimationFrame(tick);
     };
-    void loadRecapFonts().finally(() => {
-      if (!cancelled) frame = requestAnimationFrame(tick);
-    });
+    void Promise.all([loadRecapFonts(), look.maps ? loadTiles(model, look.theme) : null]).finally(
+      () => {
+        if (!cancelled) frame = requestAnimationFrame(tick);
+      },
+    );
     return () => {
       cancelled = true;
       cancelAnimationFrame(frame);
@@ -290,7 +297,7 @@ export function Player({
       <p className="text-muted-foreground max-w-xl text-center text-xs">
         {duration} seconds, no sound.{" "}
         {PLACE_STYLES.includes(look.style)
-          ? `City names, worked out in your browser, and no map. ${PLACES_CREDIT}`
+          ? `City names, worked out in your browser${look.maps && look.style === "dial" ? ", on Mapbox maps you chose to fetch" : ", and no map"}. ${PLACES_CREDIT}`
           : "Route shapes only, with no map or place names."}{" "}
         {note}
       </p>

@@ -24,7 +24,7 @@ const CAMERA_LAG_S = 0.28;
 /** Camera samples per second; frames in between are interpolated. */
 const CAMERA_RATE = 30;
 /** Never closer than this many metres across, so a track session is not a blur. */
-const VIEW_MIN_M = 1600;
+const VIEW_MIN_M = 1000;
 /** A route fills this much of the view. */
 const VIEW_FILL = 0.62;
 

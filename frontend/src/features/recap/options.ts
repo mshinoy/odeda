@@ -6,6 +6,7 @@ export const STYLES: [RecapStyle, string][] = [
   ["stack", "Stack"],
   ["warp", "Warp"],
   ["timeline", "Timeline"],
+  ["dial", "Dial"],
 ];
 export const SIZES: [RecapSize, string][] = [
   ["story", "Story 9:16"],

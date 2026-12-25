@@ -103,6 +103,7 @@ const ABOUT: Record<string, string> = {
   stack: "All routes, one knot",
   warp: "Fly through your year",
   timeline: "Day by day, city by city",
+  dial: "Place by place, round the year",
 };
 
 export function StylePicker({
@@ -118,7 +119,7 @@ export function StylePicker({
     <div
       role="radiogroup"
       aria-label="Style"
-      className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5"
+      className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6"
     >
       {STYLES.map(([style, name]) => (
         <button
@@ -158,7 +159,8 @@ function Thumb({ model, look }: { model: RecapModel; look: RecapLook }) {
     let drawn = 0;
     const duration = recapDuration(model, style);
     // The warp and the timeline are best caught mid-flight; the others once all is drawn.
-    const still = style === "warp" ? 7 : style === "timeline" ? duration * 0.45 : 12.5;
+    const still =
+      style === "warp" ? 7 : style === "timeline" || style === "dial" ? duration * 0.45 : 12.5;
     const draw = (t: number) => {
       ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
       drawRecap(ctx, model, { style, size, theme }, t);

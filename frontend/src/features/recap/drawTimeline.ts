@@ -176,6 +176,10 @@ export function drawTimeline(
     const part = drawn(beat, t);
     const eased = part * part * (3 - 2 * part);
     ctx.strokeStyle = colors[beat.item.kind];
+    // The whole route, faint, under the line being drawn: a short one is never a lone dot.
+    ctx.globalAlpha = 0.3;
+    ctx.lineWidth = 4;
+    stroke(ctx, route, at);
     ctx.globalAlpha = 0.22;
     ctx.lineWidth = 22;
     stroke(ctx, route, at, eased);

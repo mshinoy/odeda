@@ -14,7 +14,9 @@ import { KindPicker } from "@/features/recap/KindPicker";
 import { countKinds, usableKinds } from "@/features/recap/kinds";
 import { usePlaces } from "@/features/recap/places/usePlaces";
 import { PLACES_CREDIT } from "@/features/recap/places/places";
+import { mapsNotice } from "@/features/recap/dialTiles";
 import { InAppNotice } from "@/features/recap/InAppNotice";
+import { MapsOptIn } from "@/features/recap/MapsOptIn";
 import { HeroReel, RouteBackdrop, StylePicker } from "@/features/recap/MakeShowcase";
 import { SIZES, THEMES } from "@/features/recap/options";
 import { Player } from "@/features/recap/RecapPage";
@@ -301,6 +303,9 @@ export function MakePage() {
             look={look}
             onPick={(style) => setLook({ ...look, style })}
           />
+          {look.style === "dial" && (
+            <MapsOptIn on={look.maps ?? false} onChange={(maps) => setLook({ ...look, maps })} />
+          )}
           {placesProblem && PLACE_STYLES.includes(look.style) && (
             <p role="alert" className="text-destructive text-sm">
               {placesProblem}. The video works without city names; reload to try again.
@@ -327,7 +332,7 @@ export function MakePage() {
           <Step number="03" title="Your video" ref={video}>
             <div className="flex w-full flex-col items-center gap-4">
               <Player
-                key={`${made} ${model.year} ${look.style} ${look.size} ${look.theme} ${kinds.join(" ")}`}
+                key={`${made} ${model.year} ${look.style} ${look.size} ${look.theme} ${kinds.join(" ")} ${look.maps}`}
                 model={model}
                 look={look}
                 note="Your video is made in your browser. Your files are never uploaded."
@@ -388,10 +393,11 @@ function PrivacyNote() {
           kilometres or miles is remembered, in your browser.
         </li>
         <li>
-          The Timeline style names the city each activity started in. It looks your starts up in a
-          list of cities that comes with this page, in your browser, so no route, start or place is
-          sent anywhere to find it. {PLACES_CREDIT}
+          The Timeline and Dial styles name the city each activity started in. They look your starts
+          up in a list of cities that comes with this page, in your browser, so no route, start or
+          place is sent anywhere to find it. {PLACES_CREDIT}
         </li>
+        <li>Dial can show real maps, but only if you turn them on. {mapsNotice()}</li>
         <li>
           odeda.run keeps a basic visit log for about 90 days: IP address, country, page, browser
           and the site you came from. It is served through Cloudflare.

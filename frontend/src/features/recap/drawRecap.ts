@@ -19,6 +19,9 @@ import {
   type RecapSize,
   type Rect,
 } from "@/features/recap/canvasKit";
+import { dialOf } from "@/features/recap/dial";
+import { tilesFor } from "@/features/recap/dialTiles";
+import { drawDial } from "@/features/recap/drawDial";
 import { drawTimeline } from "@/features/recap/drawTimeline";
 import { timelineOf } from "@/features/recap/timeline";
 import {
@@ -44,19 +47,23 @@ export {
   type RecapSize,
 } from "@/features/recap/canvasKit";
 
-export type RecapStyle = "months" | "glyph" | "stack" | "warp" | "timeline";
+export type RecapStyle = "months" | "glyph" | "stack" | "warp" | "timeline" | "dial";
 export interface RecapLook {
   style: RecapStyle;
   size: RecapSize;
   theme: Theme;
+  /** Real maps under the dial, when the viewer has turned them on. */
+  maps?: boolean;
 }
 
 /** The styles that name places, and want the list of cities. */
-export const PLACE_STYLES: readonly RecapStyle[] = ["timeline"];
+export const PLACE_STYLES: readonly RecapStyle[] = ["timeline", "dial"];
 
 /** How long a video is, in seconds: the line styles are 15, a timeline as long as it needs. */
 export function recapDuration(model: RecapModel, style: RecapStyle): number {
-  return style === "timeline" ? timelineOf(model).duration : DURATION_S;
+  if (style === "timeline") return timelineOf(model).duration;
+  if (style === "dial") return dialOf(model).duration;
+  return DURATION_S;
 }
 
 /** How many routes the warp shows ahead of the camera, and behind it. */
@@ -314,6 +321,11 @@ export function drawRecap(
 ) {
   if (look.style === "timeline") {
     drawTimeline(ctx, model, look.size, recapColors[look.theme], t);
+    return;
+  }
+  if (look.style === "dial") {
+    const tiles = look.maps ? tilesFor(model, look.theme) : undefined;
+    drawDial(ctx, model, look.size, recapColors[look.theme], t, tiles);
     return;
   }
   drawLines(ctx, model, { ...look, style: look.style }, t);

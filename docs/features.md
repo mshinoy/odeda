@@ -30,14 +30,20 @@ activities; what you actually have is **one route you have run 163 times**.
 ## Year recap
 
 **Year recap** on the Activities page plays a year's runs, rides and walks, or any of them, as an
-animation with running totals. Pick the sports, a style (Months, Glyph, Stack, Warp or
-Timeline), a size (Story 9:16 or Feed 3:4) and dark or light, then **Download video** for an
+animation with running totals. Pick the sports, a style (Months, Glyph, Stack, Warp,
+Timeline or Dial), a size (Story 9:16 or Feed 3:4) and dark or light, then **Download video** for an
 MP4. The browser makes the video and uploads nothing. The line styles are 15 seconds of route
 shapes, without a map or place names. **Timeline** plays the year one activity at a time at its
 real place, 15 to about 36 seconds long: the date, a running total, the city each one started in
 (or "Indoors"), races held on screen with their name, and a close on the city where most was
 done. The city comes from a list of 32,000 cities bundled with the page (GeoNames, CC BY 4.0),
 fetched only when Timeline is picked and looked up in the browser, so no route leaves it. A race
+**Dial** tells the year place by place in a round map ringed by the months, with a tick for
+every day something was done, a table by sport underneath, a turning globe between places
+(Natural Earth land, public domain) and a close on the biggest race or longest activity. It can
+put real Mapbox maps under the routes, but only if the viewer turns that on: one image per place,
+centred on it to about a kilometre; on the public demo the request goes through the server, so
+Mapbox does not see the viewer's IP address, and the server's visit log keeps the request. A race
 is what you or Garmin marked as one, or on `/wrapped` what Strava says, or a name with a word
 like "marathon" or "parkrun" in it. Activities marked private or excluded from statistics are
 left out. A shape, and a city name more so, can be recognised by someone who knows the area.
