@@ -9,18 +9,33 @@ const FINALE_S = 3.2;
 const RACE_S = 1.6;
 /** The most the races may take together, however many there were. */
 const RACES_MAX_S = 9.6;
-const SLOT_MIN_S = 0.07;
+/** Each activity gets this long if the year allows, so the camera can keep up... */
+const SLOT_EASY_S = 0.3;
 const SLOT_MAX_S = 0.6;
 /** About this long for the ordinary activities, as far as the slot limits allow... */
 const ORDINARY_S = 11;
-/** ...and never more than this, however busy the year. */
-const ORDINARY_MAX_S = 22;
+/** ...but the ordinary ones never take more than this together, however busy the year. */
+const ORDINARY_MAX_S = 24;
 /** Even a quiet year makes a video this long; the close waits. */
 const SHORTEST_S = 15;
 /** How long a route takes to draw, at most. */
 const DRAW_MAX_S = 0.8;
-/** How quickly the camera catches up with where it is heading. */
-const CAMERA_LAG_S = 0.28;
+/** How quickly the camera catches up with where it is heading: gliding along, and closing
+ * in more slowly still, so the picture never pumps... */
+const PAN_LAG_S = 0.3;
+const ZOOM_LAG_S = 0.8;
+/** ...but out at once for a route bigger than the view, or one far off the middle. */
+const OUT_LAG_S = 0.1;
+/** The camera frames the routes this long either side of the moment. */
+const WINDOW_S = 0.6;
+/** Routes within this many area-halves of the one on screen are its neighbourhood. */
+const NEIGHBOUR = 2;
+/** The usual view takes in this many of the year's typical routes across, and stays within
+ * these, so the routes round about stay in sight. */
+const AREA_ROUTES = 2.4;
+/** Half-widths, in metres. */
+const AREA_MIN_M = 900;
+const AREA_MAX_M = 10_000;
 /** Camera samples per second; frames in between are interpolated. */
 const CAMERA_RATE = 30;
 /** Never closer than this many metres across, so a track session is not a blur. */
@@ -106,17 +121,34 @@ function homeOf(items: readonly RecapItem[]): Timeline["home"] {
   return best;
 }
 
-/** Where the camera wants to be for a route: on it, with room around. */
-const aim = (p: Placed): Camera => ({
+/** Where the camera wants to be for a route: on it, at the area's usual closeness, further out
+ * only for a route too big for that. */
+const aim = (p: Placed, area: number): Camera => ({
   x: p.x,
   y: p.y,
-  half: Math.max(p.half / VIEW_FILL, VIEW_MIN_M / 2),
+  half: Math.max(p.half / VIEW_FILL, area, VIEW_MIN_M / 2),
 });
+
+/** The usual closeness: a typical route of the year (the median) with its neighbours. */
+export function areaHalf(placed: readonly (Placed | null)[]): number {
+  const halves = placed
+    .filter((p): p is Placed => p !== null)
+    .map((p) => p.half)
+    .sort((a, b) => a - b);
+  const typical = halves[Math.floor(halves.length / 2)] ?? AREA_MIN_M;
+  return Math.min(AREA_MAX_M, Math.max(AREA_MIN_M, typical * AREA_ROUTES));
+}
+
+/** Whether going from one camera to the next is a cut, not a glide: when the next route would
+ * start out of the picture, since a beat can be shorter than the camera takes to get there. */
+const isCut = (a: Camera, b: Camera, factor = 1) =>
+  Math.hypot(b.x - a.x, b.y - a.y) > factor * 1.2 * Math.max(a.half, b.half);
 
 /** The camera's way through the year, one sample per 1/CAMERA_RATE s. */
 function cameraPath(timeline: Omit<Timeline, "cameras">): Camera[] {
   const { beats, placed, duration, finaleFrom } = timeline;
-  const targets: (Camera | null)[] = placed.map((p) => (p ? aim(p) : null));
+  const area = areaHalf(placed);
+  const targets: (Camera | null)[] = placed.map((p) => (p ? aim(p, area) : null));
   // The close: all the routes of home, or of the last place, at once.
   const homeName = timeline.home?.name;
   const last = [...targets].reverse().find((c) => c !== null) ?? null;
@@ -156,31 +188,68 @@ function cameraPath(timeline: Omit<Timeline, "cameras">): Camera[] {
       half: Math.max(maxX - minX, maxY - minY, VIEW_MIN_M) / 2 / 0.9,
     };
   }
-  const first = targets.find((c) => c !== null) ?? { x: 0, y: 0, half: VIEW_MIN_M };
+  // Each moment frames the routes from a little before to a little after it, in the same town
+  // as the one on screen: the camera knows what is coming, so it is already there, and the
+  // routes round about stay in sight.
+  const withRoute = placed.map((p, i) => (p ? i : -1)).filter((i) => i >= 0);
+  const anchorAt = (t: number) => {
+    let found = withRoute[0] ?? -1;
+    for (const i of withRoute) {
+      if ((beats[i]?.from ?? Infinity) > t) break;
+      found = i;
+    }
+    return found;
+  };
+  const goalAt = (t: number): Camera | null => {
+    const anchor = placed[anchorAt(t)];
+    if (!anchor) return null;
+    let [minX, maxX, minY, maxY] = [
+      anchor.x - anchor.half,
+      anchor.x + anchor.half,
+      anchor.y - anchor.half,
+      anchor.y + anchor.half,
+    ];
+    for (const i of withRoute) {
+      const from = beats[i]?.from ?? 0;
+      if (from < t - WINDOW_S) continue;
+      if (from > t + WINDOW_S) break;
+      const p = placed[i];
+      // Only what reaches the neighbourhood of the route of the moment.
+      if (!p || Math.hypot(p.x - anchor.x, p.y - anchor.y) - p.half > NEIGHBOUR * area) continue;
+      [minX, maxX] = [Math.min(minX, p.x - p.half), Math.max(maxX, p.x + p.half)];
+      [minY, maxY] = [Math.min(minY, p.y - p.half), Math.max(maxY, p.y + p.half)];
+    }
+    return {
+      x: (minX + maxX) / 2,
+      y: (minY + maxY) / 2,
+      half: Math.max(Math.max(maxX - minX, maxY - minY) / 2 / VIEW_FILL, area, VIEW_MIN_M / 2),
+    };
+  };
+  const first = goalAt(0) ?? { x: 0, y: 0, half: VIEW_MIN_M };
   const samples: Camera[] = [];
   let camera = { ...first };
-  let beat = 0;
-  let goal: Camera = first;
   const step = 1 / CAMERA_RATE;
-  const pull = 1 - Math.exp(-step / CAMERA_LAG_S);
+  const pan = 1 - Math.exp(-step / PAN_LAG_S);
+  const zoomIn = 1 - Math.exp(-step / ZOOM_LAG_S);
+  const out = 1 - Math.exp(-step / OUT_LAG_S);
   for (let i = 0; i <= Math.ceil(duration * CAMERA_RATE); i++) {
     const t = i * step;
-    while (beat < beats.length && (beats[beat]?.from ?? Infinity) <= t) {
-      goal = targets[beat] ?? goal;
-      beat += 1;
-    }
-    if (t >= finaleFrom && finale) goal = finale;
-    const far = Math.hypot(goal.x - camera.x, goal.y - camera.y);
+    const goal = (t >= finaleFrom && finale) || goalAt(t) || camera;
     // Somewhere else altogether: cut, as a film would, rather than fly over the sea.
-    if (far > 6 * Math.max(camera.half, goal.half)) camera = { ...goal };
-    else
+    if (isCut(camera, goal)) camera = { ...goal };
+    else {
+      const wider = goal.half > camera.half * 1.15;
+      const offside = Math.hypot(goal.x - camera.x, goal.y - camera.y) > camera.half * 0.4;
+      const move = wider || offside ? out : pan;
+      const zoom = wider ? out : zoomIn;
       camera = {
-        x: camera.x + (goal.x - camera.x) * pull,
-        y: camera.y + (goal.y - camera.y) * pull,
+        x: camera.x + (goal.x - camera.x) * move,
+        y: camera.y + (goal.y - camera.y) * move,
         half: Math.exp(
-          Math.log(camera.half) + (Math.log(goal.half) - Math.log(camera.half)) * pull,
+          Math.log(camera.half) + (Math.log(goal.half) - Math.log(camera.half)) * zoom,
         ),
       };
+    }
     samples.push(camera);
   }
   return samples;
@@ -199,7 +268,7 @@ export function timelineOf(model: RecapModel): Timeline {
   const slot = ordinary
     ? Math.min(
         SLOT_MAX_S,
-        Math.max(Math.min(SLOT_MIN_S, ORDINARY_MAX_S / ordinary), ORDINARY_S / ordinary),
+        Math.max(Math.min(SLOT_EASY_S, ORDINARY_MAX_S / ordinary), ORDINARY_S / ordinary),
       )
     : 0;
   let at = INTRO_S;
@@ -237,8 +306,8 @@ export function cameraAt(timeline: Timeline, t: number): Camera {
   const a = timeline.cameras[i] ?? { x: 0, y: 0, half: VIEW_MIN_M };
   const b = timeline.cameras[i + 1] ?? a;
   const u = f - Math.floor(f);
-  // Across a cut the two samples are worlds apart: take the later one, no blend.
-  if (Math.hypot(b.x - a.x, b.y - a.y) > 3 * Math.max(a.half, b.half)) return u < 0.5 ? a : b;
+  // Across a cut the two samples are worlds apart: no blend, but the side of the same beat.
+  if (isCut(a, b, 0.5)) return beatAt(timeline, t) === beatAt(timeline, i / CAMERA_RATE) ? a : b;
   return {
     x: a.x + (b.x - a.x) * u,
     y: a.y + (b.y - a.y) * u,

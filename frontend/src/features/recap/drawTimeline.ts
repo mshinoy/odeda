@@ -28,7 +28,7 @@ import { distanceUnit, distanceValue, formatDistance, formatDuration } from "@/l
 
 /** Routes done this long ago have faded to their resting brightness. */
 const FADE_S = 1.6;
-const RESTING_ALPHA = 0.28;
+const RESTING_ALPHA = 0.38;
 
 const whole = (metres: number) => Math.round(distanceValue(metres)).toLocaleString("en-US");
 
