@@ -9,7 +9,7 @@
 Reads the tab-separated `visits` log that deploy/demo/nginx.conf.template writes (time, address,
 country, method, path, status, bytes, referrer, user agent). Counts only real-looking people:
 bots (by user agent), scanners (probes for wp-admin and the like, anything answered 404) and
-requests for maps and static files are left out. A **visitor** is a distinct address that loaded
+requests for static files are left out (map requests are not logged at all). A **visitor** is a distinct address that loaded
 the app; one who then opened at least `--explorer` different data endpoints **explored** it.
 Addresses are counted, not stored anywhere new: the log already holds them, for 90 days.
 """

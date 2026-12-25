@@ -179,6 +179,6 @@ export const MAP_CREDIT = "Map © Mapbox © OpenStreetMap";
 export function mapsNotice(env: MapEnv = mapEnv): string {
   const proxied = env.mapboxProxy !== "";
   return proxied
-    ? "The maps come from Mapbox through this site's server. That sends the areas your routes cover, each rounded to about a kilometre, and the server's visit log keeps those requests for about 90 days. Mapbox does not see your IP address. Turn them off and your routes are drawn on plain lines, with nothing sent anywhere."
-    : "Your browser fetches the maps from Mapbox, which sends Mapbox the areas your routes cover, each rounded to about a kilometre, and your IP address. Turn them off and your routes are drawn on plain lines, with nothing sent anywhere.";
+    ? "The maps come from Mapbox through this site's server, which sends Mapbox the areas your routes cover, each rounded to about a kilometre, but not your IP address. The server does not log these requests; like every request to this site, they pass through Cloudflare on the way. Turn the maps off and your routes are drawn on plain lines, with nothing sent anywhere."
+    : "Your browser fetches the maps from Mapbox, which sends Mapbox the areas your routes cover, each rounded to about a kilometre, and your IP address. Turn the maps off and your routes are drawn on plain lines, with nothing sent anywhere.";
 }

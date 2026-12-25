@@ -127,7 +127,7 @@ describe("real maps", () => {
 
   it("says who learns what", () => {
     expect(mapsNotice(readMapEnv({ VITE_MAPBOX_PROXY: "/mapbox" }))).toMatch(
-      /does not see your IP address/,
+      /but not your IP address\. The server does not log these requests/,
     );
     expect(mapsNotice(readMapEnv({ VITE_MAPBOX_TOKEN: "pk.x" }))).toMatch(/and your IP address/);
   });

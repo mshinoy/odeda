@@ -44,7 +44,7 @@ every day something was done, a table by sport underneath, a turning globe betwe
 real Mapbox maps under the routes unless the viewer turns them off: a few images per place, a
 wide one and sharper ones for its close views, each centred on the area to about a kilometre and
 all loaded before the video plays. On the public demo the requests go through the server, so
-Mapbox does not see the viewer's IP address, and the server's visit log keeps them. A race
+Mapbox does not see the viewer's IP address, and the server does not log them. A race
 is what you or Garmin marked as one, or on `/wrapped` what Strava says, or a name with a word
 like "marathon" or "parkrun" in it. Activities marked private or excluded from statistics are
 left out. A shape, and a city name more so, can be recognised by someone who knows the area.

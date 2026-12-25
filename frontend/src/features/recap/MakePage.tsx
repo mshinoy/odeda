@@ -405,7 +405,8 @@ function PrivacyNote() {
         <li>Dial shows real maps unless you turn them off. {mapsNotice()}</li>
         <li>
           odeda.run keeps a basic visit log for about 90 days: IP address, country, page, browser
-          and the site you came from. It is served through Cloudflare.
+          and the site you came from. Map requests are left out of it. It is served through
+          Cloudflare.
         </li>
         <li>
           The code is open source:{" "}
