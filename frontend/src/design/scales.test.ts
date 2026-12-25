@@ -13,14 +13,15 @@ const light = colorTokens.light;
 const dark = colorTokens.dark;
 
 describe("kindColor", () => {
-  it("gives run, ride and swim their own colours and folds the rest to neutral", () => {
+  it("gives each sport its own colour and folds the rest to neutral", () => {
     const colours = new Set([
       kindColor(light, "run"),
       kindColor(light, "ride"),
       kindColor(light, "swim"),
+      kindColor(light, "walk"),
     ]);
-    expect(colours.size).toBe(3);
-    expect(kindColor(light, "walk")).toBe(kindColor(light, "other"));
+    expect(colours.size).toBe(4);
+    expect(kindColor(light, "strength")).toBe(kindColor(light, "other"));
   });
 });
 
@@ -58,7 +59,7 @@ describe("normalize and metricColor", () => {
   });
 
   it("runs dark-to-light in dark mode, so high values are the brightest", () => {
-    expect(metricColor(dark, 1)).toBe("#cde2fb");
+    expect(metricColor(dark, 1)).toBe("#c8f135");
   });
 });
 

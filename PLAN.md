@@ -158,6 +158,7 @@ happen comes before anything that makes the app nicer.
 | 30 Fenix 8 | AD: `open` | 11 / 11 |
 | 31 Launch, and what followed | AE: `open` | 14 / 16 (T164 step 1 is the owner's) |
 | 32 Year recap | AF: `ready for review` | 10 / 10 |
+| 34 Night sprint in the app | AH: `ready for review` | 1 / 1 |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
 
@@ -445,6 +446,14 @@ Asked for by the owner on 2026-12-24, with the style they picked ("Night sprint"
 | ID | Task | Status | Depends on |
 |---|---|---|---|
 | T185 | **Landing page.** `frontend/welcome.html`, a page of its own with next to no script: the night-sprint style (teal-black map contours, volt lime, pink speed stripes, Barlow Condensed, a large ഓടെടാ! in Anek Malayalam, both bundled), phones first, movement that stops for reduced motion. The demo click is the page's aim: one large "Try the demo" with "No sign-up. Nothing to install.", the app's screens taking turns in the hero, the button docked at the foot once the hero is scrolled past and again at the end; installing is the quieter link. A secondary promo for `/wrapped`, with a drawn, looping sample of made-up loops, sits in the hero until 31 January 2027, then removes itself. Screens are single-card crops that fit a laptop window, over faint contours. Large text, 10% larger again from 1800 px wide, the Malayalam in the wordmark leaning like "Odeda", and no watch brand in the pitch lines (owner, 2026-12-24). Hero, the value line, Today, the plan judged, routes, body and gear, ask your data, the year recap, self-hosting and install commands, with screenshots of the synthetic demo only. A logo (lime route loop, pink dot; `frontend/public/`) in the page's header and footer, and as the favicon, phone icon and link-preview image, the favicon and phone icon on the app too. The server gives it at `/` on a demo and at `/welcome` on any instance | done (2026-12-24), not deployed | — |
+
+### Phase 34 — Night sprint in the app · Checkpoint AH: `ready for review`
+
+Asked for by the owner on 2026-12-24: the signed-in app in the colours of the landing page and `/wrapped`, light and dark.
+
+| ID | Task | Status | Depends on |
+|---|---|---|---|
+| T189 | **Night sprint for the app.** Both themes in `design/tokens.ts` (teal-black, contour lines, volt and pink; dark olive wherever volt would be text on light), condensed italic headings, the loop mark and name in the header, the favicons, run/ride/walk/swim colours checked apart under simulated colour blindness, a teal-to-volt magnitude ramp, README screenshots from demo data. The nav takes its own row on a phone. The pace/HR route ramp and the status colours are unchanged | done (2026-12-24) | — |
 
 ### Open decisions
 

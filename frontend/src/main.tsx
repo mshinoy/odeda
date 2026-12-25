@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "@/App";
 import { initTheme } from "@/design/theme";
+import "@fontsource/barlow-condensed/900-italic.css";
 import "./index.css";
 
 const root = document.getElementById("root");

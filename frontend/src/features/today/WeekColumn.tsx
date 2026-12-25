@@ -30,9 +30,11 @@ export function WeekColumn({ plan, thisWeek, lastWeek, notes = [] }: WeekColumnP
   return (
     <section className="bg-card shadow-card short:gap-0 short:p-3 flex flex-col gap-1 rounded-2xl border p-4">
       <div className="flex items-baseline justify-between gap-3 px-2">
-        <Link to="/train" className="text-lg font-semibold underline-offset-4 hover:underline">
-          This week
-        </Link>
+        <h2 className="text-lg font-semibold">
+          <Link to="/train" className="underline-offset-4 hover:underline">
+            This week
+          </Link>
+        </h2>
         {summary && (
           <span className="text-ink-secondary text-xs">
             {summary.sessions_done} of {summary.sessions_prescribed} ·{" "}

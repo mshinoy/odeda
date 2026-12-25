@@ -46,7 +46,7 @@ function drawReadout(ctx: CanvasRenderingContext2D, layout: FrameLayout, input: 
   const { x, y, w, h } = layout.readout;
   const u = layout.unit;
 
-  ctx.fillStyle = "rgba(18, 18, 17, 0.68)";
+  ctx.fillStyle = "rgba(7, 29, 36, 0.72)";
   roundRect(ctx, x, y, w, h, 28 * u);
   ctx.fill();
 
@@ -67,7 +67,7 @@ function drawReadout(ctx: CanvasRenderingContext2D, layout: FrameLayout, input: 
   figures.forEach((figure, i) => {
     const cx = x + column * i + column / 2;
     ctx.textAlign = "center";
-    ctx.fillStyle = "#c3c2b7";
+    ctx.fillStyle = "#a9c2c4";
     ctx.font = font(500, 27 * u);
     ctx.fillText(figure.label, cx, y + 54 * u);
 
@@ -136,7 +136,7 @@ function drawTitle(
   ctx.font = font(700, 92 * u);
   ctx.fillText(title.title, size.width / 2, layout.titleY, size.width - 2 * layout.margin);
   ctx.font = font(500, 42 * u);
-  ctx.fillStyle = "#e1e0d9";
+  ctx.fillStyle = "#eef6f4";
   ctx.fillText(title.subtitle, size.width / 2, layout.titleY + 70 * u);
   ctx.shadowBlur = 0;
   ctx.shadowColor = "transparent";
@@ -154,7 +154,7 @@ function drawEnd(
   if (!end || alpha <= 0) return;
   const u = layout.unit;
 
-  ctx.fillStyle = `rgba(10, 10, 10, ${0.62 * alpha})`;
+  ctx.fillStyle = `rgba(7, 29, 36, ${0.7 * alpha})`;
   ctx.fillRect(0, 0, size.width, size.height);
 
   ctx.globalAlpha = alpha;
@@ -178,7 +178,7 @@ function drawEnd(
     const col = i % perRow;
     const cx = size.width / 2 + (col - (inRow - 1) / 2) * cellW;
     const cy = layout.endStatsY + row * rowH;
-    ctx.fillStyle = "#c3c2b7";
+    ctx.fillStyle = "#a9c2c4";
     ctx.font = font(500, 32 * u);
     ctx.fillText(stat.label, cx, cy);
     ctx.fillStyle = "#ffffff";
@@ -196,7 +196,7 @@ export function drawFrame(
 ): void {
   const layout = frameLayout(size, input.crop);
   ctx.clearRect(0, 0, size.width, size.height);
-  ctx.fillStyle = "#101010";
+  ctx.fillStyle = "#071d24";
   ctx.fillRect(0, 0, size.width, size.height);
   for (const canvas of input.mapCanvases) ctx.drawImage(canvas, 0, 0, size.width, size.height);
 
