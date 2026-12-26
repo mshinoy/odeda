@@ -2,6 +2,14 @@
 // tested. The year is told place by place: starts within a short drive of one another are one
 // place, shown in a round map that stays put while its routes are drawn; moving to the next
 // place is a turn of a globe; the close is the year's biggest event.
+import {
+  drawFor,
+  grown,
+  perLength,
+  SLOT_CEILING_S,
+  spare,
+  type ChosenSeconds,
+} from "@/features/recap/pacing";
 import { countryName } from "@/features/recap/places/places";
 import type { Point, RecapItem, RecapKind, RecapModel } from "@/features/recap/recapModel";
 import { mercator } from "@/features/recap/timeline";
@@ -17,6 +25,10 @@ const MOVE_S = 1.3;
 const MOVES_MAX_S = 6;
 const FINALE_S = 4.5;
 const SHORTEST_S = 15;
+/** In a chosen length, a turn of the globe needs this long to be followed... */
+const MOVE_READ_S = 0.7;
+/** ...and the turns may take this share of the video; the shorter hops past it are cuts. */
+const MOVES_SHARE = 0.3;
 /** Starts closer than this to a place's first start belong to it. */
 const PLACE_KM = 60;
 /** A place's map is never closer than this across, in metres. */
@@ -70,10 +82,16 @@ export interface Dial {
   biggest: number | null;
   finaleFrom: number;
   duration: number;
+  /** How long an activity is on screen. */
+  slot: number;
 }
 
+/** What a dial shows, whatever its length: its maps depend on nothing else. */
+type DialGround = Omit<Dial, "beats" | "finaleFrom" | "duration" | "slot">;
+
 const toRad = Math.PI / 180;
-function km([aLat, aLon]: Point, [bLat, bLon]: Point) {
+/** Kilometres between two points. */
+function apart([aLat, aLon]: Point, [bLat, bLon]: Point) {
   const x = (bLon - aLon) * toRad * Math.cos(((aLat + bLat) / 2) * toRad);
   const y = (bLat - aLat) * toRad;
   return Math.hypot(x, y) * 6371;
@@ -130,10 +148,10 @@ export function degrees(x: number, y: number): Point {
   return [lat, lon];
 }
 
-const dials = new WeakMap<RecapModel, Dial>();
+const grounds = new WeakMap<RecapModel, DialGround>();
 
-export function dialOf(model: RecapModel): Dial {
-  const known = dials.get(model);
+function groundOf(model: RecapModel): DialGround {
+  const known = grounds.get(model);
   if (known) return known;
   const items = model.items;
   const routes = items.map(route);
@@ -144,7 +162,7 @@ export function dialOf(model: RecapModel): Dial {
   const placeOf = items.map((item, i) => {
     const start = item.shape?.start;
     if (!start) return -1;
-    const near = anchors.findIndex((anchor) => km(anchor, start) <= PLACE_KM);
+    const near = anchors.findIndex((anchor) => apart(anchor, start) <= PLACE_KM);
     if (near >= 0) {
       members[near]?.push(i);
       return near;
@@ -199,42 +217,6 @@ export function dialOf(model: RecapModel): Dial {
     }
   });
 
-  // The clock: one slot per activity, a turn of the globe between places.
-  const slot = items.length
-    ? Math.min(
-        SLOT_MAX_S,
-        Math.max(Math.min(SLOT_MIN_S, ORDINARY_MAX_S / items.length), ORDINARY_S / items.length),
-      )
-    : 0;
-  let moves = 0;
-  let previous = -1;
-  for (const p of placeOf) {
-    if (p < 0) continue;
-    if (previous >= 0 && p !== previous) moves += 1;
-    previous = p;
-  }
-  const moveS = moves ? Math.min(MOVE_S, MOVES_MAX_S / moves) : 0;
-  const beats: DialBeat[] = [];
-  let at = INTRO_S;
-  let here = -1;
-  items.forEach((item, i) => {
-    const p = placeOf[i] ?? -1;
-    if (p >= 0 && here >= 0 && p !== here) {
-      beats.push({ kind: "move", fromPlace: here, toPlace: p, from: at, to: at + moveS });
-      at += moveS;
-    }
-    if (p >= 0) here = p;
-    beats.push({
-      kind: "item",
-      item,
-      place: here,
-      from: at,
-      to: at + slot,
-      draw: Math.min(DRAW_MAX_S, slot),
-    });
-    at += slot;
-  });
-
   const longest = (pool: number[]) =>
     pool.reduce<number | null>(
       (best, i) =>
@@ -244,19 +226,96 @@ export function dialOf(model: RecapModel): Dial {
   const all = items.map((_, i) => i);
   const biggest = longest(all.filter((i) => items[i]?.race)) ?? longest(all);
 
-  const dial = {
-    beats,
-    places,
-    routes,
-    placeOf,
-    views,
-    biggest,
-    finaleFrom: at,
-    duration: Math.max(SHORTEST_S, Math.ceil(at + FINALE_S)),
-  };
-  dials.set(model, dial);
-  return dial;
+  const ground = { places, routes, placeOf, views, biggest };
+  grounds.set(model, ground);
+  return ground;
 }
+
+interface Clock {
+  intro: number;
+  slot: number;
+  draw: number;
+  /** How long the globe turns before each item: 0 for no turn. */
+  moves: ReadonlyMap<number, number>;
+  duration: (end: number) => number;
+}
+
+/** The items that start somewhere other than where the last one was, and how far off. */
+function hops({ placeOf, places }: DialGround): { item: number; km: number }[] {
+  const found: { item: number; km: number }[] = [];
+  let here = -1;
+  placeOf.forEach((p, item) => {
+    if (p < 0) return;
+    const [a, b] = [places[here], places[p]];
+    if (a && b && p !== here) found.push({ item, km: apart(a.centre, b.centre) });
+    here = p;
+  });
+  return found;
+}
+
+/** As long as the year needs: one slot per activity, a turn of the globe between places. */
+function autoClock(n: number, ground: DialGround): Clock {
+  const slot = n
+    ? Math.min(SLOT_MAX_S, Math.max(Math.min(SLOT_MIN_S, ORDINARY_MAX_S / n), ORDINARY_S / n))
+    : 0;
+  const moves = hops(ground);
+  const moveS = Math.min(MOVE_S, MOVES_MAX_S / moves.length);
+  return {
+    intro: INTRO_S,
+    slot,
+    draw: Math.min(DRAW_MAX_S, slot),
+    moves: new Map(moves.map(({ item }) => [item, moveS])),
+    duration: (end) => Math.max(SHORTEST_S, Math.ceil(end + FINALE_S)),
+  };
+}
+
+/** The year in exactly the seconds chosen. */
+function chosenClock(n: number, ground: DialGround, length: ChosenSeconds): Clock {
+  const intro = grown(length, 0.5, 1);
+  const room = length - intro - grown(length, 3.5, 6.5);
+  const forMoves = spare(room, n, MOVES_SHARE);
+  const turns = hops(ground)
+    .sort((a, b) => b.km - a.km)
+    .slice(0, Math.floor(forMoves / MOVE_READ_S));
+  const moveS = turns.length ? Math.min(grown(length, 1, 2), forMoves / turns.length) : 0;
+  const slot = Math.min(SLOT_CEILING_S, (room - moveS * turns.length) / Math.max(n, 1));
+  return {
+    intro,
+    slot,
+    draw: drawFor(slot),
+    moves: new Map(turns.map(({ item }) => [item, moveS])),
+    duration: () => length,
+  };
+}
+
+/** The model's dial at a length, worked out once. */
+export const dialOf = perLength((model: RecapModel, length): Dial => {
+  const ground = groundOf(model);
+  const n = model.items.length;
+  const clock = length === "auto" ? autoClock(n, ground) : chosenClock(n, ground, length);
+  const beats: DialBeat[] = [];
+  let at = clock.intro;
+  let here = -1;
+  model.items.forEach((item, i) => {
+    const p = ground.placeOf[i] ?? -1;
+    const moveS = clock.moves.get(i);
+    if (moveS) {
+      beats.push({ kind: "move", fromPlace: here, toPlace: p, from: at, to: at + moveS });
+      at += moveS;
+    }
+    if (p >= 0) here = p;
+    beats.push({
+      kind: "item",
+      item,
+      place: here,
+      from: at,
+      to: at + clock.slot,
+      draw: clock.draw,
+    });
+    at += clock.slot;
+  });
+  return { ...ground, beats, finaleFrom: at, duration: clock.duration(at), slot: clock.slot };
+});
 
 /** The beat on screen at `t`, or -1 before the first. */
 export function dialBeatAt(dial: Dial, t: number): number {

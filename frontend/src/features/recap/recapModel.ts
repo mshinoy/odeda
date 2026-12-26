@@ -3,6 +3,7 @@
 import type { RecapActivity } from "@/api/adapters";
 import { activityKind } from "@/lib/activityKind";
 import { decodePolylinePieces } from "@/lib/polyline";
+import { drawFor, grown, perLength } from "@/features/recap/pacing";
 import { placeOf, type Found, type Places } from "@/features/recap/places/places";
 
 export type RecapKind = "run" | "ride" | "walk";
@@ -43,7 +44,9 @@ export interface RecapItem {
   movingS: number;
   elevationGainM: number;
   shape: Shape | null;
+  /** When the line styles start drawing it, and for how long. */
   startS: number;
+  drawS: number;
   /** The city it started in, once the list of places is in; null without GPS or far out. */
   place?: Found | null;
 }
@@ -60,6 +63,12 @@ export interface RecapModel {
   /** The widest route of the year, in metres. */
   widestM: number;
   lastMonth: number;
+  /** The line styles' clock: how long the video is, and when the highlights come. */
+  durationS: number;
+  highlightsFromS: number;
+  /** How long before the warp reaches a route it starts being drawn: slow enough to watch in
+   * a chosen length, so it is done on arrival. */
+  leadS: number;
   highlights: {
     /** The longest of each kind, in metres; 0 for a kind with none. */
     longest: Record<RecapKind, number>;
@@ -136,6 +145,7 @@ export function buildRecap(
       elevationGainM: a.elevationGainM,
       shape,
       startS: DRAW_FROM_S + step * i,
+      drawS: DRAW_S,
       ...(places && { place: shape ? placeOf(places, shape.start[0], shape.start[1]) : null }),
     };
   });
@@ -153,6 +163,9 @@ export function buildRecap(
     drawn,
     widestM: Math.max(1, ...drawn.map((i) => Math.max(i.shape.width, i.shape.height))),
     lastMonth: Math.max(0, ...items.map((i) => i.month)),
+    durationS: DURATION_S,
+    highlightsFromS: HIGHLIGHTS_FROM_S,
+    leadS: 0,
     highlights: {
       longest: { run: longest("run"), ride: longest("ride"), walk: longest("walk") },
       topMonth: best > 0 ? months.indexOf(best) : null,
@@ -161,9 +174,38 @@ export function buildRecap(
   };
 }
 
+/** When the line styles' highlights come, and how long the routes before them have. */
+export function lineClock(length: number) {
+  const highlightsFromS = length - grown(length, DURATION_S - HIGHLIGHTS_FROM_S, 5);
+  // All drawn a moment before the highlights take over.
+  return { highlightsFromS, room: highlightsFromS - 0.5 - DRAW_FROM_S };
+}
+
+/**
+ * The model on the line styles' clock for a chosen length. They are 15 s when left to
+ * themselves. A longer one draws each route for longer, a quiet year's nearly back to back so
+ * something is always moving, and holds the highlights for longer.
+ */
+export const pacedLines = perLength((model: RecapModel, length): RecapModel => {
+  if (length === "auto" || length === DURATION_S) return model;
+  const n = Math.max(model.items.length, 1);
+  const { highlightsFromS, room } = lineClock(length);
+  const drawS = Math.max(grown(length, DRAW_S, 1.2), drawFor(room / n));
+  const step = (room - drawS) / Math.max(n - 1, 1);
+  const items = model.items.map((item, i) => ({ ...item, startS: DRAW_FROM_S + step * i, drawS }));
+  return {
+    ...model,
+    items,
+    drawn: items.filter((i): i is RecapItem & { shape: Shape } => i.shape !== null),
+    durationS: length,
+    highlightsFromS,
+    leadS: drawS,
+  };
+});
+
 /** How far through being drawn an item is at `t`, 0 to 1. */
 export function progress(item: RecapItem, t: number): number {
-  return Math.min(1, Math.max(0, (t - item.startS) / DRAW_S));
+  return Math.min(1, Math.max(0, (t - item.startS) / item.drawS));
 }
 
 export interface Totals {

@@ -1,3 +1,4 @@
+import type { RecapLength } from "@/features/recap/pacing";
 import type { RecapLook, RecapSize, RecapStyle } from "@/features/recap/drawRecap";
 
 export const STYLES: [RecapStyle, string][] = [
@@ -16,3 +17,4 @@ export const THEMES: [RecapLook["theme"], string][] = [
   ["dark", "Dark"],
   ["light", "Light"],
 ];
+export const LENGTHS: readonly RecapLength[] = ["auto", 15, 30, 45, 60];

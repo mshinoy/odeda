@@ -157,7 +157,7 @@ function Thumb({ model, look }: { model: RecapModel; look: RecapLook }) {
     let ready = false;
     let frame = 0;
     let drawn = 0;
-    const duration = recapDuration(model, style);
+    const duration = recapDuration(model, { style });
     // The warp and the timeline are best caught mid-flight; the others once all is drawn.
     const still =
       style === "warp" ? 7 : style === "timeline" || style === "dial" ? duration * 0.45 : 12.5;

@@ -23,11 +23,10 @@ import { dialOf } from "@/features/recap/dial";
 import { tilesFor } from "@/features/recap/dialTiles";
 import { drawDial } from "@/features/recap/drawDial";
 import { drawTimeline } from "@/features/recap/drawTimeline";
+import type { RecapLength } from "@/features/recap/pacing";
 import { timelineOf } from "@/features/recap/timeline";
 import {
-  DRAW_S,
-  DURATION_S,
-  HIGHLIGHTS_FROM_S,
+  pacedLines,
   progress,
   RECAP_KINDS,
   totalsAt,
@@ -54,16 +53,22 @@ export interface RecapLook {
   theme: Theme;
   /** Real maps under the dial, when the viewer has turned them on. */
   maps?: boolean;
+  /** How long the video is, in seconds; each style's own length when left out. */
+  length?: RecapLength;
 }
 
 /** The styles that name places, and want the list of cities. */
 export const PLACE_STYLES: readonly RecapStyle[] = ["timeline", "dial"];
 
-/** How long a video is, in seconds: the line styles are 15, a timeline as long as it needs. */
-export function recapDuration(model: RecapModel, style: RecapStyle): number {
-  if (style === "timeline") return timelineOf(model).duration;
-  if (style === "dial") return dialOf(model).duration;
-  return DURATION_S;
+/** How long a video is, in seconds: what was chosen, or else 15 for the line styles and as
+ * long as the year needs for the timeline and the dial. */
+export function recapDuration(
+  model: RecapModel,
+  { style, length }: Pick<RecapLook, "style" | "length">,
+): number {
+  if (style === "timeline") return timelineOf(model, length).duration;
+  if (style === "dial") return dialOf(model, length).duration;
+  return pacedLines(model, length).durationS;
 }
 
 /** How many routes the warp shows ahead of the camera, and behind it. */
@@ -171,7 +176,7 @@ function drawStack(
     if (f < 1) strokeActive(ctx, item.shape, at, f, colors[item.kind], 7, colors);
     else {
       // A route fades back once drawn, so the one being drawn stands out.
-      const age = Math.min(1, (t - item.startS - DRAW_S) / 1.5);
+      const age = Math.min(1, (t - item.startS - item.drawS) / 1.5);
       ctx.strokeStyle = colors[item.kind];
       ctx.globalAlpha = 0.85 - 0.5 * age;
       ctx.lineWidth = 2.5;
@@ -191,11 +196,14 @@ export function warpCamera(model: RecapModel, t: number): number {
   const last = model.drawn[n - 1];
   if (!first || !last) return 0;
   const span = last.startS - first.startS;
-  const flying = span > 0 ? ((t - first.startS) / span) * (n - 1) : 0;
-  const end = last.startS + DRAW_S;
+  const flying = span > 0 ? ((t - first.startS - model.leadS) / span) * (n - 1) : 0;
+  const end = last.startS + last.drawS;
   if (t <= end) return Math.min(n - 1, flying);
   // The closing moment pulls back, to show the last few nested in one another.
-  const u = Math.min(1, (t - end) / 1.2);
+  // Over about half of what is left, so a longer close moves for longer.
+  const all = model.items.at(-1) ?? last;
+  const pull = 0.48 * (model.durationS - all.startS - all.drawS);
+  const u = Math.min(1, (t - end) / pull);
   return n - 1 - u * u * (3 - 2 * u) * Math.min(5, n - 1);
 }
 
@@ -224,8 +232,15 @@ function drawWarp(
     ctx.globalAlpha = passing * Math.max(0.12, 1 - Math.max(0, depth) / WARP_SEEN);
     ctx.strokeStyle = colors[item.kind];
     ctx.lineWidth = Math.max(2, Math.min(12, 6 * zoom));
-    if (f > 0 && f < 1) strokeActive(ctx, item.shape, at, f, colors[item.kind], 10, colors);
-    else strokeShape(ctx, item.shape, at, 1);
+    if (f > 0 && f < 1) {
+      // Drawn slowly, the whole of it stays faintly in sight under the pen.
+      if (model.leadS > 0) {
+        ctx.globalAlpha *= 0.4;
+        strokeShape(ctx, item.shape, at, 1);
+        ctx.globalAlpha /= 0.4;
+      }
+      strokeActive(ctx, item.shape, at, f, colors[item.kind], 10, colors);
+    } else strokeShape(ctx, item.shape, at, 1);
   }
   ctx.globalAlpha = 1;
   ctx.fillStyle = colors.ink;
@@ -278,7 +293,7 @@ function drawFigures(
   ctx.fillText(distanceUnit().toUpperCase(), after, top + 205);
 
   const figures: [string, string][] =
-    t < HIGHLIGHTS_FROM_S
+    t < model.highlightsFromS
       ? [
           [String(totals.count), activityNoun(model.kinds, totals.count)],
           [String(Math.round(totals.movingS / 3600)), "HOURS MOVING"],
@@ -320,15 +335,15 @@ export function drawRecap(
   t: number,
 ) {
   if (look.style === "timeline") {
-    drawTimeline(ctx, model, look.size, recapColors[look.theme], t);
+    drawTimeline(ctx, model, look.size, recapColors[look.theme], t, look.length);
     return;
   }
   if (look.style === "dial") {
     const tiles = look.maps && look.style === "dial" ? tilesFor(model, look.theme) : undefined;
-    drawDial(ctx, model, look.size, recapColors[look.theme], t, tiles);
+    drawDial(ctx, model, look.size, recapColors[look.theme], t, tiles, look.length);
     return;
   }
-  drawLines(ctx, model, { ...look, style: look.style }, t);
+  drawLines(ctx, pacedLines(model, look.length), { ...look, style: look.style }, t);
 }
 
 function drawLines(

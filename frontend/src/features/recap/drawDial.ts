@@ -26,6 +26,7 @@ import {
 } from "@/features/recap/dial";
 import { MAP_CREDIT, tileFor, type Tile } from "@/features/recap/dialTiles";
 import { loadedLand } from "@/features/recap/places/land";
+import type { RecapLength } from "@/features/recap/pacing";
 import { RECAP_KINDS, type Point, type RecapModel } from "@/features/recap/recapModel";
 import {
   distanceUnit,
@@ -401,8 +402,11 @@ export function drawDial(
   colors: Colors,
   t: number,
   tiles: Tile[][] | undefined,
+  length?: RecapLength,
 ) {
-  const dial = dialOf(model);
+  const dial = dialOf(model, length);
+  // The close draws its route and counts up at the start, then holds; quicker in a short video.
+  const closeS = Math.min(2.5, (dial.duration - dial.finaleFrom) * 0.56);
   const { width, height } = RECAP_SIZES[size];
   const story = size === "story";
   const headTop = story ? 120 : 48;
@@ -444,7 +448,7 @@ export function drawDial(
         disc.cx + (x - view.x) * scale,
         disc.cy + (y - view.y) * scale,
       ];
-      const part = ease(clamp((t - dial.finaleFrom) / 2.5));
+      const part = ease(clamp((t - dial.finaleFrom) / closeS));
       ctx.strokeStyle = colors[item.kind];
       ctx.globalAlpha = 0.25;
       ctx.lineWidth = 30;
@@ -516,7 +520,7 @@ export function drawDial(
   ctx.textAlign = "left";
   const big = biggest !== null ? model.items[biggest] : undefined;
   if (finale && big) {
-    const u = ease(clamp((t - dial.finaleFrom) / 2));
+    const u = ease(clamp((t - dial.finaleFrom) / (0.8 * closeS)));
     ctx.fillStyle = colors.muted;
     ctx.font = font(700, 34);
     ctx.fillText(

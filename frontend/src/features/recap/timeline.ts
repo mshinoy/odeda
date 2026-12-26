@@ -1,6 +1,14 @@
 // The "timeline" style's clock and camera, kept apart from the canvas so they can be tested.
 // The year plays one activity after another, each at its real place on the globe: the camera
 // glides from route to route, jumps when the next one is somewhere else, and waits on races.
+import {
+  drawFor,
+  grown,
+  perLength,
+  SLOT_CEILING_S,
+  spare,
+  type ChosenSeconds,
+} from "@/features/recap/pacing";
 import type { Point, RecapItem, RecapModel } from "@/features/recap/recapModel";
 
 const INTRO_S = 0.8;
@@ -18,6 +26,11 @@ const ORDINARY_S = 11;
 const ORDINARY_MAX_S = 24;
 /** Even a quiet year makes a video this long; the close waits. */
 const SHORTEST_S = 15;
+/** In a chosen length, a race's name needs this long to be read... */
+const RACE_READ_S = 1;
+/** ...and the races may take this share of a busy year; the shorter ones past it play as
+ * ordinary activities. */
+const RACES_SHARE = 0.4;
 /** How long a route takes to draw, at most. */
 const DRAW_MAX_S = 0.8;
 /** How quickly the camera catches up with where it is heading: gliding along, and closing
@@ -50,7 +63,7 @@ export interface Beat {
   to: number;
   /** How long its route takes to draw. */
   draw: number;
-  /** Which race of the year this is, from 1, or 0. */
+  /** Which race of the year this is, from 1, or 0 when it is not shown as one. */
   race: number;
 }
 
@@ -76,6 +89,8 @@ export interface Timeline {
   placed: (Placed | null)[];
   races: number;
   duration: number;
+  /** How long an ordinary activity is on screen, or a race where that is all there is. */
+  slot: number;
   /** When the last beat ends and the finale begins. */
   finaleFrom: number;
   /** Where the year was spent most, for the close. */
@@ -255,13 +270,19 @@ function cameraPath(timeline: Omit<Timeline, "cameras">): Camera[] {
   return samples;
 }
 
-const timelines = new WeakMap<RecapModel, Timeline>();
+interface Clock {
+  intro: number;
+  slot: number;
+  raceS: number;
+  /** The races shown as races. */
+  shown: ReadonlySet<RecapItem>;
+  draw: (length: number, race: boolean) => number;
+  /** How long the video is, given when the last beat ends. */
+  duration: (end: number) => number;
+}
 
-/** The model's timeline, worked out once. */
-export function timelineOf(model: RecapModel): Timeline {
-  const known = timelines.get(model);
-  if (known) return known;
-  const items = model.items;
+/** As long as the year needs. */
+function autoClock(items: readonly RecapItem[]): Clock {
   const raceCount = items.filter((i) => i.race).length;
   const raceS = raceCount ? Math.min(RACE_S, RACES_MAX_S / raceCount) : 0;
   const ordinary = items.length - raceCount;
@@ -271,18 +292,68 @@ export function timelineOf(model: RecapModel): Timeline {
         Math.max(Math.min(SLOT_EASY_S, ORDINARY_MAX_S / ordinary), ORDINARY_S / ordinary),
       )
     : 0;
-  let at = INTRO_S;
+  return {
+    intro: INTRO_S,
+    slot,
+    raceS: Math.max(raceS, slot),
+    shown: new Set(items.filter((i) => i.race)),
+    draw: (length, race) => Math.min(DRAW_MAX_S, race ? length * 0.75 : length),
+    duration: (end) => Math.max(SHORTEST_S, Math.ceil(end + FINALE_S)),
+  };
+}
+
+/** The year in exactly the seconds chosen. */
+function chosenClock(items: readonly RecapItem[], length: ChosenSeconds): Clock {
+  const intro = grown(length, 0.5, 1);
+  const room = length - intro - grown(length, 2.8, 5.5);
+  const n = Math.max(items.length, 1);
+  const forRaces = spare(room, n, RACES_SHARE);
+  const races = items.filter((i) => i.race).sort((a, b) => b.distanceM - a.distanceM);
+  // Every race if there is time to read them all, or else the longest ones.
+  const shown =
+    room / n >= RACE_READ_S ? races : races.slice(0, Math.floor(forRaces / RACE_READ_S));
+  const ordinary = n - shown.length;
+  const share = Math.max(
+    // Half as long again as the rest in a quiet year...
+    (1.5 * room) / (ordinary + 1.5 * shown.length),
+    // ...or, in a busy one, a moment to read it, longer in a longer video.
+    shown.length
+      ? Math.min(grown(length, 1.2, 3), Math.max(RACE_READ_S, forRaces / shown.length))
+      : 0,
+  );
+  const raceS = Math.min(SLOT_CEILING_S * 1.5, share);
+  const slot = ordinary
+    ? Math.min(SLOT_CEILING_S, (room - raceS * shown.length) / ordinary)
+    : raceS;
+  return {
+    intro,
+    slot,
+    raceS,
+    shown: new Set(shown),
+    draw: (s, race) => drawFor(race ? s * 0.75 : s),
+    duration: () => length,
+  };
+}
+
+/** The model's timeline at a length, worked out once. */
+export const timelineOf = perLength((model: RecapModel, length): Timeline => {
+  const items = model.items;
+  const clock = length === "auto" ? autoClock(items) : chosenClock(items, length);
+  let at = clock.intro;
   let races = 0;
   const beats = items.map((item): Beat => {
-    const length = item.race ? Math.max(raceS, slot) : slot;
+    const shown = clock.shown.has(item);
+    const seconds = shown ? clock.raceS : clock.slot;
+    // Numbered among all the year's races, whether or not each is shown as one.
+    if (item.race) races += 1;
     const beat = {
       item,
       from: at,
-      to: at + length,
-      draw: Math.min(DRAW_MAX_S, item.race ? length * 0.75 : length),
-      race: item.race ? ++races : 0,
+      to: at + seconds,
+      draw: clock.draw(seconds, shown),
+      race: shown ? races : 0,
     };
-    at += length;
+    at += seconds;
     return beat;
   });
   const finaleFrom = at;
@@ -290,14 +361,13 @@ export function timelineOf(model: RecapModel): Timeline {
     beats,
     placed: items.map(place),
     races,
-    duration: Math.max(SHORTEST_S, Math.ceil(finaleFrom + FINALE_S)),
+    duration: clock.duration(finaleFrom),
+    slot: clock.slot,
     finaleFrom,
     home: homeOf(items),
   };
-  const timeline = { ...partial, cameras: cameraPath(partial) };
-  timelines.set(model, timeline);
-  return timeline;
-}
+  return { ...partial, cameras: cameraPath(partial) };
+});
 
 /** The camera at `t`, between two samples. */
 export function cameraAt(timeline: Timeline, t: number): Camera {

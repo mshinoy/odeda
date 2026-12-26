@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { readFiles } from "@/features/recap/files/readFiles";
 import { PLACE_STYLES, type RecapLook } from "@/features/recap/drawRecap";
 import { KindPicker } from "@/features/recap/KindPicker";
+import { LengthPicker } from "@/features/recap/LengthPicker";
+import { usableLength } from "@/features/recap/lengths";
 import { countKinds, usableKinds } from "@/features/recap/kinds";
 import { usePlaces } from "@/features/recap/places/usePlaces";
 import { PLACES_CREDIT } from "@/features/recap/places/places";
@@ -124,6 +126,7 @@ export function MakePage() {
   };
 
   const shown = model ?? sample;
+  const played = useMemo(() => ({ ...look, length: usableLength(shown, look) }), [shown, look]);
   // The public demo has a front page and a demo to send people to; an install of one's own
   // has neither, only the app behind "/".
   const demo = useConfig().data?.demo;
@@ -302,6 +305,11 @@ export function MakePage() {
             onChange={setPicked}
             className="flex-wrap justify-center"
           />
+          <LengthPicker
+            model={shown}
+            look={look}
+            onPick={(length) => setLook({ ...look, length })}
+          />
           <StylePicker
             key={JSON.stringify(units)}
             model={shown}
@@ -337,9 +345,9 @@ export function MakePage() {
           <Step number="03" title="Your video" ref={video}>
             <div className="flex w-full flex-col items-center gap-4">
               <Player
-                key={`${made} ${model.year} ${look.style} ${look.size} ${look.theme} ${kinds.join(" ")} ${look.maps}`}
+                key={`${made} ${model.year} ${look.style} ${look.size} ${look.theme} ${kinds.join(" ")} ${look.maps} ${played.length}`}
                 model={model}
-                look={look}
+                look={played}
                 note="Your video is made in your browser. Your files are never uploaded."
               />
               {demo && (

@@ -23,6 +23,8 @@ import { exportRecap } from "@/features/recap/exportRecap";
 import { MapsOptIn } from "@/features/recap/MapsOptIn";
 import { SIZES, STYLES, THEMES } from "@/features/recap/options";
 import { KindPicker } from "@/features/recap/KindPicker";
+import { LengthPicker } from "@/features/recap/LengthPicker";
+import { usableLength } from "@/features/recap/lengths";
 import { countKinds, usableKinds } from "@/features/recap/kinds";
 import { usePlaces } from "@/features/recap/places/usePlaces";
 import { PLACES_CREDIT } from "@/features/recap/places/places";
@@ -91,6 +93,7 @@ export function RecapStudio({
     () => buildRecap(year, activities, { kinds, places }),
     [year, activities, kinds, places],
   );
+  const played = useMemo(() => ({ ...look, length: usableLength(model, look) }), [model, look]);
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="flex flex-wrap items-center justify-center gap-3">
@@ -125,14 +128,15 @@ export function RecapStudio({
         />
       </div>
       <KindPicker counts={counts} value={kinds} onChange={setPicked} />
+      <LengthPicker model={model} look={look} onPick={(length) => setLook({ ...look, length })} />
       {look.style === "dial" && (
         <MapsOptIn on={look.maps ?? false} onChange={(maps) => setLook({ ...look, maps })} />
       )}
       {/* A new year or look is a new player: it starts again and drops any export. */}
       <Player
-        key={`${model.year} ${look.style} ${look.size} ${look.theme} ${kinds.join(" ")} ${look.maps}`}
+        key={`${model.year} ${look.style} ${look.size} ${look.theme} ${kinds.join(" ")} ${look.maps} ${played.length}`}
         model={model}
-        look={look}
+        look={played}
         note={note}
       />
     </div>
@@ -188,7 +192,7 @@ export function Player({
   const [mapsReady, setMapsReady] = useState<RecapModel | null>(null);
   const units = useUnitsStore((state) => state.choices);
   const size = RECAP_SIZES[look.size];
-  const duration = recapDuration(model, look.style);
+  const duration = recapDuration(model, look);
   const exporting = share !== null;
 
   useEffect(() => () => abort.current?.abort(), []);
@@ -242,7 +246,8 @@ export function Player({
     try {
       const blob = await exportRecap(model, look, setShare, controller.signal);
       const sports = model.kinds.length < RECAP_KINDS.length ? `-${model.kinds.join("-")}` : "";
-      const name = `odeda-${model.year}-${look.style}${sports}-${look.size}.mp4`;
+      const seconds = look.length && look.length !== "auto" ? `-${look.length}s` : "";
+      const name = `odeda-${model.year}-${look.style}${sports}${seconds}-${look.size}.mp4`;
       const video = new File([blob], name, {
         type: "video/mp4",
       });

@@ -45,7 +45,7 @@ export async function exportRecap(
   output.addVideoTrack(source, { frameRate: FPS });
   await output.start();
   try {
-    const frames = recapDuration(model, look.style) * FPS;
+    const frames = recapDuration(model, look) * FPS;
     for (let i = 0; i < frames; i++) {
       if (signal.aborted) throw new DOMException("Export cancelled", "AbortError");
       drawRecap(ctx, model, look, i / FPS);

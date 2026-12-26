@@ -15,6 +15,7 @@ import {
   type Colors,
   type RecapSize,
 } from "@/features/recap/canvasKit";
+import type { RecapLength } from "@/features/recap/pacing";
 import type { Point, RecapModel } from "@/features/recap/recapModel";
 import {
   beatAt,
@@ -122,8 +123,9 @@ export function drawTimeline(
   size: RecapSize,
   colors: Colors,
   t: number,
+  length?: RecapLength,
 ) {
-  const timeline = timelineOf(model);
+  const timeline = timelineOf(model, length);
   const { width, height } = RECAP_SIZES[size];
   const story = size === "story";
   const headTop = story ? 120 : 48;

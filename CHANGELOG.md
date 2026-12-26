@@ -8,6 +8,8 @@ version, tagged `vMAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+- **Choose how long the recap video is (T195):** Auto, 15, 30, 45 or 60 seconds, for every style, on `/wrapped` and the app's Recap page. The preview and the saved video both take exactly that long. Each length is paced afresh, so the race names and the closing figures stay up long enough to read; a length that does not suit your year (a very busy one in 15 seconds, a handful of activities in a minute) is greyed out and says why. Auto is as before.
+- **Timeline and Dial recap styles, and a sport picker (T192, T193, T194):** Timeline plays your year one activity at a time where it happened, with city names and races; Dial tells it place by place in a round map, on real maps unless you turn them off. Pick runs, rides and walks in any mix.
 - **Ways out of `/wrapped` (T191):** the logo goes to the front page, a footer links to GitHub and the privacy notes, and on the public demo a line under your finished video offers the demo. Links open in another tab once your activities are loaded, so the video is not lost.
 - **The recap video says where it came from (T190):** a thin line with the loop logo, "ODEDA | ഓടെടാ" and odeda.run/wrapped at the foot of every frame, above the part of a story that Instagram's reply bar covers. The totals moved up to make room, and the Warp style's routes no longer run behind the words.
 - **The recap opens on last year through January (T188):** on `/wrapped`, the app's Recap page and the Strava year picker, so a few January activities no longer turn "your year" into the new one. Other years stay in the picker.
