@@ -56,7 +56,16 @@ def test_shapes_only_where_there_is_gps(client):
     assert by_type.get("treadmill_running", "") == ""
     assert set(activities[0]) == {
         "day", "activity_type", "distance_m", "moving_s", "elevation_gain_m", "shape",
+        "name", "race",
     }
+
+
+def test_names_and_the_race_flag(client):
+    aid = client.get("/api/activities?type=running&limit=1").json()["rows"][0]["activity_id"]
+    assert client.patch(f"/api/activities/{aid}", json={"race": True}).status_code == 200
+    activities = client.get("/api/recap?year=2026").json()["activities"]
+    assert sum(a["race"] for a in activities) == 1
+    assert all(isinstance(a["name"], str) for a in activities)
 
 
 @pytest.mark.parametrize("field", ["private", "excluded_from_stats"])

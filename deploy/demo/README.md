@@ -69,7 +69,8 @@ Two views, neither sends anything to a third party and neither sets a cookie.
 - **Our own summary of the edge's visit log:** the edge writes one line per request (real visitor
   address from `CF-Connecting-IP`, country, path without its query, status, referrer, user agent)
   to `EDGE_LOG_DIR` (default `./logs` next to the compose file; `mkdir logs` before `docker compose
-  up -d`). The refresh script rotates it and keeps 90 days. Read it with:
+  up -d`). The refresh script rotates it and keeps 90 days. Map requests under `/mapbox/` are not
+  logged at all, here or in nginx's error log: their paths say where a visitor's routes are. Read it with:
 
   ```
   python3 scripts/demo-stats.py --days 14 --exclude-ip <your own address>

@@ -241,6 +241,8 @@ export const recapColors = {
     muted: "#54727a",
     faint: "#b9ccc8",
     contour: "#d3e2dd",
+    /** The dial's round map, a step off the page. */
+    disc: "#e3ede8",
     stripe: "#ff4f7b",
     run: "#6a8f00",
     ride: "#9d174d",
@@ -254,6 +256,7 @@ export const recapColors = {
     muted: "#8fb3bb",
     faint: "#2c5a66",
     contour: "#1f4b57",
+    disc: "#0c2831",
     stripe: "#ff4f7b",
     run: "#c8f135",
     ride: "#ff4f7b",

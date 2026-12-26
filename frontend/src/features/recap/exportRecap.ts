@@ -9,8 +9,16 @@ import {
 } from "mediabunny";
 import { exportBitrate } from "@/features/activity/export/exportPlan";
 import { CODEC_PREFERENCE } from "@/features/activity/export/runExport";
-import { drawRecap, loadRecapFonts, RECAP_SIZES, type RecapLook } from "@/features/recap/drawRecap";
-import { DURATION_S, FPS, type RecapModel } from "@/features/recap/recapModel";
+import {
+  drawRecap,
+  loadRecapFonts,
+  RECAP_SIZES,
+  recapDuration,
+  type RecapLook,
+} from "@/features/recap/drawRecap";
+import { loadTiles } from "@/features/recap/dialTiles";
+import { loadLand } from "@/features/recap/places/land";
+import { FPS, type RecapModel } from "@/features/recap/recapModel";
 
 export async function exportRecap(
   model: RecapModel,
@@ -28,6 +36,8 @@ export async function exportRecap(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not make a canvas to draw the video on");
   await loadRecapFonts();
+  if (look.maps && look.style === "dial") await loadTiles(model, look.theme);
+  if (look.style === "dial") await loadLand().catch(() => undefined);
 
   const output = new Output({ format: new Mp4OutputFormat(), target: new BufferTarget() });
   // No wish for hardware: a browser without a hardware encoder would refuse the whole video.
@@ -35,7 +45,7 @@ export async function exportRecap(
   output.addVideoTrack(source, { frameRate: FPS });
   await output.start();
   try {
-    const frames = DURATION_S * FPS;
+    const frames = recapDuration(model, look) * FPS;
     for (let i = 0; i < frames; i++) {
       if (signal.aborted) throw new DOMException("Export cancelled", "AbortError");
       drawRecap(ctx, model, look, i / FPS);

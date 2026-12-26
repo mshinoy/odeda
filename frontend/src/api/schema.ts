@@ -7455,6 +7455,16 @@ export interface components {
              * @description The route as in `ActivityPreviews.polylines`; empty without GPS.
              */
             shape: string;
+            /**
+             * Name
+             * @description The activity's name, "" where it has none.
+             */
+            name: string;
+            /**
+             * Race
+             * @description The user's race flag, else Garmin's `eventType`.
+             */
+            race: boolean;
         };
         /**
          * ReclusterRequest

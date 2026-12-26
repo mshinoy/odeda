@@ -52,7 +52,11 @@ describe("buildRecap", () => {
   });
 
   it("names the highlights", () => {
-    expect(model.highlights).toEqual({ longestRunM: 5000, longestRideM: 30_000, topMonth: 8 });
+    expect(model.highlights).toEqual({
+      longest: { run: 5000, ride: 30_000, walk: 3000 },
+      topMonth: 8,
+      activeDays: 4,
+    });
     expect(model.lastMonth).toBe(11);
   });
 
@@ -60,6 +64,33 @@ describe("buildRecap", () => {
     expect(warpCamera(model, 0)).toBeLessThanOrEqual(0);
     expect(warpCamera(model, model.drawn[2]?.startS ?? 0)).toBeCloseTo(2);
     expect(warpCamera(model, DURATION_S)).toBeCloseTo(0);
+  });
+
+  it("keeps only the sports picked, and says which", () => {
+    const rides = buildRecap(
+      2026,
+      [activity({}), activity({ day: "2026-09-01", type: "cycling", distanceM: 30_000 })],
+      { kinds: ["ride"] },
+    );
+    expect(rides.items.map((i) => i.kind)).toEqual(["ride"]);
+    expect(rides.kinds).toEqual(["ride"]);
+    expect(totalsAt(rides, DURATION_S).distanceM).toBe(30_000);
+  });
+
+  it("takes a source's race flag, and otherwise reads the name", () => {
+    const races = buildRecap(2026, [
+      activity({ name: "City Marathon" }),
+      activity({ name: "Easy 8k" }),
+      activity({ name: "Tempo", race: true }),
+      activity({ name: "Marathon pace", race: false }),
+    ]);
+    expect(races.items.map((i) => i.race)).toEqual([true, false, true, false]);
+  });
+
+  it("knows where a route is on the globe", () => {
+    const shape = toShape(LINE);
+    expect(shape?.start).toEqual([38.5, -120.2]);
+    expect(shape?.centre[0]).toBeCloseTo((38.5 + 43.252) / 2, 1);
   });
 
   it("copes with a year of nothing", () => {

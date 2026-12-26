@@ -9,10 +9,31 @@ import { NativeSelect } from "@/components/NativeSelect";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { canEncodeVideo } from "@/features/activity/export/runExport";
-import { drawRecap, loadRecapFonts, RECAP_SIZES, type RecapLook } from "@/features/recap/drawRecap";
+import type { RecapActivity } from "@/api/adapters";
+import {
+  drawRecap,
+  loadRecapFonts,
+  PLACE_STYLES,
+  RECAP_SIZES,
+  recapDuration,
+  type RecapLook,
+} from "@/features/recap/drawRecap";
+import { loadTiles } from "@/features/recap/dialTiles";
 import { exportRecap } from "@/features/recap/exportRecap";
+import { MapsOptIn } from "@/features/recap/MapsOptIn";
 import { SIZES, STYLES, THEMES } from "@/features/recap/options";
-import { buildRecap, DURATION_S, type RecapModel } from "@/features/recap/recapModel";
+import { KindPicker } from "@/features/recap/KindPicker";
+import { LengthPicker } from "@/features/recap/LengthPicker";
+import { usableLength } from "@/features/recap/lengths";
+import { countKinds, usableKinds } from "@/features/recap/kinds";
+import { usePlaces } from "@/features/recap/places/usePlaces";
+import { PLACES_CREDIT } from "@/features/recap/places/places";
+import {
+  buildRecap,
+  RECAP_KINDS,
+  type RecapKind,
+  type RecapModel,
+} from "@/features/recap/recapModel";
 import { useUnitsStore } from "@/store/units";
 
 function save(file: File) {
@@ -28,14 +49,15 @@ export function RecapPage() {
   const [year, setYear] = useState<number | null>(null);
   const query = useRecap(year);
   const data = query.data;
-  const model = useMemo(() => (data?.year ? buildRecap(data.year, data.activities) : null), [data]);
 
   if (query.error) return <p role="alert">Could not load the recap: {query.error.message}</p>;
   if (!data) return <p className="text-muted-foreground text-sm">Loading your year…</p>;
-  if (!model) return <p className="text-muted-foreground text-sm">No activities to recap yet.</p>;
+  if (!data.year)
+    return <p className="text-muted-foreground text-sm">No activities to recap yet.</p>;
   return (
     <RecapStudio
-      model={model}
+      year={data.year}
+      activities={data.activities}
       years={data.years}
       onYear={setYear}
       note="The video is made in your browser. Private activities are left out."
@@ -45,17 +67,33 @@ export function RecapPage() {
 
 /** The choices, the player and the download, for a year from wherever it came. */
 export function RecapStudio({
-  model,
+  year,
+  activities,
   years,
   onYear,
   note,
 }: {
-  model: RecapModel;
+  year: number;
+  activities: RecapActivity[];
   years: number[];
   onYear: (year: number) => void;
   note: string;
 }) {
-  const [look, setLook] = useState<RecapLook>({ style: "months", size: "story", theme: "dark" });
+  const [look, setLook] = useState<RecapLook>({
+    style: "months",
+    size: "story",
+    theme: "dark",
+    maps: true,
+  });
+  const [picked, setPicked] = useState<RecapKind[]>([...RECAP_KINDS]);
+  const counts = useMemo(() => countKinds(activities), [activities]);
+  const kinds = useMemo(() => usableKinds(picked, counts), [picked, counts]);
+  const { places } = usePlaces(PLACE_STYLES.includes(look.style));
+  const model = useMemo(
+    () => buildRecap(year, activities, { kinds, places }),
+    [year, activities, kinds, places],
+  );
+  const played = useMemo(() => ({ ...look, length: usableLength(model, look) }), [model, look]);
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="flex flex-wrap items-center justify-center gap-3">
@@ -89,11 +127,16 @@ export function RecapStudio({
           onPick={(theme) => setLook({ ...look, theme })}
         />
       </div>
+      <KindPicker counts={counts} value={kinds} onChange={setPicked} />
+      <LengthPicker model={model} look={look} onPick={(length) => setLook({ ...look, length })} />
+      {look.style === "dial" && (
+        <MapsOptIn on={look.maps ?? false} onChange={(maps) => setLook({ ...look, maps })} />
+      )}
       {/* A new year or look is a new player: it starts again and drops any export. */}
       <Player
-        key={`${model.year} ${look.style} ${look.size} ${look.theme}`}
+        key={`${model.year} ${look.style} ${look.size} ${look.theme} ${kinds.join(" ")} ${look.maps} ${played.length}`}
         model={model}
-        look={look}
+        look={played}
         note={note}
       />
     </div>
@@ -145,8 +188,11 @@ export function Player({
   const [run, setRun] = useState(0);
   const [share, setShare] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const withMaps = look.maps === true && look.style === "dial";
+  const [mapsReady, setMapsReady] = useState<RecapModel | null>(null);
   const units = useUnitsStore((state) => state.choices);
   const size = RECAP_SIZES[look.size];
+  const duration = recapDuration(model, look);
   const exporting = share !== null;
 
   useEffect(() => () => abort.current?.abort(), []);
@@ -160,18 +206,23 @@ export function Player({
     let cancelled = false;
     const tick = (now: number) => {
       started ??= now;
-      const t = Math.min(DURATION_S, (now - started) / 1000);
+      const t = Math.min(duration, (now - started) / 1000);
       drawRecap(ctx, model, look, t);
-      if (t < DURATION_S) frame = requestAnimationFrame(tick);
+      if (t < duration) frame = requestAnimationFrame(tick);
     };
-    void loadRecapFonts().finally(() => {
-      if (!cancelled) frame = requestAnimationFrame(tick);
-    });
+    // Every map is fetched and decoded before the first frame moves, so none pops in late.
+    void Promise.all([loadRecapFonts(), withMaps ? loadTiles(model, look.theme) : null]).finally(
+      () => {
+        if (cancelled) return;
+        setMapsReady(model);
+        frame = requestAnimationFrame(tick);
+      },
+    );
     return () => {
       cancelled = true;
       cancelAnimationFrame(frame);
     };
-  }, [model, look, run, units, exporting]);
+  }, [model, look, run, units, exporting, duration, withMaps]);
 
   // Sharing has to come straight from a tap, and making the file takes longer than a tap
   // lasts: so the finished file waits here for its own button. Forgotten with the look.
@@ -194,7 +245,10 @@ export function Player({
     setShare(0);
     try {
       const blob = await exportRecap(model, look, setShare, controller.signal);
-      const video = new File([blob], `odeda-${model.year}-${look.style}-${look.size}.mp4`, {
+      const sports = model.kinds.length < RECAP_KINDS.length ? `-${model.kinds.join("-")}` : "";
+      const seconds = look.length && look.length !== "auto" ? `-${look.length}s` : "";
+      const name = `odeda-${model.year}-${look.style}${sports}${seconds}-${look.size}.mp4`;
+      const video = new File([blob], name, {
         type: "video/mp4",
       });
       if (navigator.canShare?.({ files: [video] })) setMade({ file: video, model, look });
@@ -218,6 +272,11 @@ export function Player({
         className="h-auto max-h-[min(72svh,900px)] w-auto max-w-full rounded-lg border"
         style={{ aspectRatio: `${size.width} / ${size.height}` }}
       />
+      {withMaps && mapsReady !== model && (
+        <p role="status" className="text-muted-foreground text-xs">
+          Loading maps…
+        </p>
+      )}
       <div className="flex items-center gap-2">
         <Button variant="outline" size="sm" disabled={exporting} onClick={() => setRun(run + 1)}>
           <RotateCcw /> Replay
@@ -256,7 +315,11 @@ export function Player({
         </p>
       )}
       <p className="text-muted-foreground max-w-xl text-center text-xs">
-        15 seconds, no sound. Route shapes only, with no map or place names. {note}
+        {duration} seconds, no sound.{" "}
+        {PLACE_STYLES.includes(look.style)
+          ? `City names, worked out in your browser${look.maps && look.style === "dial" ? ", on Mapbox maps" : ", and no map"}. ${PLACES_CREDIT}`
+          : "Route shapes only, with no map or place names."}{" "}
+        {note}
       </p>
     </>
   );

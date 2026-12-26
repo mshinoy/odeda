@@ -44,22 +44,29 @@ export function csvRows(text: string): string[][] {
   return rows.filter((row) => row.length > 0);
 }
 
-/** A Strava export names each activity's type in `activities.csv`, not always in its file. */
-export function stravaTypes(csv: string): Map<string, string> {
+export interface StravaRow {
+  type: string;
+  name: string;
+}
+
+/** A Strava export names each activity's type in `activities.csv`, not always in its file,
+ * and its name only there. */
+export function stravaTypes(csv: string): Map<string, StravaRow> {
   const [head = [], ...rows] = csvRows(csv);
   const type = head.indexOf("Activity Type");
   const file = head.indexOf("Filename");
+  const title = head.indexOf("Activity Name");
   if (type < 0 || file < 0) return new Map();
   return new Map(
     rows.flatMap((row) => {
       const name = row[file]?.split("/").at(-1);
-      return name ? [[name, row[type] ?? ""] as const] : [];
+      return name ? [[name, { type: row[type] ?? "", name: row[title] ?? "" }] as const] : [];
     }),
   );
 }
 
 /** The activity files in `sources`, looking inside zips, as Garmin nests them. */
-async function collect(sources: Source[], types: Map<string, string>): Promise<Source[]> {
+async function collect(sources: Source[], types: Map<string, StravaRow>): Promise<Source[]> {
   const found: Source[] = [];
   for (const source of sources) {
     if (isZip(source.name)) {
@@ -67,7 +74,7 @@ async function collect(sources: Source[], types: Map<string, string>): Promise<S
       found.push(...(await collect(await zipEntries(blob), types)));
     } else if (/(^|\/)activities\.csv$/i.test(source.name)) {
       const csv = new TextDecoder().decode(await source.read());
-      for (const [name, type] of stravaTypes(csv)) types.set(name, type);
+      for (const [name, row] of stravaTypes(csv)) types.set(name, row);
     } else if (isActivity(source.name)) found.push(source);
   }
   return found;
@@ -90,7 +97,7 @@ export async function readFiles(
   files: readonly File[],
   onProgress: (done: number, total: number) => void,
 ): Promise<ReadResult> {
-  const types = new Map<string, string>();
+  const types = new Map<string, StravaRow>();
   const sources: Source[] = [];
   for (const file of files) {
     // A top-level zip is opened from the File itself, so a large one is not copied first.
@@ -109,8 +116,12 @@ export async function readFiles(
     try {
       const activity = await parse(source);
       if (activity) {
-        const type = types.get(source.name.split("/").at(-1) ?? "");
-        activities.push(type ? { ...activity, type: type.toLowerCase() } : activity);
+        const row = types.get(source.name.split("/").at(-1) ?? "");
+        activities.push(
+          row
+            ? { ...activity, type: row.type.toLowerCase() || activity.type, name: row.name }
+            : activity,
+        );
       }
     } catch {
       failed += 1;
