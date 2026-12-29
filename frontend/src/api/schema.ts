@@ -1925,6 +1925,131 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/labs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Labs */
+        get: operations["api_labs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/labs/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Labs Import */
+        post: operations["api_labs_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/labs/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Lab Result Save */
+        post: operations["api_lab_result_save"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/labs/results/{result_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Api Lab Result Delete */
+        delete: operations["api_lab_result_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/labs/targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Api Lab Target Set */
+        put: operations["api_lab_target_set"];
+        post?: never;
+        /** Api Lab Target Clear */
+        delete: operations["api_lab_target_clear"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/labs/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Api Lab Report Add
+         * @description Take one report file (PDF or picture) as the raw request body and keep it beside
+         *     its date. Nothing is read out of it.
+         */
+        put: operations["api_lab_report_add"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/labs/reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Lab Report File */
+        get: operations["api_lab_report_file"];
+        put?: never;
+        post?: never;
+        /** Api Lab Report Delete */
+        delete: operations["api_lab_report_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/import/garmin-export": {
         parameters: {
             query?: never;
@@ -5439,6 +5564,143 @@ export interface components {
             seconds: number;
             /** Avg Hr */
             avg_hr: number | null;
+        };
+        /** LabDeleted */
+        LabDeleted: {
+            /** Deleted */
+            deleted: boolean;
+        };
+        /** LabImportRequest */
+        LabImportRequest: {
+            /** Content */
+            content: string;
+        };
+        /** LabImportResult */
+        LabImportResult: {
+            /** Added */
+            added: number;
+            /** Updated */
+            updated: number;
+            /** Unchanged */
+            unchanged: number;
+        };
+        /** LabReport */
+        LabReport: {
+            /** Id */
+            id: number;
+            /** Day */
+            day: string;
+            /** Filename */
+            filename: string;
+            /** Content Type */
+            content_type: string;
+            /** Size */
+            size: number;
+        };
+        /** LabReportSaved */
+        LabReportSaved: {
+            /** Id */
+            id: number;
+        };
+        /** LabResult */
+        LabResult: {
+            /** Id */
+            id: number;
+            /** Day */
+            day: string;
+            /** Value */
+            value?: number | null;
+            /** Value Text */
+            value_text: string;
+            /** Unit */
+            unit: string;
+            /** Reference */
+            reference: string;
+            /** Source */
+            source: string;
+            /** Ref Low */
+            ref_low?: number | null;
+            /** Ref High */
+            ref_high?: number | null;
+            /** Status */
+            status?: ("low" | "in" | "high") | null;
+        };
+        /** LabResultRequest */
+        LabResultRequest: {
+            /** Date */
+            date: string;
+            /** Test */
+            test: string;
+            /** Value */
+            value: string;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+            /**
+             * Reference
+             * @default
+             */
+            reference: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+        };
+        /** LabSaved */
+        LabSaved: {
+            /**
+             * Saved
+             * @enum {string}
+             */
+            saved: "added" | "updated" | "unchanged";
+        };
+        /** LabTarget */
+        LabTarget: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "max" | "min";
+            /** Value */
+            value: number;
+            /** Unit */
+            unit: string;
+        };
+        /** LabTargetRequest */
+        LabTargetRequest: {
+            /** Test */
+            test: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "max" | "min";
+            /** Value */
+            value: number;
+        };
+        /** LabTest */
+        LabTest: {
+            /** Test */
+            test: string;
+            latest: components["schemas"]["LabResult"];
+            previous?: components["schemas"]["LabResult"] | null;
+            /** Change */
+            change?: number | null;
+            target?: components["schemas"]["LabTarget"] | null;
+            /** Charted */
+            charted: boolean;
+            /** Results */
+            results: components["schemas"]["LabResult"][];
+        };
+        /** Labs */
+        Labs: {
+            /** Tests */
+            tests: components["schemas"]["LabTest"][];
+            /** Reports */
+            reports: components["schemas"]["LabReport"][];
         };
         /**
          * Lap
@@ -13017,6 +13279,279 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReclusterStatus"];
+                };
+            };
+        };
+    };
+    api_labs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Labs"];
+                };
+            };
+        };
+    };
+    api_labs_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabImportResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_lab_result_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabResultRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabSaved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_lab_result_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                result_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabDeleted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_lab_target_set: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabTargetRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabSaved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_lab_target_clear: {
+        parameters: {
+            query: {
+                test: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabDeleted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_lab_report_add: {
+        parameters: {
+            query: {
+                day: string;
+                filename?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabReportSaved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_lab_report_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_lab_report_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabDeleted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

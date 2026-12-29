@@ -103,6 +103,7 @@ separately by the provider.
 | `race_outlook` | days to go, projected finish and its range, fitness against what the plan needs, form on race day, taper, where you stand against the plan |
 | `race_weather` | race-morning weather (typical for the date, or the forecast) and what your heat curve says it adds to the finish |
 | `plan_upcoming` | the sessions still to come in the next days |
+| `lab_results` | the blood tests and other results you entered: latest, previous, change, whether inside the lab's printed range, your own target, and one test's whole history. Numbers only, no diagnosis. A question sent to a hosted model carries these values with it; the report files are never readable |
 | `catchup_path` | a suggested path to race day from what you really run: weekly km on a +10% ramp, the long run's build capped at the plan's, the figure it can reach, what to skip first, and a warning for a +15% jump |
 
 **For a question nothing above answers**

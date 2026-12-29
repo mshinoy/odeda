@@ -8,6 +8,7 @@ version, tagged `vMAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+- **Lab results on the Health page (T196):** a table of your blood tests and the like (latest, previous, change, in range or not) with a trend chart per test, the lab's range shaded and your own target line. Upload a CSV or type a result, and keep the report file with its date; nothing is read out of it. Ask and the MCP server can say how a value has changed (`lab_results`). Numbers and ranges only, no diagnosis; never in recaps or videos; the demo's are made up. The database gains three tables (schema 19); no existing row changes.
 - **Ways out of `/wrapped` (T191):** the logo goes to the front page, a footer links to GitHub and the privacy notes, and on the public demo a line under your finished video offers the demo. Links open in another tab once your activities are loaded, so the video is not lost.
 - **The recap video says where it came from (T190):** a thin line with the loop logo, "ODEDA | ഓടെടാ" and odeda.run/wrapped at the foot of every frame, above the part of a story that Instagram's reply bar covers. The totals moved up to make room, and the Warp style's routes no longer run behind the words.
 - **The recap opens on last year through January (T188):** on `/wrapped`, the app's Recap page and the Strava year picker, so a few January activities no longer turn "your year" into the new one. Other years stay in the picker.

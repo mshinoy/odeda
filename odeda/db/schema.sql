@@ -779,3 +779,46 @@ CREATE TABLE IF NOT EXISTS hr_zone_settings (
     resting_auto INTEGER,
     PRIMARY KEY (sport, since_day)
 );
+
+-- ---------------------------------------------------------------------------
+-- Lab results (T196)
+-- ---------------------------------------------------------------------------
+
+-- The athlete's own blood tests and the like, typed or loaded from a CSV. No sync writes
+-- here, so nothing has a `raw_id`. `value_text` is the result as written ("<0.1", "Negative");
+-- `value` is its number when it is one. `reference` is the lab's range as printed.
+CREATE TABLE IF NOT EXISTS lab_results (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    day         TEXT NOT NULL,
+    test        TEXT NOT NULL COLLATE NOCASE,
+    value_text  TEXT NOT NULL,
+    value       REAL,
+    unit        TEXT NOT NULL DEFAULT '',
+    reference   TEXT NOT NULL DEFAULT '',
+    source      TEXT NOT NULL DEFAULT '',
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL,
+    UNIQUE (test, day)
+);
+
+-- The athlete's own line for a test: kind 'max' is "under", 'min' is "over".
+CREATE TABLE IF NOT EXISTS lab_targets (
+    test        TEXT PRIMARY KEY COLLATE NOCASE,
+    kind        TEXT NOT NULL CHECK (kind IN ('max', 'min')),
+    value       REAL NOT NULL,
+    unit        TEXT NOT NULL DEFAULT '',
+    updated_at  TEXT NOT NULL
+);
+
+-- The report a date's results came from, as the file itself, so a backup carries it.
+CREATE TABLE IF NOT EXISTS lab_reports (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    day           TEXT NOT NULL,
+    filename      TEXT NOT NULL,
+    content_type  TEXT NOT NULL,
+    size          INTEGER NOT NULL,
+    sha256        TEXT NOT NULL,
+    data          BLOB NOT NULL,
+    added_at      TEXT NOT NULL,
+    UNIQUE (day, sha256)
+);

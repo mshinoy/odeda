@@ -70,10 +70,11 @@ when approved. Work one thing at a time: the box has four CPUs and 7.6 GB, share
 ## Where things stand (13 Dec 2026)
 
 `main` is `v0.3.0` plus everything merged since (see the Unreleased list in `CHANGELOG.md`); the
-last tag is `v0.3.0` (19 Nov 2026). Nothing is in progress on a branch. The repository
+last tag is `v0.3.0` (19 Nov 2026). Lab results (T196) are on `lab-results`, waiting for the owner to merge. The repository
 is public (github.com/mshinoy/odeda) and the demo is live at odeda.run.
 
 **Built and in the app:**
+- **Lab results** (35): blood tests on the Health page, from a CSV or a form, with trends, the lab's range, your own target and the report files.
 - **Year recap** (32): a 15 s video of a year's runs, rides and walks, in four styles, to post.
 - **MVP** (`v0.1.0`, phases 0 to 15), the tidy-up (16) and the data defects (19).
 - **Today** (17, 21): the day's session and what became of it, readiness and sleep, the race countdown
@@ -88,7 +89,7 @@ is public (github.com/mshinoy/odeda) and the demo is live at odeda.run.
   (T81). The review has never shown on real data, since no race has happened yet.
 - **Weekly digest** (21, T85), **backup** (21, T84), **weather and wind** (22, T94, T169), **plan rules** (23),
   **flyover and video export** (24), **activity page additions** (25).
-- **Assistant** (29): read-only functions over the data (31 of them), as an MCP server for Claude and as the
+- **Assistant** (29): read-only functions over the data (32 of them), as an MCP server for Claude and as the
   Ask page. T148, a plan drafted from your history, is not started.
 - **Fenix 8** (30): a complete sync (laps, zones, run/walk), running power and form, Garmin's own scores
   beside ours, sleep need, which watch recorded what, and Garmin's heart-rate zone settings with their history (T159).
@@ -159,6 +160,7 @@ happen comes before anything that makes the app nicer.
 | 31 Launch, and what followed | AE: `open` | 14 / 16 (T164 step 1 is the owner's) |
 | 32 Year recap | AF: `ready for review` | 10 / 10 |
 | 34 Night sprint in the app | AH: `ready for review` | 1 / 1 |
+| 35 Lab results | AI: `ready for review` | 1 / 1 |
 
 ### Phase 16 — Tidy and ship · Checkpoint P: `approved`
 
@@ -454,6 +456,14 @@ Asked for by the owner on 2026-12-24: the signed-in app in the colours of the la
 | ID | Task | Status | Depends on |
 |---|---|---|---|
 | T189 | **Night sprint for the app.** Both themes in `design/tokens.ts` (teal-black, contour lines, volt and pink; dark olive wherever volt would be text on light), condensed italic headings, the loop mark and name in the header, the favicons, run/ride/walk/swim colours checked apart under simulated colour blindness, a teal-to-volt magnitude ramp, README screenshots from demo data. The nav takes its own row on a phone. The pace/HR route ramp and the status colours are unchanged | done (2026-12-24) | — |
+
+### Phase 35 — Lab results · Checkpoint AI: `ready for review`
+
+Asked for by the owner on 2026-12-29.
+
+| ID | Task | Status | Depends on |
+|---|---|---|---|
+| T196 | **Lab results on the Health page.** A table of each test (latest, previous, change, in range), a trend per test with the lab's range shaded and a target the owner sets; CSV upload and a manual form, the report file kept with its date (nothing read out of it); read access for Ask and the MCP server. Numbers and ranges only, never in recaps or videos, made-up data in the demo | done (2026-12-29) | — |
 
 ### Open decisions
 

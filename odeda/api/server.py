@@ -69,6 +69,7 @@ from ..config import Settings, load_settings
 from ..db import fields as fields_mod
 from ..db.store import Store
 from ..edits import exercises as relabels_mod
+from ..edits import labs as labs_mod
 from ..edits import gear as gear_mod
 from ..edits import service as service_mod
 from ..edits import overrides as ov_mod
@@ -224,7 +225,7 @@ from .schemas import (
     GearWriteRequest,
     ServiceDeleted,
     ServiceDoneResult,
-        ServiceDoneRequest,
+    ServiceDoneRequest,
     ServiceDue,
     ServiceItem,
     ServiceItemRequest,
@@ -242,6 +243,14 @@ from .schemas import (
     AutoSyncStatus,
     TrainingLoad,
     Trends,
+    Labs,
+    LabImportRequest,
+    LabImportResult,
+    LabResultRequest,
+    LabSaved,
+    LabDeleted,
+    LabTargetRequest,
+    LabReportSaved,
 )
 
 #: Paths reachable without a session. Everything else is gated when a password is set.
@@ -2057,6 +2066,81 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/routes/recluster/status", response_model=ReclusterStatus)
     def api_recluster_status() -> dict[str, Any]:
         return recluster.status()
+
+    # -- lab results ------------------------------------------------------------
+
+    def _lab_call(fn: Callable[[], Any]) -> Any:
+        try:
+            return fn()
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except labs_mod.LabError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.get("/api/labs", response_model=Labs)
+    def api_labs() -> dict[str, Any]:
+        with store() as st:
+            return {"tests": labs_mod.tests(st), "reports": labs_mod.reports(st)}
+
+    @app.post("/api/labs/import", response_model=LabImportResult)
+    def api_labs_import(payload: LabImportRequest = Body(...)) -> dict[str, Any]:
+        with store() as st:
+            return _lab_call(lambda: labs_mod.import_csv(st, payload.content))
+
+    @app.post("/api/labs/results", response_model=LabSaved)
+    def api_lab_result_save(payload: LabResultRequest = Body(...)) -> dict[str, Any]:
+        with store() as st:
+            return {"saved": _lab_call(lambda: labs_mod.add_result(st, payload.model_dump()))}
+
+    @app.delete("/api/labs/results/{result_id}", response_model=LabDeleted)
+    def api_lab_result_delete(result_id: int) -> dict[str, Any]:
+        with store() as st:
+            _lab_call(lambda: labs_mod.delete_result(st, result_id))
+            return {"deleted": True}
+
+    @app.put("/api/labs/targets", response_model=LabSaved)
+    def api_lab_target_set(payload: LabTargetRequest = Body(...)) -> dict[str, Any]:
+        with store() as st:
+            _lab_call(lambda: labs_mod.set_target(st, payload.test, payload.kind, payload.value))
+            return {"saved": "updated"}
+
+    @app.delete("/api/labs/targets", response_model=LabDeleted)
+    def api_lab_target_clear(test: str = Query(..., max_length=120)) -> dict[str, Any]:
+        with store() as st:
+            labs_mod.clear_target(st, test)
+            return {"deleted": True}
+
+    @app.put("/api/labs/reports", response_model=LabReportSaved)
+    async def api_lab_report_add(
+        request: Request,
+        day: str = Query(..., max_length=10),
+        filename: str = Query("report", max_length=200),
+    ) -> dict[str, Any]:
+        """Take one report file (PDF or picture) as the raw request body and keep it beside
+        its date. Nothing is read out of it."""
+        data = bytearray()
+        async for chunk in request.stream():
+            data += chunk
+            if len(data) > labs_mod.MAX_REPORT_BYTES:
+                raise HTTPException(413, "that file is larger than 15 MB")
+        with store() as st:
+            return {"id": _lab_call(lambda: labs_mod.add_report(st, day, filename, bytes(data)))}
+
+    @app.get("/api/labs/reports/{report_id}", response_class=Response)
+    def api_lab_report_file(report_id: int) -> Response:
+        with store() as st:
+            name, content_type, data = _lab_call(lambda: labs_mod.report_file(st, report_id))
+        return Response(data, media_type=content_type, headers={
+            "Content-Disposition": f"inline; filename*=UTF-8''{urllib.parse.quote(name)}",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        })
+
+    @app.delete("/api/labs/reports/{report_id}", response_model=LabDeleted)
+    def api_lab_report_delete(report_id: int) -> dict[str, Any]:
+        with store() as st:
+            _lab_call(lambda: labs_mod.delete_report(st, report_id))
+            return {"deleted": True}
 
     # -- import a Garmin export ZIP -------------------------------------------
 
