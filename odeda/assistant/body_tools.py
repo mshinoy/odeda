@@ -25,6 +25,7 @@ from ..analytics import readiness as readiness_mod
 from ..analytics import routes as routes_mod
 from ..analytics import steer as steer_mod
 from ..edits import gear as gear_mod
+from ..edits import labs as labs_mod
 from ..edits import service as service_mod
 from .activity_tools import _bucket
 from .toolkit import (
@@ -313,6 +314,42 @@ def garmin_scores(store, args: Mapping[str, Any]) -> dict[str, Any]:
 
 
 _OPT_SPORT = _SPORT
+def lab_results(store, args: Mapping[str, Any]) -> dict[str, Any]:
+    """The athlete's lab results, each test against its range, its own past and its target."""
+    wanted = str(args.get("test") or "").strip().casefold()
+    every = labs_mod.tests(store)
+    found = [t for t in every if wanted in t["test"].casefold()]
+    # One test asked for by name gets its history; a list of everything stays small.
+    detail = bool(wanted) and len(found) <= 5
+
+    def point(r: Mapping[str, Any]) -> dict[str, Any]:
+        # "value_text" keeps the lab's own writing; units are the lab's, never converted.
+        return {"day": r["day"], "value": r["value_text"], "unit": r["unit"],
+                "reference": r["reference"] or None, "against_reference": r["status"]}
+
+    shown, cut = _capped(found)
+    out = {
+        "source": "lab results the athlete entered",
+        "note": "Report the values, ranges and changes as recorded. Do not diagnose or advise.",
+        "tests": [
+            {
+                "test": t["test"], "latest": point(t["latest"]),
+                "previous": point(t["previous"]) if t["previous"] else None,
+                "change": t["change"],
+                "own_target": f"{'under' if t['target']['kind'] == 'max' else 'over'} {t['target']['value']:g}"
+                if t["target"] else None,
+                "results": len(t["results"]),
+                **({"history": [point(r) for r in t["results"][-MAX_ROWS:]]} if detail else {}),
+            }
+            for t in shown
+        ],
+        "truncated": cut,
+    }
+    if wanted and not found:
+        out["names_on_record"] = [t["test"] for t in every]
+    return out
+
+
 TOOLS: tuple[Tool, ...] = (
     Tool("recovery_detail",
          "Day by day (or by week): sleep hours and stages, sleep score, bedtime, resting heart rate, HRV and "
@@ -367,6 +404,12 @@ TOOLS: tuple[Tool, ...] = (
          "the heart-rate zone setup (zone floors, max, resting and threshold heart rate) with how it changed. "
          "Use when asked what Garmin says, or to compare Garmin's view with Odeda's.",
          _schema({}), garmin_scores),
+    Tool("lab_results",
+         "Blood tests and other lab results the athlete recorded: each test's latest and previous "
+         "value, the change, whether it is inside the lab's printed range, and their own target. "
+         "Give part of a test's name (for example LDL) for its whole history. Use for 'how has my "
+         "cholesterol changed'. Numbers and ranges only, never a diagnosis.",
+         _schema({"test": {"type": "string", "description": "Part of a test's name."}}), lab_results),
     Tool("habits",
          "When the athlete trains (by weekday, hour and month) and consistency: streaks, active share of "
          "days, the biggest week.",

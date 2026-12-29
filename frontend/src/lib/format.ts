@@ -672,6 +672,11 @@ export function formatSigned(value: MaybeNumber, digits = 1): string {
   return `${sign}${fixedDigits(digits).format(Math.abs(rounded))}`;
 }
 
+/** How many decimals a lab wrote a result with: "4.25" has two, "1,200" none. */
+export function writtenDecimals(text: string): number {
+  return /\.(\d+)$/.exec(text.trim())?.[1]?.length ?? 0;
+}
+
 /**
  * A percentage whose direction is the point, not its size: aerobic decoupling of
  * 12.46 reads "+12.5%" (the second half cost more beats), -3.1 reads "−3.1%".

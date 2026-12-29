@@ -26,6 +26,7 @@ import random
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 
+from ..edits import labs as labs_mod
 from ..analytics import load as load_mod
 from ..analytics import performance as perf
 from ..analytics import routes as routes_mod
@@ -834,6 +835,7 @@ def seed_database(
                 "best_efforts", "activity_samples", "activity_hr_zones", "activities",
                 "sleep", "daily_wellness", "hrv_daily", "fitness", "body_composition",
                 "raw_documents", "sync_watermark",
+                "lab_results", "lab_targets", "lab_reports",
             ):
                 conn.execute(f"DELETE FROM {table}")
 
@@ -1053,6 +1055,7 @@ def seed_database(
         )
 
     counts["best_efforts"] = perf.rebuild_best_efforts(store)
+    counts["lab_tests"] = labs_mod.seed_demo(store, end)
 
     if gear_data:
         counts["gear"] = seed_gear(store, start, end)

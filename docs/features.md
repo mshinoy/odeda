@@ -108,6 +108,21 @@ every bar.
 * A new item with nothing logged counts from the day and odometer it was created; Odeda
   never guesses what was done before. Logging a service never edits a ride.
 
+## Lab results
+
+On the Health page, for blood tests and the like.
+
+* A table of each test: the latest value, the one before, the change, the lab's printed range and
+  whether the value is inside it, and a target you set yourself.
+* A trend chart per test with the lab's range shaded and your target dashed. ECG readings are
+  listed apart and not charted.
+* Results come from a CSV (`date, test, value, unit, reference, source`) or a short form. A file
+  loads whole or not at all, and loading it again changes nothing. A report (PDF or picture) can be
+  kept with its date; nothing is read out of it.
+* Numbers and ranges only. Nothing here diagnoses or advises, values are never converted, and they
+  appear in no recap, video or digest. They are inside the database, so inside a backup too. The
+  public demo shows made-up results.
+
 ## Aggregates
 
 Lifetime and per-period, filterable by type, date range and gear: totals, "you have

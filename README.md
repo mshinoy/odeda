@@ -38,7 +38,7 @@ readiness), but it is not a coach and does not write your plan.
 | **Train** | Am I on plan? Five tabs: the **Plan** judged week by week (with a catch-up path to race day, a suggestion), the **Race** with a finish range, a pacing plan and the race-morning weather, the **Load** (fitness, fatigue, form), **Garmin**'s own scores beside ours, and the **Trends** over the years. |
 | **Activities** | What happened on that run, ride or gym session? Maps, heart-rate zones, splits, the watch's laps against the plan, weather and wind, a 3D flyover with MP4 export, editing, and comparing two to five. |
 | **Map** | Where do I go? Your routes clustered into the loops you actually run, segment analysis along each, and a lifetime heat map. |
-| **Health** | Am I recovering? Sleep, HRV, resting heart rate, Body Battery, weight and body composition against your own baselines. |
+| **Health** | Am I recovering? Sleep, HRV, resting heart rate, Body Battery, weight and body composition against your own baselines. Lab results you enter, against the lab's range. |
 | **Ask** | What does my data say about…? A chat over read-only functions that do the arithmetic, or the same functions for Claude through MCP: [Ask your data](docs/assistant.md). It needs a model key of your own and is left out of the read-only demo. |
 | **Gear** | When do these shoes retire? Mileage per pair or bike, with bulk reassign. It sits behind the corner icon, beside Settings. |
 

@@ -16,6 +16,7 @@ import {
 import { HealthPageSkeleton } from "@/features/health/HealthPageSkeleton";
 import { MetricTrendChart } from "@/features/health/MetricTrendChart";
 import { SectionCard } from "@/components/SectionCard";
+import { LabResultsCard } from "@/features/health/labs/LabResultsCard";
 import { RangeToggle } from "@/features/health/RangeToggle";
 import { ReadinessChart } from "@/features/health/ReadinessChart";
 import { SleepStagesChart } from "@/features/health/SleepStagesChart";
@@ -106,6 +107,8 @@ export function HealthPage() {
           )}
         </>
       )}
+
+      <LabResultsCard />
     </div>
   );
 }

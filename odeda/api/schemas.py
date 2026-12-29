@@ -4053,3 +4053,85 @@ class ServiceDue(_Model):
     items: list[ServiceDueItem]
     overdue: int
     soon: int
+
+
+# -- lab results ------------------------------------------------------------
+
+
+class LabResult(_Model):
+    id: int
+    day: str
+    value: float | None = None
+    value_text: str
+    unit: str
+    reference: str
+    source: str
+    ref_low: float | None = None
+    ref_high: float | None = None
+    status: Literal["low", "in", "high"] | None = None
+
+
+class LabTarget(_Model):
+    kind: Literal["max", "min"]
+    value: float
+    unit: str
+
+
+class LabTest(_Model):
+    test: str
+    latest: LabResult
+    previous: LabResult | None = None
+    change: float | None = None
+    target: LabTarget | None = None
+    charted: bool
+    results: list[LabResult]
+
+
+class LabReport(_Model):
+    id: int
+    day: str
+    filename: str
+    content_type: str
+    size: int
+
+
+class Labs(_Model):
+    tests: list[LabTest]
+    reports: list[LabReport]
+
+
+class LabImportRequest(_Model):
+    content: str
+
+
+class LabImportResult(_Model):
+    added: int
+    updated: int
+    unchanged: int
+
+
+class LabResultRequest(_Model):
+    date: str
+    test: str
+    value: str
+    unit: str = ""
+    reference: str = ""
+    source: str = ""
+
+
+class LabTargetRequest(_Model):
+    test: str
+    kind: Literal["max", "min"]
+    value: float
+
+
+class LabSaved(_Model):
+    saved: Literal["added", "updated", "unchanged"]
+
+
+class LabDeleted(_Model):
+    deleted: bool
+
+
+class LabReportSaved(_Model):
+    id: int

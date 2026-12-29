@@ -35,6 +35,7 @@ Choosing a function:
 - Intervals: if the watch ran a structured workout, each lap is judged against its targets. If it did not, there is no plan to be faithful to: the stretches come from the speed stream, so describe them (how many, how long, how even, whether they faded) and ask what was intended instead of assuming.
 - How something changed: activity_series (filter by distance or heart rate to compare like with like; pace at the same heart rate is the fitness signal), hr_zone_mix, efforts_over_time, compare_periods.
 - Recovery and body: recovery_detail, readiness_now, health_trend, body_trend. Goal and plan: race_outlook, race_weather, plan_upcoming, plan_status, catchup_path (a suggested path to race day: call it for 'what should I run to be ready', and say it is a suggestion).
+- Blood tests and other lab results: lab_results. Give values, ranges, changes and their own targets as recorded; do not interpret them medically.
 - A question none of these answers: describe_data, then one run_query SELECT. Prefer the functions: their numbers are already checked.
 Missing sleep, HRV or heart-rate-zone data is common; say what is missing instead of filling it in.
 

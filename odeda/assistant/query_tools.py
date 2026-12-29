@@ -33,6 +33,7 @@ READABLE = (
     "routes", "route_members", "route_segment_efforts", "plan_sessions", "plans", "plan_links",
     "activity_weather", "overrides", "activity_running_summary",
     "activity_run_walk", "garmin_scores", "body_battery_events", "hr_zone_settings",
+    "lab_results", "lab_targets",
 )
 #: Columns never readable, by (table, column); None for the table means any table.
 HIDDEN_COLUMNS = {
@@ -152,6 +153,9 @@ _ABOUT = {
                         "method, max_hr, resting_hr, lthr_bpm, zone1_floor..zone5_floor in bpm, resting_auto",
     "body_battery_events": "what Garmin lists as moving Body Battery: day, activity_id, impact (negative cost), "
                            "duration_s, feedback",
+    "lab_results": "blood tests and the like the athlete entered: day, test, value (NULL when the result is a word), "
+                   "value_text, unit, reference (the lab's range as printed). Numbers only: do not diagnose or advise.",
+    "lab_targets": "the athlete's own target per test: kind 'max' (under) or 'min' (over), value, unit",
     "activity_running_summary": "power and running form per run, only from a watch that records them: "
                                 "avg_power_w, norm_power_w, gct_ms, vert_osc_cm, vert_ratio, stride_cm, "
                                 "training_load, te_label, power_z1_s..power_z5_s, bb_change",
